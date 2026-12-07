@@ -375,3 +375,39 @@ function updateClock() {
 updateClock();
 
 setInterval(updateClock, 1000);
+* =====================================
+   6. NAVEGAÇÃO INTERNA DO RELATÓRIO
+===================================== */
+const homeView = document.getElementById("homeView");
+const reportView = document.getElementById("reportView");
+const reportFrame = document.getElementById("tractorReportFrame");
+const backToHome = document.getElementById("backToHome");
+
+function openTractorReport() {
+  homeView.hidden = true;
+  reportView.hidden = false;
+  if (!reportFrame.getAttribute("src")) reportFrame.src = "./relatorio-gradeacao-trator.html";
+  document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
+  const reportNav = document.querySelector('[data-open-report="true"]');
+  if (reportNav) reportNav.classList.add("active");
+  history.replaceState(null, "", "#relatorio-gradeacao-trator");
+  closeMenu();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+function returnToHome() {
+  reportView.hidden = true;
+  homeView.hidden = false;
+  document.querySelectorAll(".nav-link").forEach(item => item.classList.remove("active"));
+  const homeNav = document.querySelector('.nav-link[href="#inicio"]');
+  if (homeNav) homeNav.classList.add("active");
+  history.replaceState(null, "", "#inicio");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+backToHome.addEventListener("click", returnToHome);
+document.querySelectorAll('[data-open-report="true"]').forEach(link => {
+  link.addEventListener("click", event => { event.preventDefault(); openTractorReport(); });
+});
+if (location.hash === "#relatorio-gradeacao-trator") openTractorReport();
+
