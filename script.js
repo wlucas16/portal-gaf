@@ -1,717 +1,416 @@
 /* =====================================
-   1. IDENTIDADE VISUAL
+   1. MÓDULOS DO PORTAL
 ===================================== */
 
-:root {
-  --blue: #283587;
-  --blue-dark: #1c2869;
-  --blue-light: #e9ecf9;
+const modules = [
+  {
+    icon: "👨‍🌾",
+    title: "Produtores Rurais",
+    description: "Cadastro e acompanhamento dos agricultores familiares.",
+    category: "gestao",
+    url: "#"
+  },
+  {
+    icon: "🌿",
+    title: "Hortas Urbanas",
+    description: "Projetos, implantação e acompanhamento das hortas.",
+    category: "gestao",
+    url: "#"
+  },
+  {
+    icon: "🛒",
+    title: "Feiras",
+    description: "Organização das feiras e produtores participantes.",
+    category: "gestao",
+    url: "#"
+  },
+  {
+    icon: "🚜",
+    title: "Logística do Agro",
+    description: "Transporte, atendimentos e apoio ao produtor.",
+    category: "gestao",
+    url: "#"
+  },
+  {
+    icon: "🚜",
+    title: "Relatório de Gradeação – Serviços de Trator",
+    description: "Acompanhamento de atendimentos, horímetro, produtores, serviços e operadores.",
+    category: "gestao",
+    url: "#relatorio-gradeacao-trator",
+    internalReport: true
+  },
+  {
+    icon: "📦",
+    title: "PAA Municipal",
+    description: "Programa de Aquisição de Alimentos.",
+    category: "programas",
+    url: "#"
+  },
+  {
+    icon: "🏡",
+    title: "PAA Quilombola",
+    description: "Acompanhamento das ações e entregas do programa.",
+    category: "programas",
+    url: "#"
+  },
+  {
+    icon: "📋",
+    title: "PAA 2025/2026",
+    description: "Documentação e acompanhamento do programa.",
+    category: "programas",
+    url: "#"
+  },
+  {
+    icon: "📜",
+    title: "Leis e Decretos",
+    description: "Legislação e documentos institucionais.",
+    category: "documentos",
+    url: "#"
+  },
+  {
+    icon: "📊",
+    title: "Relatórios",
+    description: "Indicadores, resultados e relatórios de atividades.",
+    category: "documentos",
+    url: "#"
+  },
+  {
+    icon: "🤝",
+    title: "Conselhos Municipais",
+    description: "Informações e documentos dos conselhos.",
+    category: "documentos",
+    url: "#"
+  },
+  {
+    icon: "📅",
+    title: "Calendário de Plantio",
+    description: "Orientações e planejamento agrícola.",
+    category: "planejamento",
+    url: "#"
+  },
+  {
+    icon: "🎓",
+    title: "Projetos e Cursos",
+    description: "Capacitações, cursos e projetos institucionais.",
+    category: "planejamento",
+    url: "#"
+  },
+  {
+    icon: "📰",
+    title: "Notícias",
+    description: "Publicações e comunicados da agricultura familiar.",
+    category: "planejamento",
+    url: "#"
+  },
+  {
+    icon: "📝",
+    title: "Atividades",
+    description: "Registro e acompanhamento das atividades da equipe.",
+    category: "gestao",
+    url: "#"
+  },
+  {
+    icon: "📆",
+    title: "Reuniões e Eventos",
+    description: "Agenda de reuniões e eventos institucionais.",
+    category: "planejamento",
+    url: "#"
+  }
+];
 
-  --yellow: #ffcc00;
-  --white: #ffffff;
+/* =====================================
+   2. RENDERIZAR MÓDULOS
+===================================== */
 
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --text: #252b40;
-  --muted: #747b8c;
-  --border: #e3e5ed;
+const moduleList = document.getElementById("moduleList");
 
-  --shadow: 0 5px 20px rgba(40,53,135,.07);
+function renderModules(list) {
+  moduleList.replaceChildren();
 
-  --sidebar-width: 260px;
-  --header-height: 72px;
+  if (list.length === 0) {
+    const message = document.createElement("div");
+    message.className = "no-results";
+    message.textContent = "Nenhum módulo encontrado.";
+    moduleList.appendChild(message);
+    return;
+  }
+
+  list.forEach(module => {
+    const card = document.createElement("a");
+    card.className = "module-card";
+    card.href = module.url;
+
+    if (module.internalReport) {
+      card.addEventListener("click", event => {
+        event.preventDefault();
+        openTractorReport();
+      });
+    }
+
+    const icon = document.createElement("div");
+    icon.className = "module-icon";
+    icon.textContent = module.icon;
+
+    const title = document.createElement("h3");
+    title.textContent = module.title;
+
+    const description = document.createElement("p");
+    description.textContent = module.description;
+
+    const footer = document.createElement("div");
+    footer.className = "module-footer";
+
+    const label = document.createElement("span");
+    label.textContent = "Acessar módulo";
+
+    const arrow = document.createElement("span");
+    arrow.textContent = "→";
+
+    footer.append(label, arrow);
+    card.append(icon, title, description, footer);
+    moduleList.appendChild(card);
+  });
 }
 
-body.dark {
-  --bg: #151a2c;
-  --surface: #202740;
-  --text: #f2f4fc;
-  --muted: #aeb6cc;
-  --border: #343d5a;
-  --blue-light: #303b67;
-  --shadow: 0 5px 20px rgba(0,0,0,.2);
+renderModules(modules);
+
+/* =====================================
+   3. FILTROS E PESQUISA
+===================================== */
+
+let currentFilter = "todos";
+const searchInput = document.getElementById("search");
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+    currentFilter = button.dataset.filter;
+    applyFilters();
+  });
+});
+
+searchInput.addEventListener("input", applyFilters);
+
+function applyFilters() {
+  const query = searchInput.value
+    .toLocaleLowerCase("pt-BR")
+    .trim();
+
+  const filtered = modules.filter(module => {
+    const categoryMatch =
+      currentFilter === "todos" ||
+      module.category === currentFilter;
+
+    const searchMatch =
+      module.title.toLocaleLowerCase("pt-BR").includes(query) ||
+      module.description.toLocaleLowerCase("pt-BR").includes(query);
+
+    return categoryMatch && searchMatch;
+  });
+
+  renderModules(filtered);
 }
 
 /* =====================================
-   2. RESET
+   4. TEMA CLARO E ESCURO
 ===================================== */
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+const themeToggle = document.getElementById("themeToggle");
+
+function updateThemeButton() {
+  const dark = document.body.classList.contains("dark");
+  themeToggle.textContent = dark ? "☀️" : "🌙";
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
+try {
+  if (localStorage.getItem("gaf-theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+} catch (error) {
+  // O portal continua funcionando sem armazenamento local.
 }
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  transition: background .25s, color .25s;
-}
+updateThemeButton();
 
-button, input {
-  font: inherit;
-}
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
 
-button {
-  cursor: pointer;
-}
+  const theme = document.body.classList.contains("dark")
+    ? "dark"
+    : "light";
 
-a {
-  text-decoration: none;
-  color: inherit;
-}
+  try {
+    localStorage.setItem("gaf-theme", theme);
+  } catch (error) {
+    // Preferência mantida apenas durante esta sessão.
+  }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 3px;
-}
+  updateThemeButton();
+});
 
 /* =====================================
-   3. ESTRUTURA PRINCIPAL
+   5. MENU MOBILE E TABLET
 ===================================== */
 
-.app {
-  min-height: 100vh;
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+const menuToggle = document.getElementById("menuToggle");
+
+function openMenu() {
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
+  menuToggle.setAttribute("aria-expanded", "true");
 }
 
-.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--sidebar-width);
-  height: 100dvh;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  padding: 24px 17px;
-  overflow-y: auto;
-  z-index: 100;
-  transition: transform .3s ease;
+function closeMenu() {
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+  menuToggle.setAttribute("aria-expanded", "false");
 }
 
-.main {
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
-  min-width: 0;
-}
+menuToggle.addEventListener("click", () => {
+  if (sidebar.classList.contains("open")) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
+});
+
+overlay.addEventListener("click", closeMenu);
+
+document.querySelectorAll(".nav-link").forEach(link => {
+  link.addEventListener("click", () => {
+    document.querySelectorAll(".nav-link")
+      .forEach(item => item.classList.remove("active"));
+
+    link.classList.add("active");
+    closeMenu();
+  });
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeMenu();
+  }
+});
+
+window.addEventListener("resize", () => {
+  if (window.innerWidth > 760) {
+    closeMenu();
+  }
+});
 
 /* =====================================
-   4. LOGOTIPO
+   6. DATA E RELÓGIO
 ===================================== */
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 5px 8px 27px;
+function updateClock() {
+  const now = new Date();
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("pt-BR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+
+  document.getElementById("time").textContent =
+    now.toLocaleTimeString("pt-BR");
 }
 
-.logo-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: var(--blue);
-  border-bottom: 4px solid var(--yellow);
-  display: grid;
-  place-items: center;
-  color: white;
-  font-size: 24px;
-  flex-shrink: 0;
-}
-
-.logo strong {
-  font-size: 19px;
-  color: var(--blue);
-  letter-spacing: .5px;
-}
-
-body.dark .logo strong {
-  color: white;
-}
-
-.logo small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 5px;
-}
+updateClock();
+setInterval(updateClock, 1000);
 
 /* =====================================
-   5. MENU LATERAL
+   7. NAVEGAÇÃO INTERNA DO RELATÓRIO
 ===================================== */
 
-.menu-label {
-  font-size: 10px;
-  font-weight: bold;
-  color: var(--muted);
-  letter-spacing: 1.2px;
-  padding: 18px 12px 9px;
-}
+const homeView = document.getElementById("homeView");
+const reportView = document.getElementById("reportView");
+const reportFrame = document.getElementById("tractorReportFrame");
+const backToHome = document.getElementById("backToHome");
 
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 3px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: 13px;
-  transition: .2s;
-}
+function openTractorReport() {
+  homeView.hidden = true;
+  reportView.hidden = false;
 
-.nav-link:hover,
-.nav-link.active {
-  background: var(--blue-light);
-  color: var(--blue);
-}
-
-body.dark .nav-link:hover,
-body.dark .nav-link.active {
-  color: #ffffff;
-}
-
-.nav-link.active {
-  font-weight: bold;
-  border-left: 3px solid var(--yellow);
-}
-
-.nav-icon {
-  width: 23px;
-  text-align: center;
-  font-size: 18px;
-}
-
-/* =====================================
-   6. CABEÇALHO SUPERIOR
-===================================== */
-
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  height: var(--header-height);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 0 32px;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.topbar-left,
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.menu-toggle {
-  display: none;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 24px;
-  padding: 5px;
-}
-
-.search-box {
-  position: relative;
-  width: min(360px, 35vw);
-}
-
-.search-box input {
-  width: 100%;
-  height: 40px;
-  padding: 0 14px 0 40px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--bg);
-  color: var(--text);
-  outline: none;
-}
-
-.search-box input:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(40,53,135,.1);
-}
-
-.search-icon {
-  position: absolute;
-  left: 13px;
-  top: 10px;
-  color: var(--muted);
-}
-
-.theme-button {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 18px;
-}
-
-.clock {
-  font-size: 11px;
-  color: var(--muted);
-  text-align: right;
-  line-height: 1.5;
-}
-
-.clock strong {
-  color: var(--text);
-}
-
-.mobile-overlay {
-  display: none;
-}
-
-/* =====================================
-   7. CONTEÚDO
-===================================== */
-
-.content {
-  max-width: 1600px;
-  padding: 30px 32px;
-  margin: auto;
-}
-
-.welcome {
-  position: relative;
-  overflow: hidden;
-  padding: 38px;
-  border-radius: 16px;
-  background: linear-gradient(115deg, #283587, #394da5);
-  color: white;
-  border-bottom: 5px solid var(--yellow);
-}
-
-.welcome::after {
-  content: "🌱";
-  position: absolute;
-  right: 45px;
-  top: 10px;
-  font-size: 100px;
-  opacity: .16;
-  pointer-events: none;
-}
-
-.welcome small {
-  font-size: 11px;
-  letter-spacing: 1px;
-  opacity: .85;
-}
-
-.welcome h1 {
-  font-size: clamp(23px, 3vw, 33px);
-  margin: 13px 0;
-}
-
-.welcome p {
-  max-width: 620px;
-  font-size: 14px;
-  line-height: 1.7;
-  opacity: .92;
-}
-
-.section-title {
-  font-size: 18px;
-  margin: 30px 0 17px;
-}
-
-/* =====================================
-   8. INDICADORES
-===================================== */
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  gap: 16px;
-}
-
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 20px;
-  border-radius: 13px;
-  box-shadow: var(--shadow);
-  min-width: 0;
-}
-
-.stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.stat-icon,
-.module-icon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: rgba(255,204,0,.17);
-  color: var(--blue);
-  border-radius: 11px;
-  font-size: 21px;
-  flex-shrink: 0;
-}
-
-.stat-tag {
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: bold;
-}
-
-.stat-card h2 {
-  font-size: 27px;
-  margin: 15px 0 5px;
-}
-
-.stat-card p {
-  font-size: 12px;
-  color: var(--muted);
-}
-
-/* =====================================
-   9. FILTROS
-===================================== */
-
-.filters {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.filter-btn {
-  padding: 9px 16px;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  transition: .2s;
-}
-
-.filter-btn:hover,
-.filter-btn.active {
-  background: var(--blue);
-  color: white;
-  border-color: var(--blue);
-}
-
-.filter-btn.active {
-  box-shadow: inset 0 -3px 0 var(--yellow);
-}
-
-/* =====================================
-   10. CARDS DOS MÓDULOS
-===================================== */
-
-.modules {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  gap: 17px;
-}
-
-.module-card {
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 21px;
-  display: flex;
-  flex-direction: column;
-  transition: transform .2s, border-color .2s, box-shadow .2s;
-}
-
-.module-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--yellow);
-  box-shadow: var(--shadow);
-}
-
-.module-card h3 {
-  font-size: 15px;
-  margin: 14px 0 8px;
-}
-
-.module-card p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  flex: 1;
-}
-
-.module-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 18px;
-  padding-top: 13px;
-  border-top: 1px solid var(--border);
-  color: var(--blue);
-  font-size: 11px;
-  font-weight: bold;
-}
-
-body.dark .module-footer {
-  color: #dce2ff;
-}
-
-.no-results {
-  grid-column: 1 / -1;
-  text-align: center;
-  background: var(--surface);
-  padding: 35px;
-  border-radius: 12px;
-  color: var(--muted);
-}
-
-/* =====================================
-   11. RODAPÉ
-===================================== */
-
-footer {
-  text-align: center;
-  border-top: 1px solid var(--border);
-  margin-top: 45px;
-  padding: 23px 10px;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.8;
-}
-
-/* =====================================
-   12. TABLETS
-===================================== */
-
-@media (max-width: 1100px) {
-
-  :root {
-    --sidebar-width: 230px;
+  if (!reportFrame.getAttribute("src")) {
+    reportFrame.src = "./relatorio-gradeacao-trator.html";
   }
 
-  .content {
-    padding: 25px 22px;
-  }
+  document.querySelectorAll(".nav-link")
+    .forEach(item => item.classList.remove("active"));
 
-  .topbar {
-    padding: 0 22px;
-  }
+  const reportNav = document.querySelector(
+    '[data-open-report="true"]'
+  );
 
-  .stats {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
+  if (reportNav) reportNav.classList.add("active");
 
-  .modules {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
+  history.replaceState(
+    null,
+    "",
+    "#relatorio-gradeacao-trator"
+  );
+
+  closeMenu();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* =====================================
-   13. CELULARES E TABLETS PEQUENOS
-===================================== */
+function returnToHome() {
+  reportView.hidden = true;
+  homeView.hidden = false;
 
-@media (max-width: 760px) {
+  document.querySelectorAll(".nav-link")
+    .forEach(item => item.classList.remove("active"));
 
-  .sidebar {
-    transform: translateX(-105%);
-    width: min(285px, 85vw);
-  }
+  const homeNav = document.querySelector(
+    '.nav-link[href="#inicio"]'
+  );
 
-  .sidebar.open {
-    transform: translateX(0);
-    box-shadow: 10px 0 35px rgba(0,0,0,.2);
-  }
+  if (homeNav) homeNav.classList.add("active");
 
-  .main {
-    margin-left: 0;
-  }
-
-  .menu-toggle {
-    display: block;
-  }
-
-  .mobile-overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.45);
-    z-index: 90;
-  }
-
-  .topbar {
-    height: 65px;
-    padding: 0 15px;
-    gap: 8px;
-  }
-
-  .topbar-left {
-    flex: 1;
-    min-width: 0;
-    gap: 9px;
-  }
-
-  .search-box {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .topbar-right {
-    gap: 7px;
-  }
-
-  .clock {
-    display: none;
-  }
-
-  .content {
-    padding: 20px 15px;
-  }
-
-  .welcome {
-    padding: 27px 22px;
-  }
-
-  .welcome::after {
-    right: 12px;
-    top: 20px;
-    font-size: 65px;
-  }
-
-  .welcome h1 {
-    max-width: 80%;
-  }
-
-  .welcome p {
-    font-size: 13px;
-  }
-
-  .section-title {
-    margin-top: 25px;
-  }
-
+  history.replaceState(null, "", "#inicio");
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-/* =====================================
-   14. CELULARES
-===================================== */
-
-@media (max-width: 520px) {
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 10px;
-  }
-
-  .stat-card {
-    padding: 14px;
-  }
-
-  .stat-card h2 {
-    font-size: 23px;
-  }
-
-  .stat-card p {
-    font-size: 11px;
-    line-height: 1.4;
-  }
-
-  .stat-tag {
-    font-size: 8px;
-  }
-
-  .modules {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .module-card {
-    padding: 17px;
-  }
-
-  .filters {
-    gap: 7px;
-  }
-
-  .filter-btn {
-    padding: 8px 12px;
-    font-size: 11px;
-  }
-
+if (backToHome) {
+  backToHome.addEventListener("click", returnToHome);
 }
 
-/* =====================================
-   15. CELULARES MUITO PEQUENOS
-===================================== */
+document.querySelectorAll('[data-open-report="true"]')
+  .forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      openTractorReport();
+    });
+  });
 
-@media (max-width: 360px) {
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .welcome {
-    padding: 23px 17px;
-  }
-
-  .welcome h1 {
-    font-size: 22px;
-  }
-
-  .search-box input {
-    font-size: 12px;
-  }
-
+if (location.hash === "#relatorio-gradeacao-trator") {
+  openTractorReport();
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
+/* Ajuste automático da altura do relatório incorporado */
+
+window.addEventListener("message", event => {
+  if (!reportFrame ||
+      event.source !== reportFrame.contentWindow) {
+    return;
   }
-}
-/* =====================================
-   16. VISUALIZAÇÃO INTERNA DE RELATÓRIO
-===================================== */
-.report-view { min-width: 0; }
-.report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-.report-toolbar h1 { color:var(--text); font-size:clamp(20px,2.5vw,27px); margin-top:5px; }
-.report-eyebrow { color:var(--muted); font-size:10px; font-weight:bold; letter-spacing:1px; }
-.report-back { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 14px; font-weight:bold; font-size:12px; }
-.report-back:hover { border-color:var(--yellow); background:var(--blue-light); }
-#tractorReportFrame { display:block; width:100%; min-height:900px; height:calc(100vh - 190px); border:1px solid var(--border); border-radius:14px; background:#f8fafc; }
-@media(max-width:760px) { #tractorReportFrame { height:calc(100vh - 190px); min-height:780px; } .report-toolbar { align-items:flex-start; } }
-@media print { .sidebar,.topbar,.report-toolbar { display:none!important; } .main { margin:0!important; } .content { padding:0!important; } #tractorReportFrame { height:auto!important; min-height:100vh; border:0; } }
 
+  if (!event.data ||
+      event.data.type !== "gaf-tractor-report-height") {
+    return;
+  }
 
-/* Correções de layout e acessibilidade do Portal GAF */
-[hidden] { display: none !important; }
-html, body { width: 100%; overflow-x: hidden; }
-.main, .content, .report-view { min-width: 0; }
-.module-card { text-align: left; }
-.module-card:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-#tractorReportFrame { max-width: 100%; }
-@media (max-width: 760px) {
-  .report-toolbar { gap: 12px; }
-  .report-toolbar h1 { line-height: 1.3; }
-  #tractorReportFrame { min-height: 760px; }
-}
+  const height = Number(event.data.height);
 
+  if (Number.isFinite(height) && height > 300) {
+    reportFrame.style.height =
+      `${Math.min(height + 24, 20000)}px`;
+  }
+});
