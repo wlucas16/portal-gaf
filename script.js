@@ -15,7 +15,7 @@ const modules = [
     title: "Hortas Urbanas",
     description: "Projetos, implantação e acompanhamento das hortas.",
     category: "gestao",
-    url: "#"
+    url: "./hortas-urbanas.html"
   },
   {
     icon: "🛒",
@@ -29,7 +29,7 @@ const modules = [
     title: "Logística do Agro",
     description: "Transporte, atendimentos e apoio ao produtor.",
     category: "gestao",
-    url: "#"
+    url: "./relatorio-gradeacao-trator.html"
   },
   {
     icon: "🚜",
