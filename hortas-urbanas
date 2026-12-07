@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hortas Urbanas | Portal GAF - Campo Grande/MS</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="../css/hortas-urbanas.css">
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+<nav class="gaf-subpage-bar px-4 py-3"><div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+<span class="font-bold tracking-wide">PORTAL GAF · HORTAS URBANAS</span>
+<a href="../index.html" class="text-sm font-semibold">← Voltar ao Portal GAF</a></div></nav>
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- HEADER -->
+    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-emerald-600 font-semibold text-sm mb-1">
+                <i data-lucide="sprout" class="w-5 h-5"></i>
+                <span>Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável – SEMADES /</br>Gerência de Agronegócio e Agricultura Familiar – GAF</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                HORTAS URBANAS
+            </h1>
+            <p class="text-slate-500 text-sm mt-1 flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+                <span>Período de Acompanhamento: <strong>Janeiro a Agosto de 2026</strong></span>
+            </p>
+            <p class="text-xs text-slate-500 mt-2">Os indicadores, gráficos e registros deste painel foram preservados do anexo fornecido e referem-se às entregas de mudas de 2026.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <button onclick="exportDashboardChart()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Exportar Relatório
+            </button>
+        </div>
+    </header>
+
+    <!-- METRIC KPI CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <!-- Total Bandejas -->
+        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full flex items-start justify-end p-3 text-emerald-500">
+                <i data-lucide="boxes" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Total de Bandejas</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-bandejas">854</div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
+                <span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-md">100%</span>
+                <span>meta do período</span>
+            </div>
+        </div>
+
+        <!-- Total de Mudas -->
+        <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-500">
+                <i data-lucide="plant" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Total de Mudas</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-mudas">175.000</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span class="font-medium text-blue-600">200 mudas</span> por bandeja
+            </div>
+        </div>
+
+        <!-- Entregas Realizadas -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-bl-full flex items-start justify-end p-3 text-amber-500">
+                <i data-lucide="truck" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Entregas / Beneficiários</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-entregas">116</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span class="font-medium text-amber-600">Média ~10.4</span> prod./mês
+            </div>
+        </div>
+
+        <!-- Meses Ativos -->
+        <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-purple-50 rounded-bl-full flex items-start justify-end p-3 text-purple-500">
+                <i data-lucide="calendar-range" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Meses Ativos</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-meses">11</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span>Janeiro a Novembro 2026</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 1: MONTHLY SUMMARY & RADIAL GAUGES -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Monthly Trend Chart -->
+        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="line-chart" class="w-5 h-5 text-emerald-600"></i>
+                        EVOLUÇÃO MENSAL DAS ENTREGAS (2026)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Distribuição acumulada de bandejas e total de mudas por mês.</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-medium">
+                    <span class="flex items-center gap-1">
+                        <span class="w-3 h-3 bg-emerald-500 rounded-sm inline-block"></span> Bandejas
+                    </span>
+                    <span class="flex items-center gap-1">
+                        <span class="w-3 h-3 bg-amber-500 rounded-full inline-block"></span> Beneficiários
+                    </span>
+                </div>
+            </div>
+            <div class="relative w-full h-[320px]">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Gauge Indicators Panel -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="gauge" class="w-5 h-5 text-emerald-600"></i>
+                    INDICADORES QUANTITATIVOS
+                </h2>
+                <p class="text-xs text-slate-500">Progresso relativo em relação à meta anual</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 my-auto">
+                <!-- Gauge 1: Bandejas -->
+                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                    <div class="relative w-24 h-24">
+                        <canvas id="gaugeBandejas"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-base font-extrabold text-slate-800">854</span>
+                            <span class="text-[9px] text-slate-400 font-semibold uppercase">Bandejas</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-700 mt-1">Bandejas Entregues</span>
+                </div>
+
+                <!-- Gauge 2: Mudas -->
+                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                    <div class="relative w-24 h-24">
+                        <canvas id="gaugeMudas"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-xs font-extrabold text-slate-800">175K</span>
+                            <span class="text-[9px] text-slate-400 font-semibold uppercase">Mudas</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-700 mt-1">Mudas Entregues</span>
+                </div>
+
+                <!-- Gauge 3: Entregas -->
+                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                    <div class="relative w-24 h-24">
+                        <canvas id="gaugeEntregas"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-base font-extrabold text-slate-800">116</span>
+                            <span class="text-[9px] text-slate-400 font-semibold uppercase">Entregas</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-700 mt-1">Produtores Atendidos</span>
+                </div>
+
+                <!-- Gauge 4: Meses -->
+                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                    <div class="relative w-24 h-24">
+                        <canvas id="gaugeMeses"></canvas>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                            <span class="text-base font-extrabold text-slate-800">11/12</span>
+                            <span class="text-[9px] text-slate-400 font-semibold uppercase">Meses</span>
+                        </div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-700 mt-1">Período Ativo</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 2: PRODUCTS BREAKDOWN -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Horizontal Bar Chart by Product -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-emerald-600"></i>
+                        TOTAL DE BANDEJAS POR PRODUTO
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Volume físico acumulado em bandejas no período (Jan-Ago).</p>
+                </div>
+                <span class="bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-lg">
+                    10 Produtos Mapeados
+                </span>
+            </div>
+            <div class="relative w-full h-[400px]">
+                <canvas id="productsBarChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Donut Share Chart -->
+        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-5 h-5 text-emerald-600"></i>
+                    PROPORÇÃO (%) POR PRODUTO
+                </h2>
+                <p class="text-xs text-slate-500">Participação relativa na distribuição total de mudas</p>
+            </div>
+            <div class="relative w-full h-[330px] flex items-center justify-center">
+                <canvas id="productsDonutChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECTION 3: MONTHLY STACKED PRODUCT EVOLUTION -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="layers" class="w-5 h-5 text-emerald-600"></i>
+                    COMPOSIÇÃO MENSAL DE ENTREGAS POR PRODUTO (EMPILHADO)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Evolução do mix de cultivar fornecido mês a mês para os produtores.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
+                <i data-lucide="info" class="w-4 h-4 text-emerald-600"></i>
+                <span>Passe o mouse para ver os detalhes</span>
+            </div>
+        </div>
+        <div class="relative w-full h-[380px]">
+            <canvas id="stackedMonthlyChart"></canvas>
+        </div>
+    </div>
+
+    <!-- SECTION 4: DETAILED DATA TABLE WITH SEARCH -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="table" class="w-5 h-5 text-emerald-600"></i>
+                    DETALHAMENTO CONSOLIDADO DE PRODUTOS E MUDAS
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Tabela completa de acompanhamento de bandejas e total de mudas por produto.</p>
+            </div>
+
+            <!-- Search and Filter Controls -->
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="tableSearchInput" placeholder="Buscar produto..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Responsive Wrapper -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                        <th class="py-3.5 px-4 rounded-tl-xl">#</th>
+                        <th class="py-3.5 px-4">Cultivar / Produto</th>
+                        <th class="py-3.5 px-4 text-center">Bandejas Total</th>
+                        <th class="py-3.5 px-4 text-center">Total de Mudas</th>
+                        <th class="py-3.5 px-4 text-center">Participação (%)</th>
+                        <th class="py-3.5 px-4 text-right rounded-tr-xl">Média Mensal</th>
+                    </tr>
+                </thead>
+                <tbody id="productTableBody" class="divide-y divide-slate-100">
+                    <!-- Populated via JavaScript -->
+                </tbody>
+                <tfoot>
+                    <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200 text-sm">
+                        <td class="py-3.5 px-4" colspan="2">TOTAL GERAL</td>
+                        <td class="py-3.5 px-4 text-center text-emerald-600" id="table-total-bandejas">854</td>
+                        <td class="py-3.5 px-4 text-center text-blue-600" id="table-total-mudas">175.000</td>
+                        <td class="py-3.5 px-4 text-center">100,00%</td>
+                        <td class="py-3.5 px-4 text-right text-slate-700">76,25 band./mês</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+    <script src="../js/hortas-urbanas.js" defer></script>
+
+</body>
+</html>
