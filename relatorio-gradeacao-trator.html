@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Completo - Serviços de Trator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #eee; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- HEADER -->
+    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-amber-600 font-semibold text-sm mb-1">
+                <i data-lucide="tractor" class="w-5 h-5"></i>
+                <span>CONTROLE DE SERVIÇOS COM TRATOR</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                PAINEL DE CONTROLE DE MAQUINÁRIO
+            </h1>
+            <p class="text-slate-500 text-sm mt-1 flex items-center gap-2">
+                <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
+                <span>Mapeamento de Atendimentos, Horímetro, Produtores e Horas por Operador</span>
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <button onclick="resetFilters()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                Limpar Filtros
+            </button>
+            <button onclick="window.print()" class="flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir / PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- METRIC KPI CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <!-- Total Atendimentos -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-bl-full flex items-start justify-end p-3 text-amber-500">
+                <i data-lucide="wrench" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Total de Atendimentos</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-atendimentos">232</div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
+                <span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-md" id="kpi-atend-pct">100%</span>
+                <span>dos registros computados</span>
+            </div>
+        </div>
+
+        <!-- Total Horas Trabalhadas -->
+        <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-500">
+                <i data-lucide="gauge" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Total Horas Trabalhadas</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-horas">593.4h</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span>Horímetro acumulado total</span>
+            </div>
+        </div>
+
+        <!-- Produtores Atendidos -->
+        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full flex items-start justify-end p-3 text-emerald-500">
+                <i data-lucide="users" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Produtores Atendidos</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-produtores">0</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span>Produtores / Lotes distintos</span>
+            </div>
+        </div>
+
+        <!-- Horas por Operador -->
+        <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-purple-50 rounded-bl-full flex items-start justify-end p-3 text-purple-500">
+                <i data-lucide="user-check" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Horas por Operador</span>
+            <div class="text-lg font-extrabold text-slate-900 mt-2 flex items-baseline gap-2">
+                <span id="kpi-operador-silvano">296.8h</span> <span class="text-xs font-semibold text-slate-400">Silvano</span> |
+                <span id="kpi-operador-marcos">296.6h</span> <span class="text-xs font-semibold text-slate-400">Marcos</span>
+            </div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span>Distribuição de horímetro</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTROLS & FILTER SECTION -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h2 class="text-md font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="filter" class="w-4 h-4 text-amber-600"></i>
+                FILTROS DE PESQUISA
+            </h2>
+            <span class="text-xs text-slate-400 font-medium" id="active-filter-indicator">Exibindo todos os registros</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Operador</label>
+                <select id="filterOperador" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Todos os Operadores</option>
+                    <option value="Silvano">Silvano</option>
+                    <option value="Marcos">Marcos</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Tipo de Serviço</label>
+                <select id="filterServico" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="">Todos os Serviços</option>
+                    <option value="EN [Encanteirador]">EN [Encanteirador]</option>
+                    <option value="GA [Grade Aradora]">GA [Grade Aradora]</option>
+                    <option value="Deslocamento">Deslocamento</option>
+                    <option value="Canteiros">Canteiros</option>
+                    <option value="RÇ [Roçadeira]">RÇ [Roçadeira]</option>
+                    <option value="Manutenção">Manutenção</option>
+                    <option value="Broca">Broca</option>
+                    <option value="Arado">Arado</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Buscar por Produtor</label>
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Ex: Valdeci, Firmo, Jair..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Ordenação</label>
+                <select id="sortBy" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <option value="padrao">Ordem Original</option>
+                    <option value="horas_desc">Maior Horímetro / Horas</option>
+                    <option value="produtor_asc">Produtor (A-Z)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISUAL CHARTS SECTION -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <!-- Chart 1: Quantidade de Atendimentos por Serviço -->
+        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-amber-600"></i>
+                    QUANTIDADE DE ATENDIMENTOS POR SERVIÇO
+                </h2>
+            </div>
+            <div class="relative w-full h-[320px]">
+                <canvas id="serviceChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Horas Trabalhadas por Operador -->
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-5 h-5 text-amber-600"></i>
+                    TOTAL HORAS POR OPERADOR
+                </h2>
+            </div>
+            <div class="relative w-full h-[280px] flex items-center justify-center">
+                <canvas id="operatorChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- DATA TABLE SECTION -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="list" class="w-5 h-5 text-amber-600"></i>
+                    HISTÓRICO COMPLETO DE SERVIÇOS (232 REGISTROS)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Datas no padrão brasileiro (DD/MM/AAAA) e horímetro de cada serviço.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <button onclick="exportCSV()" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    Exportar CSV
+                </button>
+                <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                    Exibindo <span id="table-count" class="text-amber-600 font-bold">0</span> registros
+                </div>
+            </div>
+        </div>
+
+        <!-- Table Responsive Wrapper -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                        <th class="py-3.5 px-4 rounded-tl-xl">Data (DD/MM/AAAA)</th>
+                        <th class="py-3.5 px-4">Produtor / Beneficiário</th>
+                        <th class="py-3.5 px-4">Lote</th>
+                        <th class="py-3.5 px-4">Serviço Realizado</th>
+                        <th class="py-3.5 px-4 text-center">Horímetro Inicial</th>
+                        <th class="py-3.5 px-4 text-center">Horímetro Final</th>
+                        <th class="py-3.5 px-4 text-center">Total Horas</th>
+                        <th class="py-3.5 px-4 text-center rounded-tr-xl">Operador</th>
+                    </tr>
+                </thead>
+                <tbody id="tratorTableBody" class="divide-y divide-slate-100">
+                    <!-- Populated via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DATASET INTEGRAL (232 REGISTROS COM DATAS FORMATADAS DD/MM/AAAA)
+    const tratorData = [
+        {"data": "19/01/2026", "produtor": "FIRMO NETO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 52.8, "hFinal": 53.7, "horas": 0.9, "operador": "Silvano"},
+        {"data": "19/01/2026", "produtor": "BENICIA HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5399.4, "hFinal": 5401.2, "horas": 1.8, "operador": "Silvano"},
+        {"data": "20/01/2026", "produtor": "EDMIILSON HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5401.2, "hFinal": 5405.6, "horas": 4.4, "operador": "Silvano"},
+        {"data": "21/01/2026", "produtor": "EDMIILSON HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5401.2, "hFinal": 5405.6, "horas": 4.4, "operador": "Silvano"},
+        {"data": "22/01/2026", "produtor": "DIVINO HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5405.6, "hFinal": 5407.9, "horas": 2.3, "operador": "Silvano"},
+        {"data": "23/01/2026", "produtor": "DIVINO HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5407.9, "hFinal": 5414.1, "horas": 6.2, "operador": "Silvano"},
+        {"data": "23/01/2026", "produtor": "LUIS DA MANDIOCA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5415.4, "hFinal": 5417.6, "horas": 2.2, "operador": "Silvano"},
+  {"data": "03/11/2026", "produtor": "CLEONICE ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 324.1, "hFinal": 325.2, "horas": 1.1, "operador": "-"},
+  {"data": "03/11/2026", "produtor": "BENITO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 326.2, "hFinal": 328.6, "horas": 2.4, "operador": "-"},
+  {"data": "04/11/2026", "produtor": "DONA MARIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 329.0, "hFinal": 330.5, "horas": 1.5, "operador": "-"},
+  {"data": "04/11/2026", "produtor": "GIDO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 330.7, "hFinal": 334.1, "horas": 3.4, "operador": "-"},
+  {"data": "05/11/2026", "produtor": "VÂNIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 334.6, "hFinal": 336.0, "horas": 1.4, "operador": "-"},
+  {"data": "05/11/2026", "produtor": "MARTA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 336.1, "hFinal": 337.6, "horas": 1.5, "operador": "-"},
+  {"data": "05/11/2026", "produtor": "ASSIS ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 337.6, "hFinal": 339.5, "horas": 1.9, "operador": "-"},
+  {"data": "06/11/2026", "produtor": "GETÚLIO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 339.9, "hFinal": 340.9, "horas": 1.0, "operador": "-"},
+  {"data": "06/11/2026", "produtor": "APARECIDO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 341.1, "hFinal": 342.1, "horas": 1.0, "operador": "-"},
+  {"data": "06/11/2026", "produtor": "VALDIRENE ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 342.5, "hFinal": 343.7, "horas": 1.2, "operador": "-"},
+  {"data": "09/11/2026", "produtor": "SOLANGE ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 344.2, "hFinal": 345.5, "horas": 1.3, "operador": "-"},
+  {"data": "09/11/2026", "produtor": "ANTÔNIO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 345.6, "hFinal": 347.5, "horas": 1.9, "operador": "-"},
+  {"data": "09/11/2026", "produtor": "DONA MARIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 347.6, "hFinal": 349.0, "horas": 1.4, "operador": "-"},
+  {"data": "10/11/2026", "produtor": "VALDIRENE ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 349.7, "hFinal": 350.4, "horas": 0.7, "operador": "-"},
+  {"data": "10/11/2026", "produtor": "CARLOS ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 350.6, "hFinal": 351.9, "horas": 1.3, "operador": "-"},
+  {"data": "11/11/2026", "produtor": "JOSÉ ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 352.6, "hFinal": 355.2, "horas": 2.6, "operador": "-"},
+  {"data": "11/11/2026", "produtor": "CLEONICE ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 355.9, "hFinal": 356.5, "horas": 0.6, "operador": "-"},
+  {"data": "11/11/2026", "produtor": "OLINDA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 357.7, "hFinal": 359.7, "horas": 2.0, "operador": "-"},
+  {"data": "23/11/2026", "produtor": "CELSO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 360.3, "hFinal": 362.7, "horas": 2.4, "operador": "-"},
+  {"data": "23/11/2026", "produtor": "ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 363.7, "hFinal": 365.2, "horas": 1.5, "operador": "-"},
+  {"data": "24/11/2026", "produtor": "MARIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 365.8, "hFinal": 367.3, "horas": 1.5, "operador": "-"},
+  {"data": "13/10/2026", "produtor": "BENITO ESTRELA CAMPO GRANDE", "lote": "26", "servico": "GA [Grade Aradora]", "hInicial": 286.9, "hFinal": 290.1, "horas": 3.2, "operador": "-"},
+  {"data": "13/10/2026", "produtor": "DESLOCAMENTO PARA ÁRIA BENITO", "lote": "-", "servico": "Deslocamento", "hInicial": 286.5, "hFinal": 286.9, "horas": 0.4, "operador": "-"},
+  {"data": "19/10/2026", "produtor": "DIOMEDE ESTRELA CAMPO GRANDE", "lote": "36", "servico": "GA [Grade Aradora]", "hInicial": 290.3, "hFinal": 290.5, "horas": 0.2, "operador": "-"},
+  {"data": "19/10/2026", "produtor": "DIOMEDE ESTRELA CAMPO GRANDE", "lote": "36", "servico": "GA [Grade Aradora]", "hInicial": 290.5, "hFinal": 291.5, "horas": 1.0, "operador": "-"},
+  {"data": "19/10/2026", "produtor": "BIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 291.5, "hFinal": 291.7, "horas": 0.2, "operador": "-"},
+  {"data": "19/10/2026", "produtor": "BIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 291.7, "hFinal": 293.0, "horas": 1.3, "operador": "-"},
+  {"data": "19/10/2026", "produtor": "DESLOCAMENTO DO TRATOR", "lote": "-", "servico": "Deslocamento", "hInicial": 294.0, "hFinal": 294.1, "horas": 0.1, "operador": "-"},
+  {"data": "19/10/2026", "produtor": "ROSANA ALZIRENE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 294.1, "hFinal": 293.0, "horas": -1.1, "operador": "-"},
+  {"data": "20/10/2026", "produtor": "DESLOZAMENTO DO TRATOR APARECIDO", "lote": "-", "servico": "Deslocamento", "hInicial": 294.1, "hFinal": 294.3, "horas": 0.2, "operador": "-"},
+  {"data": "20/10/2026", "produtor": "APARECIDO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 294.3, "hFinal": 297.9, "horas": 3.6, "operador": "-"},
+  {"data": "20/10/2026", "produtor": "FRANCISCO ESTRELA CAMPO", "lote": "-", "servico": "GD [Grade Niveladora]", "hInicial": 297.9, "hFinal": 299.8, "horas": 1.9, "operador": "-"},
+  {"data": "21/10/2026", "produtor": "LEANDRO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 299.8, "hFinal": 300.0, "horas": 0.2, "operador": "-"},
+  {"data": "21/10/2026", "produtor": "LEANDRO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 300.0, "hFinal": 303.7, "horas": 3.7, "operador": "-"},
+  {"data": "21/10/2026", "produtor": "DESLO DO TRATO PARA ÁRIA GETULIO", "lote": "-", "servico": "Deslocamento", "hInicial": 304.6, "hFinal": 305.3, "horas": 0.7, "operador": "-"},
+  {"data": "21/10/2026", "produtor": "GETÚLIO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 303.7, "hFinal": 305.3, "horas": 1.6, "operador": "-"},
+  {"data": "22/10/2026", "produtor": "LEANDRO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 306.0, "hFinal": 309.6, "horas": 3.6, "operador": "-"},
+  {"data": "22/10/2026", "produtor": "DALIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 309.6, "hFinal": 310.1, "horas": 0.5, "operador": "-"},
+  {"data": "22/10/2026", "produtor": "FRANCISCO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 310.1, "hFinal": 310.9, "horas": 0.8, "operador": "-"},
+  {"data": "27/10/2026", "produtor": "VÂNIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 310.9, "hFinal": 313.0, "horas": 2.1, "operador": "-"},
+  {"data": "27/10/2026", "produtor": "DONA MARIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 313.3, "hFinal": 314.5, "horas": 1.2, "operador": "-"},
+  {"data": "27/10/2026", "produtor": "DONA MARIA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 314.5, "hFinal": 316.4, "horas": 1.9, "operador": "-"},
+  {"data": "27/10/2026", "produtor": "VALDO ESTRELA CAMPO GRANDE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 316.4, "hFinal": 318.6, "horas": 2.2, "operador": "-"},
+  {"data": "28/10/2026", "produtor": "ESCOLA DO ESTRELA", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 318.6, "hFinal": 321.6, "horas": 3.0, "operador": "-"},
+  {"data": "28/10/2026", "produtor": "ASSIS ESTRELA CAMPO GRANDE", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 321.2, "hFinal": 322.3, "horas": 1.1, "operador": "-"},
+  {"data": "28/10/2026", "produtor": "MARTA ESTRELA CAMPO GRANDE", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 322.3, "hFinal": 324.1, "horas": 1.8, "operador": "-"},
+  {"data": "23/10/2026", "produtor": "DESL DO TRATOR DIVINO HORTA", "lote": "-", "servico": "Deslocamento", "hInicial": 1105.7, "hFinal": 1106.8, "horas": 1.1, "operador": "-"},
+  {"data": "23/10/2026", "produtor": "DIVINO HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1106.8, "hFinal": 1108.9, "horas": 2.1, "operador": "-"},
+  {"data": "23/10/2026", "produtor": "DESL DO TRATOR MONTE ALEGRE", "lote": "-", "servico": "Deslocamento", "hInicial": 1108.9, "hFinal": 1109.8, "horas": 0.9, "operador": "-"},
+  {"data": "23/10/2026", "produtor": "MASSEI FERGUSON 4283", "lote": "-", "servico": "Deslocamento", "hInicial": 0.0, "hFinal": 0.0, "horas": 0.0, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "COOPERATIVA COOPER URB", "lote": "-", "servico": "Deslocamento", "hInicial": 437.8, "hFinal": 439.3, "horas": 1.5, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "CLAUDIO JAPONÊS HORTA", "lote": "-", "servico": "Canteiros", "hInicial": 437.8, "hFinal": 439.3, "horas": 1.5, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "FRANCISCO REINALV HORTA", "lote": "-", "servico": "Canteiros", "hInicial": 439.3, "hFinal": 440.6, "horas": 1.3, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "CLAUDIO JAPONÊS HORTA", "lote": "-", "servico": "Canteiros", "hInicial": 440.6, "hFinal": 440.8, "horas": 0.2, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "MARLENE HORTA COOP URB", "lote": "-", "servico": "Canteiros", "hInicial": 440.8, "hFinal": 441.0, "horas": 0.2, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "ZEZINHO HORTA", "lote": "-", "servico": "Canteiros", "hInicial": 441.5, "hFinal": 443.0, "horas": 1.5, "operador": "-"},
+  {"data": "26/10/2026", "produtor": "MARLENE COOPERATIVA COOP URB", "lote": "-", "servico": "Canteiros", "hInicial": 441.5, "hFinal": 444.4, "horas": 2.9, "operador": "-"},
+  {"data": "26/01/2026", "produtor": "ABEL", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5417.6, "hFinal": 5420.8, "horas": 3.2, "operador": "Silvano"},
+  {"data": "26/01/2026", "produtor": "ABEL", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5420.8, "hFinal": 5423.5, "horas": 2.7, "operador": "Silvano"},
+  {"data": "05/02/2026", "produtor": "PARQUE LAUCIDIO COELHO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 101.4, "hFinal": 102.7, "horas": 1.3, "operador": "Silvano"},
+  {"data": "06/02/2026", "produtor": "PARQUE LAUCIDIO COELHO", "lote": "-", "servico": "Arado", "hInicial": 102.7, "hFinal": 105.1, "horas": 2.4, "operador": "Silvano"},
+  {"data": "09/02/2026", "produtor": "EXPOSICAO", "lote": "-", "servico": "Canteiros", "hInicial": 105.1, "hFinal": 111.6, "horas": 6.5, "operador": "Silvano"},
+  {"data": "10/02/2026", "produtor": "UTA", "lote": "-", "servico": "Canteiros", "hInicial": 111.6, "hFinal": 115.9, "horas": 4.3, "operador": "Silvano"},
+  {"data": "12/02/2026", "produtor": "GRADE ARADORA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5430.6, "hFinal": 5442.1, "horas": 11.5, "operador": "Silvano"},
+  {"data": "20/02/2026", "produtor": "GRADE ARADORA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5430.7, "hFinal": 5442.1, "horas": 11.4, "operador": "Silvano"},
+  {"data": "27/02/2026", "produtor": "DESCOLAMENTO TRATOR", "lote": "-", "servico": "Deslocamento", "hInicial": 124.6, "hFinal": 126.0, "horas": 1.4, "operador": "Silvano"},
+  {"data": "03/03/2026", "produtor": "PAULO HIGA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5442.4, "hFinal": 5449.3, "horas": 6.9, "operador": "Silvano"},
+  {"data": "04/03/2026", "produtor": "PAULO HIGA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5449.3, "hFinal": 5453.7, "horas": 4.4, "operador": "Silvano"},
+  {"data": "04/03/2026", "produtor": "OFICINA", "lote": "-", "servico": "Deslocamento", "hInicial": 126.2, "hFinal": 126.7, "horas": 0.5, "operador": "Silvano"},
+  {"data": "05/03/2026", "produtor": "PAULO HIGA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5453.7, "hFinal": 5458.6, "horas": 4.9, "operador": "Silvano"},
+  {"data": "06/03/2026", "produtor": "PAULO HIGA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5458.6, "hFinal": 5463.9, "horas": 5.3, "operador": "Silvano"},
+  {"data": "12/03/2026", "produtor": "TRATOR, ESTRELA CG", "lote": "-", "servico": "Embarque", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "13/03/2026", "produtor": "ZE BUGÃO", "lote": "-", "servico": "Embarque", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "16/03/2026", "produtor": "DESCOLAMENTO TRATOR/PAULO HIGA/MONTE ALEGRE", "lote": "-", "servico": "Deslocamento", "hInicial": 126.7, "hFinal": 130.5, "horas": 3.8, "operador": "Silvano"},
+  {"data": "17/03/2026", "produtor": "LASTRO DO TRATOR/ SENHOR MARCOS", "lote": "-", "servico": "Deslocamento", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "18/03/2026", "produtor": "JUNIOR MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1021.7, "hFinal": 1023.6, "horas": 1.9, "operador": "Silvano"},
+  {"data": "19/03/2026", "produtor": "EMB, PLANTADEIRA P/ TERRA BOA, CONQUISTA", "lote": "-", "servico": "Deslocamento", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "20/03/2026", "produtor": "NILSON LOPES MONTE ALEGRA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 130.5, "hFinal": 131.4, "horas": 0.9, "operador": "Silvano"},
+  {"data": "23/03/2026", "produtor": "DESCARREGAR TRATOR", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1031.8, "hFinal": 1032.1, "horas": 0.3, "operador": "Silvano"},
+  {"data": "23/03/2026", "produtor": "JAIR COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1032.1, "hFinal": 1037.4, "horas": 5.3, "operador": "Silvano"},
+  {"data": "24/03/2026", "produtor": "JAIR COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1037.0, "hFinal": 1043.4, "horas": 6.4, "operador": "Silvano"},
+  {"data": "25/03/2026", "produtor": "JAIR COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1043.4, "hFinal": 1045.7, "horas": 2.3, "operador": "Silvano"},
+  {"data": "26/03/2026", "produtor": "JAIR COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1045.7, "hFinal": 1047.2, "horas": 1.5, "operador": "Silvano"},
+  {"data": "30/03/2026", "produtor": "JAIR COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1047.2, "hFinal": 1048.0, "horas": 0.8, "operador": "Silvano"},
+  {"data": "31/03/2026", "produtor": "JAIR COOPERATIVA/DESLOCAMENTO TRATOR", "lote": "-", "servico": "Deslocamento", "hInicial": 1048.0, "hFinal": 1049.5, "horas": 1.5, "operador": "Silvano"},
+  {"data": "31/03/2026", "produtor": "JUNIOR CHACARA FREITAS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1049.5, "hFinal": 1052.6, "horas": 3.1, "operador": "Silvano"},
+  {"data": "01/04/2026", "produtor": "JUNIOR FREITAS /CHC /GAMELEIRA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1052.6, "hFinal": 1054.1, "horas": 1.5, "operador": "Silvano"},
+  {"data": "06/04/2026", "produtor": "JUNIOR FREITAS /CHC /GAMELEIRA", "lote": "-", "servico": "CLD [Calcareadeira]", "hInicial": 1054.1, "hFinal": 1059.0, "horas": 4.9, "operador": "Silvano"},
+  {"data": "07/04/2026", "produtor": "JUNIOR FREITAS /CHC /GAMELEIRA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1059.0, "hFinal": 1064.2, "horas": 5.2, "operador": "Silvano"},
+  {"data": "08/04/2026", "produtor": "JUNIOR FREITAS /CHC /GAMELEIRA", "lote": "-", "servico": "CLD [Calcareadeira]", "hInicial": 1064.2, "hFinal": 1066.3, "horas": 2.1, "operador": "Silvano"},
+  {"data": "08/04/2026", "produtor": "COMUNIDADE OURO PRETO/MARCIO", "lote": "-", "servico": "Deslocamento", "hInicial": 1066.3, "hFinal": 1066.4, "horas": 0.1, "operador": "Silvano"},
+  {"data": "08/04/2026", "produtor": "COMUNIDADE OURO PRETO/MARCIO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1066.4, "hFinal": 1068.2, "horas": 1.8, "operador": "Silvano"},
+  {"data": "09/04/2026", "produtor": "COMUNIDADE OURO PRETO/MARCIO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1068.2, "hFinal": 1070.3, "horas": 2.1, "operador": "Silvano"},
+  {"data": "10/04/2026", "produtor": "COMUNIDADE OURO PRETO/MARCIO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1070.3, "hFinal": 1072.3, "horas": 2.0, "operador": "Silvano"},
+  {"data": "10/04/2026", "produtor": "SANTA EMILIA/MARIA CRISTINA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1072.2, "hFinal": 1073.1, "horas": 0.9, "operador": "Silvano"},
+  {"data": "13/04/2026", "produtor": "SANTA EMILIA/MARIA CRISTINA", "lote": "-", "servico": "Deslocamento", "hInicial": 1073.1, "hFinal": 1078.1, "horas": 5.0, "operador": "Silvano"},
+  {"data": "15/04/2026", "produtor": "SANTA EMILIA/MARIA CRISTINA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1078.1, "hFinal": 1081.1, "horas": 3.0, "operador": "Silvano"},
+  {"data": "16/04/2026", "produtor": "MANOEL UFMS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1081.1, "hFinal": 1084.3, "horas": 3.2, "operador": "Silvano"},
+  {"data": "17/04/2026", "produtor": "MANOEL UFMS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1084.3, "hFinal": 1086.9, "horas": 2.6, "operador": "Silvano"},
+  {"data": "23/04/2026", "produtor": "MANOEL UFMS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1086.0, "hFinal": 1091.9, "horas": 5.9, "operador": "Silvano"},
+  {"data": "24/04/2026", "produtor": "MANOEL UFMS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 1091.9, "hFinal": 1096.8, "horas": 4.9, "operador": "Silvano"},
+  {"data": "26/04/2026", "produtor": "MANUTENCAO GRADE", "lote": "-", "servico": "Manutenção", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "28/04/2026", "produtor": "LIMPEZA FILTRO DIESEL", "lote": "-", "servico": "Manutenção", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "29/04/2026", "produtor": "REVISAO DA CAIXA DE FUSIVEL", "lote": "-", "servico": "Manutenção", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "30/04/2026", "produtor": "JUNIOR MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 132.4, "hFinal": 137.2, "horas": 4.8, "operador": "Silvano"},
+  {"data": "04/05/2026", "produtor": "ANTURI/MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 137.2, "hFinal": 140.2, "horas": 3.0, "operador": "Silvano"},
+  {"data": "06/05/2026", "produtor": "ZE CARLOS ROUXINOIS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 140.2, "hFinal": 144.1, "horas": 3.9, "operador": "Silvano"},
+  {"data": "07/05/2026", "produtor": "DIVINO CHC SANTA LUCIA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 144.7, "hFinal": 146.8, "horas": 2.1, "operador": "Silvano"},
+  {"data": "08/05/2026", "produtor": "DIVINO CHC SANTA LUCIA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 146.8, "hFinal": 150.4, "horas": 3.6, "operador": "Silvano"},
+  {"data": "08/05/2026", "produtor": "DESLOCAMENTO TRATOR MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 150.4, "hFinal": 153.7, "horas": 3.3, "operador": "Silvano"},
+  {"data": "11/05/2026", "produtor": "JUNIOR MONTE ALEGRE", "lote": "-", "servico": "Deslocamento", "hInicial": 150.4, "hFinal": 153.7, "horas": 3.3, "operador": "Silvano"},
+  {"data": "12/05/2026", "produtor": "JUNIOR MONTE ALEGRE/PLANTIO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 153.7, "hFinal": 156.0, "horas": 2.3, "operador": "Silvano"},
+  {"data": "13/05/2026", "produtor": "RENATO MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 156.0, "hFinal": 159.5, "horas": 3.5, "operador": "Silvano"},
+  {"data": "13/05/2026", "produtor": "ZE BUGÃO", "lote": "-", "servico": "Arado", "hInicial": 159.5, "hFinal": 162.8, "horas": 3.3, "operador": "Silvano"},
+  {"data": "14/05/2026", "produtor": "DIVINO CHC SANTA LUCIA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 162.8, "hFinal": 166.4, "horas": 3.6, "operador": "Silvano"},
+  {"data": "15/05/2026", "produtor": "SECRETARIA MUDANÇAS", "lote": "-", "servico": "-", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "18/05/2026", "produtor": "CHUVA", "lote": "-", "servico": "-", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "19/05/2026", "produtor": "MARCIO CHC PODERES", "lote": "-", "servico": "Deslocamento", "hInicial": 164.4, "hFinal": 167.6, "horas": 3.2, "operador": "Silvano"},
+  {"data": "19/05/2026", "produtor": "MARCIO CHC PODERES", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 167.6, "hFinal": 171.4, "horas": 3.8, "operador": "Silvano"},
+  {"data": "22/05/2026", "produtor": "TOCA DA CORUJA ANDRE SCAFF", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 171.4, "hFinal": 176.5, "horas": 5.1, "operador": "Silvano"},
+  {"data": "22/05/2026", "produtor": "TAINA CHC DOS PODERES", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 176.5, "hFinal": 177.5, "horas": 1.0, "operador": "Silvano"},
+  {"data": "26/05/2026", "produtor": "DESLOCAMENTO TRATOR /MARIO", "lote": "-", "servico": "Deslocamento", "hInicial": 177.5, "hFinal": 178.5, "horas": 1.0, "operador": "Silvano"},
+  {"data": "27/05/2026", "produtor": "DAIANE / OROPORTO SANT MARIA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 178.5, "hFinal": 184.5, "horas": 6.0, "operador": "Silvano"},
+  {"data": "27/05/2026", "produtor": "DAIANE / OROPORTO SANT MARIA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 184.8, "hFinal": 189.2, "horas": 4.4, "operador": "Silvano"},
+  {"data": "28/05/2026", "produtor": "COOPERATIVA /JAIR GALVAO", "lote": "-", "servico": "Manutenção", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "29/05/2026", "produtor": "COOPERATIVA /JAIR GALVAO", "lote": "-", "servico": "Canteiros", "hInicial": 1867.8, "hFinal": 1872.4, "horas": 4.6, "operador": "Silvano"},
+  {"data": "29/05/2026", "produtor": "COOP URB JAIR MARLENE", "lote": "-", "servico": "Canteiros", "hInicial": 1872.4, "hFinal": 1873.4, "horas": 1.0, "operador": "Silvano"},
+  {"data": "29/05/2026", "produtor": "COOP UBR/CLAUDIO /JAPONES", "lote": "-", "servico": "Canteiros", "hInicial": 1873.4, "hFinal": 1876.4, "horas": 3.0, "operador": "Silvano"},
+  {"data": "01/06/2026", "produtor": "DESLOCAMENTO TRATOR OROPORTO ST MARIA", "lote": "-", "servico": "Deslocamento", "hInicial": 0, "hFinal": 0, "horas": 0.0, "operador": "Silvano"},
+  {"data": "01/06/2026", "produtor": "ZE CARLOS ROUXINOIS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 189.4, "hFinal": 190.6, "horas": 1.2, "operador": "Silvano"},
+  {"data": "02/06/2026", "produtor": "ZE CARLOS ROUXINOIS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 190.6, "hFinal": 192.0, "horas": 1.4, "operador": "Silvano"},
+  {"data": "03/06/2026", "produtor": "DESLOCAMENTO TRATOR CEPAER", "lote": "-", "servico": "Deslocamento", "hInicial": 192.0, "hFinal": 194.6, "horas": 2.6, "operador": "Silvano"},
+  {"data": "03/06/2026", "produtor": "DESLOCAMENTO TRATOR CEPAER", "lote": "-", "servico": "SS [Subsolador]", "hInicial": 194.6, "hFinal": 195.1, "horas": 0.5, "operador": "Silvano"},
+  {"data": "03/06/2026", "produtor": "CEPAER ADUBANDO PASTAGEM", "lote": "-", "servico": "SS [Subsolador]", "hInicial": 195.1, "hFinal": 197.5, "horas": 2.4, "operador": "Silvano"},
+  {"data": "08/06/2026", "produtor": "DESLOCAMENTO CEPAER", "lote": "-", "servico": "Deslocamento", "hInicial": 197.5, "hFinal": 198.2, "horas": 0.7, "operador": "Silvano"},
+  {"data": "09/06/2026", "produtor": "DESLOCAMENTO TRATOR CEPAER/ROUXINOIS", "lote": "-", "servico": "Deslocamento", "hInicial": 198.2, "hFinal": 201.2, "horas": 3.0, "operador": "Silvano"},
+  {"data": "10/06/2026", "produtor": "GERALDO GRADE ROUXINOIS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 201.2, "hFinal": 207.4, "horas": 6.2, "operador": "Silvano"},
+  {"data": "10/06/2026", "produtor": "FABIANO GRADE ARADORA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 207.4, "hFinal": 210.6, "horas": 3.2, "operador": "Silvano"},
+  {"data": "10/06/2026", "produtor": "FIRMO NETO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 210.6, "hFinal": 211.9, "horas": 1.3, "operador": "Silvano"},
+  {"data": "11/06/2026", "produtor": "PASTOR EDISON MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 211.9, "hFinal": 218.2, "horas": 6.3, "operador": "Silvano"},
+  {"data": "19/06/2026", "produtor": "PAULO SILVA/MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 218.2, "hFinal": 219.4, "horas": 1.2, "operador": "Silvano"},
+  {"data": "29/06/2026", "produtor": "PAULO SILVA/MONTE ALEGRE", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 219.4, "hFinal": 221.0, "horas": 1.6, "operador": "Silvano"},
+  {"data": "30/06/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 221.0, "hFinal": 223.3, "horas": 2.3, "operador": "Silvano"},
+  {"data": "06/07/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 223.3, "hFinal": 224.0, "horas": 0.7, "operador": "Silvano"},
+  {"data": "06/07/2026", "produtor": "DESLOCAMENTO TRATOR LAGEADO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 224.0, "hFinal": 226.2, "horas": 2.2, "operador": "Silvano"},
+  {"data": "06/07/2026", "produtor": "APARECIDO /LAGEADO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 226.2, "hFinal": 231.3, "horas": 5.1, "operador": "Silvano"},
+  {"data": "07/07/2026", "produtor": "JOSE GALDINO PIONEIROS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 231.3, "hFinal": 238.4, "horas": 7.1, "operador": "Silvano"},
+  {"data": "08/07/2026", "produtor": "DESLOCAMENTO ST ANTONIO", "lote": "-", "servico": "Deslocamento", "hInicial": 238.4, "hFinal": 239.6, "horas": 1.2, "operador": "Silvano"},
+  {"data": "08/07/2026", "produtor": "ABEL GRADE ARADORA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 239.6, "hFinal": 241.7, "horas": 2.1, "operador": "Silvano"},
+  {"data": "09/07/2026", "produtor": "ABEL GRADE ARADORA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 241.7, "hFinal": 246.7, "horas": 5.0, "operador": "Silvano"},
+  {"data": "10/07/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 246.7, "hFinal": 254.5, "horas": 7.8, "operador": "Silvano"},
+  {"data": "17/08/2026", "produtor": "NILSON LOPES MONTE ALEGRA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 254.6, "hFinal": 257.6, "horas": 3.0, "operador": "Silvano"},
+  {"data": "18/08/2026", "produtor": "COOP URB COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 257.6, "hFinal": 260.8, "horas": 3.2, "operador": "Silvano"},
+  {"data": "21/08/2026", "produtor": "COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 260.8, "hFinal": 264.2, "horas": 3.4, "operador": "Silvano"},
+  {"data": "21/08/2026", "produtor": "COOPERATIVA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 264.2, "hFinal": 267.2, "horas": 3.0, "operador": "Silvano"},
+  {"data": "21/08/2026", "produtor": "REINAN COOPERATIVA", "lote": "-", "servico": "Canteiros", "hInicial": 267.2, "hFinal": 268.8, "horas": 1.6, "operador": "Silvano"},
+  {"data": "24/08/2026", "produtor": "MARLENE COOPERATIVA", "lote": "-", "servico": "Canteiros", "hInicial": 268.8, "hFinal": 269.2, "horas": 0.4, "operador": "Silvano"},
+  {"data": "24/08/2026", "produtor": "COOP URB", "lote": "-", "servico": "Canteiros", "hInicial": 269.2, "hFinal": 272.9, "horas": 3.7, "operador": "Silvano"},
+  {"data": "25/08/2026", "produtor": "COOP URB", "lote": "-", "servico": "Canteiros", "hInicial": 272.9, "hFinal": 274.1, "horas": 1.2, "operador": "Silvano"},
+  {"data": "27/08/2026", "produtor": "MARLENE COOPER URB", "lote": "-", "servico": "Canteiros", "hInicial": 274.1, "hFinal": 276.7, "horas": 2.6, "operador": "Silvano"},
+  {"data": "27/08/2026", "produtor": "ZEZINHO", "lote": "-", "servico": "Canteiros", "hInicial": 276.7, "hFinal": 279.9, "horas": 3.2, "operador": "Silvano"},
+  {"data": "28/08/2026", "produtor": "REINAN COOPERATIVA", "lote": "-", "servico": "Canteiros", "hInicial": 279.9, "hFinal": 281.1, "horas": 1.2, "operador": "Silvano"},
+  {"data": "28/08/2026", "produtor": "JOAO COOPER URB", "lote": "-", "servico": "Canteiros", "hInicial": 281.1, "hFinal": 283.1, "horas": 2.0, "operador": "Silvano"},
+  {"data": "28/08/2026", "produtor": "JOAO COOPER URB", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 283.1, "hFinal": 284.8, "horas": 1.7, "operador": "Silvano"},
+        {"data": "07/01/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 52.8, "hFinal": 53.7, "horas": 0.9, "operador": "Marcos"},
+        {"data": "09/01/2026", "produtor": "VALDECI/JAIRO", "lote": "-", "servico": "Deslocamento", "hInicial": 53.7, "hFinal": 54.2, "horas": 0.5, "operador": "Marcos"},
+        {"data": "09/01/2026", "produtor": "JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 54.2, "hFinal": 59.3, "horas": 5.1, "operador": "Marcos"},
+        {"data": "12/01/2026", "produtor": "JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 59.3, "hFinal": 65.1, "horas": 5.8, "operador": "Marcos"},
+        {"data": "13/01/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 65.1, "hFinal": 69.5, "horas": 4.4, "operador": "Marcos"},
+        {"data": "14/01/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 69.5, "hFinal": 74.2, "horas": 4.7, "operador": "Marcos"},
+        {"data": "15/01/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 74.2, "hFinal": 78.6, "horas": 4.4, "operador": "Marcos"},
+        {"data": "16/01/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 78.6, "hFinal": 83.1, "horas": 4.5, "operador": "Marcos"},
+        {"data": "19/01/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 83.1, "hFinal": 87.5, "horas": 4.4, "operador": "Marcos"},
+        {"data": "20/01/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 87.5, "hFinal": 92.0, "horas": 4.5, "operador": "Marcos"},
+        {"data": "21/01/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 92.0, "hFinal": 96.2, "horas": 4.2, "operador": "Marcos"},
+        {"data": "22/01/2026", "produtor": "BENICIA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 96.2, "hFinal": 100.8, "horas": 4.6, "operador": "Marcos"},
+        {"data": "23/01/2026", "produtor": "EDMILSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 100.8, "hFinal": 105.4, "horas": 4.6, "operador": "Marcos"},
+        {"data": "26/01/2026", "produtor": "DIVINO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 105.4, "hFinal": 110.2, "horas": 4.8, "operador": "Marcos"},
+        {"data": "12/02/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 110.2, "hFinal": 115.8, "horas": 5.6, "operador": "Marcos"},
+        {"data": "13/02/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 115.8, "hFinal": 120.4, "horas": 4.6, "operador": "Marcos"},
+        {"data": "18/02/2026", "produtor": "JUNIOR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 120.4, "hFinal": 125.1, "horas": 4.7, "operador": "Marcos"},
+        {"data": "19/02/2026", "produtor": "JUNIOR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 125.1, "hFinal": 129.8, "horas": 4.7, "operador": "Marcos"},
+        {"data": "20/02/2026", "produtor": "ABEL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 129.8, "hFinal": 134.5, "horas": 4.7, "operador": "Marcos"},
+        {"data": "23/02/2026", "produtor": "JUNIOR", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 128.3, "hFinal": 129.0, "horas": 0.7, "operador": "Marcos"},
+        {"data": "24/02/2026", "produtor": "JUNIOR", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 129.0, "hFinal": 133.4, "horas": 4.4, "operador": "Marcos"},
+        {"data": "25/02/2026", "produtor": "JUNIOR", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 133.4, "hFinal": 136.0, "horas": 2.6, "operador": "Marcos"},
+        {"data": "26/02/2026", "produtor": "JUNIOR", "lote": "-", "servico": "RÇ [Roçadeira]", "hInicial": 136.0, "hFinal": 136.8, "horas": 0.8, "operador": "Marcos"},
+        {"data": "26/02/2026", "produtor": "JUNIOR /OFICNA", "lote": "-", "servico": "Deslocamento", "hInicial": 136.8, "hFinal": 138.8, "horas": 2.0, "operador": "Marcos"},
+        {"data": "04/03/2026", "produtor": "OFICINA/P.JOELSON", "lote": "-", "servico": "Deslocamento", "hInicial": 138.8, "hFinal": 140.8, "horas": 2.0, "operador": "Marcos"},
+        {"data": "04/03/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 140.8, "hFinal": 141.2, "horas": 0.4, "operador": "Marcos"},
+        {"data": "05/03/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 141.2, "hFinal": 143.6, "horas": 2.4, "operador": "Marcos"},
+        {"data": "06/03/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 143.6, "hFinal": 145.9, "horas": 2.3, "operador": "Marcos"},
+        {"data": "10/03/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 145.9, "hFinal": 147.7, "horas": 1.8, "operador": "Marcos"},
+        {"data": "17/03/2026", "produtor": "P.JOELSON/JUNIOR", "lote": "-", "servico": "Deslocamento", "hInicial": 147.7, "hFinal": 148.0, "horas": 0.3, "operador": "Marcos"},
+        {"data": "18/03/2026", "produtor": "JUNIOR/ZE CARLOS", "lote": "-", "servico": "Deslocamento", "hInicial": 148.0, "hFinal": 148.4, "horas": 0.4, "operador": "Marcos"},
+        {"data": "19/03/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 148.4, "hFinal": 151.8, "horas": 3.4, "operador": "Marcos"},
+        {"data": "19/03/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 151.8, "hFinal": 155.7, "horas": 3.9, "operador": "Marcos"},
+        {"data": "23/03/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 155.7, "hFinal": 161.9, "horas": 6.2, "operador": "Marcos"},
+        {"data": "24/03/2026", "produtor": "CLEMILTON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 161.9, "hFinal": 164.9, "horas": 3.0, "operador": "Marcos"},
+        {"data": "25/03/2026", "produtor": "CLEMILTON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 164.9, "hFinal": 166.3, "horas": 1.4, "operador": "Marcos"},
+        {"data": "25/03/2026", "produtor": "CLEMILTON/VALDECI", "lote": "-", "servico": "Deslocamento", "hInicial": 166.3, "hFinal": 166.6, "horas": 0.3, "operador": "Marcos"},
+        {"data": "25/03/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 166.6, "hFinal": 167.3, "horas": 0.7, "operador": "Marcos"},
+        {"data": "26/03/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 167.3, "hFinal": 168.0, "horas": 0.7, "operador": "Marcos"},
+        {"data": "27/03/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 168.0, "hFinal": 174.5, "horas": 6.5, "operador": "Marcos"},
+  {"data": "30/03/2026", "produtor": "VALDECI/NILSON", "lote": "-", "servico": "Deslocamento", "hInicial": 174.5, "hFinal": 174.9, "horas": 0.4, "operador": "Marcos"},
+  {"data": "30/03/2026", "produtor": "NILSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 174.9, "hFinal": 176.0, "horas": 1.1, "operador": "Marcos"},
+  {"data": "30/03/2026", "produtor": "NILSON/COOP JAIR", "lote": "-", "servico": "Deslocamento", "hInicial": 176.0, "hFinal": 176.6, "horas": 0.6, "operador": "Marcos"},
+  {"data": "30/03/2026", "produtor": "COOP JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 176.6, "hFinal": 180.9, "horas": 4.3, "operador": "Marcos"},
+  {"data": "31/03/2026", "produtor": "COOP JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 180.9, "hFinal": 187.6, "horas": 6.7, "operador": "Marcos"},
+  {"data": "01/04/2026", "produtor": "JAIR/VADECI", "lote": "-", "servico": "Deslocamento", "hInicial": 187.6, "hFinal": 188.2, "horas": 0.6, "operador": "Marcos"},
+  {"data": "01/04/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 188.2, "hFinal": 190.0, "horas": 1.8, "operador": "Marcos"},
+  {"data": "01/04/2026", "produtor": "VALDECI/JAIR", "lote": "-", "servico": "Deslocamento", "hInicial": 190.0, "hFinal": 190.7, "horas": 0.7, "operador": "Marcos"},
+  {"data": "01/04/2026", "produtor": "JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 190.7, "hFinal": 194.3, "horas": 3.6, "operador": "Marcos"},
+  {"data": "02/04/2026", "produtor": "JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 194.3, "hFinal": 196.3, "horas": 2.0, "operador": "Marcos"},
+  {"data": "06/04/2026", "produtor": "JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 196.0, "hFinal": 201.5, "horas": 5.5, "operador": "Marcos"},
+  {"data": "07/04/2026", "produtor": "JAIR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 201.5, "hFinal": 203.5, "horas": 2.0, "operador": "Marcos"},
+  {"data": "08/04/2026", "produtor": "JAIR /FIRMO", "lote": "-", "servico": "Deslocamento", "hInicial": 203.5, "hFinal": 203.8, "horas": 0.3, "operador": "Marcos"},
+  {"data": "13/04/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 203.8, "hFinal": 204.6, "horas": 0.8, "operador": "Marcos"},
+  {"data": "13/04/2026", "produtor": "FIRMO/PAULO DEUSDARA", "lote": "-", "servico": "Deslocamento", "hInicial": 204.6, "hFinal": 205.1, "horas": 0.5, "operador": "Marcos"},
+  {"data": "13/04/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 205.1, "hFinal": 208.4, "horas": 3.3, "operador": "Marcos"},
+  {"data": "13/04/2026", "produtor": "PAULO DEUSDARA/FIRMO", "lote": "-", "servico": "Deslocamento", "hInicial": 208.4, "hFinal": 209.2, "horas": 0.8, "operador": "Marcos"},
+  {"data": "15/04/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 209.2, "hFinal": 212.0, "horas": 2.8, "operador": "Marcos"},
+  {"data": "17/04/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 212.0, "hFinal": 213.2, "horas": 1.2, "operador": "Marcos"},
+  {"data": "22/04/2026", "produtor": "FIRMO/ANTURI", "lote": "-", "servico": "Deslocamento", "hInicial": 213.2, "hFinal": 213.5, "horas": 0.3, "operador": "Marcos"},
+  {"data": "22/04/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 213.5, "hFinal": 216.5, "horas": 3.0, "operador": "Marcos"},
+  {"data": "22/04/2026", "produtor": "ANTURI/FIRMO", "lote": "-", "servico": "Deslocamento", "hInicial": 216.5, "hFinal": 216.9, "horas": 0.4, "operador": "Marcos"},
+  {"data": "22/04/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 216.9, "hFinal": 217.3, "horas": 0.4, "operador": "Marcos"},
+  {"data": "23/04/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 217.3, "hFinal": 221.3, "horas": 4.0, "operador": "Marcos"},
+  {"data": "24/04/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 221.3, "hFinal": 224.3, "horas": 3.0, "operador": "Marcos"},
+  {"data": "28/04/2026", "produtor": "FIRMO/PASTOR JOELSON", "lote": "-", "servico": "Deslocamento", "hInicial": 224.3, "hFinal": 224.8, "horas": 0.5, "operador": "Marcos"},
+  {"data": "29/04/2026", "produtor": "P. JOELSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 224.8, "hFinal": 226.2, "horas": 1.4, "operador": "Marcos"},
+  {"data": "30/04/2026", "produtor": "P. JOELSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 226.2, "hFinal": 226.7, "horas": 0.5, "operador": "Marcos"},
+  {"data": "30/04/2026", "produtor": "PRAÇA PMCG", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 226.7, "hFinal": 230.1, "horas": 3.4, "operador": "Marcos"},
+  {"data": "04/05/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 230.1, "hFinal": 232.8, "horas": 2.7, "operador": "Marcos"},
+  {"data": "05/05/2026", "produtor": "P.JOELSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 232.8, "hFinal": 235.1, "horas": 2.3, "operador": "Marcos"},
+  {"data": "06/05/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 235.1, "hFinal": 239.2, "horas": 4.1, "operador": "Marcos"},
+  {"data": "07/05/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 239.2, "hFinal": 243.0, "horas": 3.8, "operador": "Marcos"},
+  {"data": "08/05/2026", "produtor": "ANTURI/UFMS", "lote": "-", "servico": "Deslocamento", "hInicial": 243.0, "hFinal": 243.5, "horas": 0.5, "operador": "Marcos"},
+  {"data": "08/05/2026", "produtor": "UFMS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 243.5, "hFinal": 246.1, "horas": 2.6, "operador": "Marcos"},
+  {"data": "11/05/2026", "produtor": "UFMS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 246.1, "hFinal": 246.5, "horas": 0.4, "operador": "Marcos"},
+  {"data": "14/05/2026", "produtor": "UFMS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 246.5, "hFinal": 247.5, "horas": 1.0, "operador": "Marcos"},
+  {"data": "15/05/2026", "produtor": "UFMS/VALDECI", "lote": "-", "servico": "Deslocamento", "hInicial": 247.5, "hFinal": 247.7, "horas": 0.2, "operador": "Marcos"},
+  {"data": "20/05/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 247.7, "hFinal": 253.6, "horas": 5.9, "operador": "Marcos"},
+  {"data": "21/05/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 253.6, "hFinal": 255.6, "horas": 2.0, "operador": "Marcos"},
+  {"data": "22/05/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 258.6, "hFinal": 261.8, "horas": 3.2, "operador": "Marcos"},
+  {"data": "25/05/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 261.8, "hFinal": 268.3, "horas": 6.5, "operador": "Marcos"},
+  {"data": "26/05/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 268.3, "hFinal": 273.5, "horas": 5.2, "operador": "Marcos"},
+  {"data": "27/05/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 273.5, "hFinal": 275.9, "horas": 2.4, "operador": "Marcos"},
+  {"data": "27/05/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 273.9, "hFinal": 275.5, "horas": 1.6, "operador": "Marcos"},
+  {"data": "28/05/2026", "produtor": "NILSON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 275.5, "hFinal": 277.7, "horas": 2.2, "operador": "Marcos"},
+  {"data": "29/05/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 277.7, "hFinal": 279.4, "horas": 1.7, "operador": "Marcos"},
+  {"data": "01/06/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 279.4, "hFinal": 280.7, "horas": 1.3, "operador": "Marcos"},
+  {"data": "02/06/2026", "produtor": "VADECI/PAULO DEUSDARA", "lote": "-", "servico": "Deslocamento", "hInicial": 280.4, "hFinal": 281.2, "horas": 0.8, "operador": "Marcos"},
+  {"data": "02/06/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 281.7, "hFinal": 284.2, "horas": 2.5, "operador": "Marcos"},
+  {"data": "03/06/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 284.9, "hFinal": 286.7, "horas": 1.8, "operador": "Marcos"},
+  {"data": "04/06/2026", "produtor": "PAULO/JOSE CARLOS", "lote": "-", "servico": "Deslocamento", "hInicial": 286.7, "hFinal": 287.1, "horas": 0.4, "operador": "Marcos"},
+  {"data": "04/06/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 287.1, "hFinal": 292.4, "horas": 5.3, "operador": "Marcos"},
+  {"data": "08/06/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 292.4, "hFinal": 295.9, "horas": 3.5, "operador": "Marcos"},
+  {"data": "09/06/2026", "produtor": "JOSE CARLOS/ANTURI", "lote": "-", "servico": "Deslocamento", "hInicial": 295.9, "hFinal": 296.5, "horas": 0.6, "operador": "Marcos"},
+  {"data": "09/06/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 296.5, "hFinal": 298.3, "horas": 1.8, "operador": "Marcos"},
+  {"data": "10/06/2026", "produtor": "ANTURI/BENICIA", "lote": "-", "servico": "Deslocamento", "hInicial": 298.3, "hFinal": 298.7, "horas": 0.4, "operador": "Marcos"},
+  {"data": "10/06/2026", "produtor": "BENICIA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 298.7, "hFinal": 300.8, "horas": 2.1, "operador": "Marcos"},
+  {"data": "10/06/2026", "produtor": "FIRMO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 300.8, "hFinal": 303.9, "horas": 3.1, "operador": "Marcos"},
+  {"data": "18/06/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 303.9, "hFinal": 305.9, "horas": 2.0, "operador": "Marcos"},
+  {"data": "19/06/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 305.9, "hFinal": 307.9, "horas": 2.0, "operador": "Marcos"},
+  {"data": "01/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 311.0, "hFinal": 312.4, "horas": 1.4, "operador": "Marcos"},
+  {"data": "02/07/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 312.4, "hFinal": 314.2, "horas": 1.8, "operador": "Marcos"},
+  {"data": "06/07/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 314.2, "hFinal": 318.0, "horas": 3.8, "operador": "Marcos"},
+  {"data": "07/07/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 318.0, "hFinal": 322.0, "horas": 4.0, "operador": "Marcos"},
+  {"data": "08/07/2026", "produtor": "UTA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 322.0, "hFinal": 323.3, "horas": 1.3, "operador": "Marcos"},
+  {"data": "09/07/2026", "produtor": "ASS COM NEGRA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 323.3, "hFinal": 325.7, "horas": 2.4, "operador": "Marcos"},
+  {"data": "09/07/2026", "produtor": "APARECIDO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 325.7, "hFinal": 330.1, "horas": 4.4, "operador": "Marcos"},
+  {"data": "13/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 330.1, "hFinal": 333.0, "horas": 2.9, "operador": "Marcos"},
+  {"data": "14/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 333.0, "hFinal": 335.6, "horas": 2.6, "operador": "Marcos"},
+  {"data": "15/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 335.6, "hFinal": 337.4, "horas": 1.8, "operador": "Marcos"},
+  {"data": "16/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 337.4, "hFinal": 339.4, "horas": 2.0, "operador": "Marcos"},
+  {"data": "20/07/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 339.4, "hFinal": 340.2, "horas": 0.8, "operador": "Marcos"},
+  {"data": "22/07/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 340.2, "hFinal": 342.3, "horas": 2.1, "operador": "Marcos"},
+  {"data": "24/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 342.3, "hFinal": 344.3, "horas": 2.0, "operador": "Marcos"},
+  {"data": "27/07/2026", "produtor": "CLEMILTON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 344.3, "hFinal": 345.6, "horas": 1.3, "operador": "Marcos"},
+  {"data": "28/07/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 345.6, "hFinal": 348.2, "horas": 2.6, "operador": "Marcos"},
+  {"data": "29/07/2026", "produtor": "VALDECI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 348.2, "hFinal": 350.0, "horas": 1.8, "operador": "Marcos"},
+  {"data": "17/08/2026", "produtor": "ANTURI", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 349.4, "hFinal": 351.5, "horas": 2.1, "operador": "Marcos"},
+  {"data": "18/08/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 351.5, "hFinal": 356.3, "horas": 4.8, "operador": "Marcos"},
+  {"data": "19/08/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 356.3, "hFinal": 359.3, "horas": 3.0, "operador": "Marcos"},
+  {"data": "20/08/2026", "produtor": "CLEMILTON", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 359.3, "hFinal": 362.0, "horas": 2.7, "operador": "Marcos"},
+  {"data": "20/08/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 362.0, "hFinal": 365.7, "horas": 3.7, "operador": "Marcos"},
+  {"data": "21/08/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 365.7, "hFinal": 366.7, "horas": 1.0, "operador": "Marcos"},
+  {"data": "24/08/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 366.7, "hFinal": 368.5, "horas": 1.8, "operador": "Marcos"},
+  {"data": "03/09/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 368.5, "hFinal": 373.0, "horas": 4.5, "operador": "Marcos"},
+  {"data": "04/09/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 373.0, "hFinal": 377.0, "horas": 4.0, "operador": "Marcos"},
+  {"data": "08/09/2026", "produtor": "FIRMO RANGEL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 377.0, "hFinal": 379.8, "horas": 2.8, "operador": "Marcos"},
+  {"data": "09/09/2026", "produtor": "FIRMO RANGEL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 379.8, "hFinal": 382.1, "horas": 2.3, "operador": "Marcos"},
+  {"data": "10/09/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 382.1, "hFinal": 387.6, "horas": 5.5, "operador": "Marcos"},
+  {"data": "16/09/2026", "produtor": "JUNIOR", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 387.6, "hFinal": 392.4, "horas": 4.8, "operador": "Marcos"},
+  {"data": "17/09/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 392.4, "hFinal": 396.8, "horas": 4.4, "operador": "Marcos"},
+  {"data": "18/09/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 396.8, "hFinal": 399.3, "horas": 2.5, "operador": "Marcos"},
+  {"data": "21/09/2026", "produtor": "VALDECIR CABRAL", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 399.3, "hFinal": 402.7, "horas": 3.4, "operador": "Marcos"},
+  {"data": "24/09/2026", "produtor": "JOSE CARLOS", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 402.7, "hFinal": 404.8, "horas": 2.1, "operador": "Marcos"},
+  {"data": "25/09/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 404.8, "hFinal": 406.6, "horas": 1.8, "operador": "Marcos"},
+  {"data": "28/09/2026", "produtor": "PAULO DEUSDARA", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 406.6, "hFinal": 411.6, "horas": 5.0, "operador": "Marcos"},
+  {"data": "30/09/2026", "produtor": "VALMIR PINHEIRO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 411.6, "hFinal": 414.6, "horas": 3.0, "operador": "Marcos"}
+];
+
+    let serviceChartInstance = null;
+    let operatorChartInstance = null;
+
+    function initCharts() {
+        // 1. Gráfico de Atendimentos por Serviço
+        const servCtx = document.getElementById('serviceChart').getContext('2d');
+        serviceChartInstance = new Chart(servCtx, {
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            plugins: [ChartDataLabels],
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    datalabels: { anchor: 'end', align: 'top', color: '#1e293b', font: { weight: 'bold', size: 11 } }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } },
+                    y: { beginAtZero: true, title: { display: true, text: 'Qtd de Atendimentos' }, grid: { color: '#f1f5f9' } }
+                }
+            }
+        });
+
+        // 2. Gráfico de Horas por Operador
+        const opCtx = document.getElementById('operatorChart').getContext('2d');
+        operatorChartInstance = new Chart(opCtx, {
+            type: 'doughnut',
+            data: { labels: [], datasets: [] },
+            plugins: [ChartDataLabels],
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '60%',
+                plugins: {
+                    legend: { position: 'bottom' },
+                    datalabels: {
+                        color: '#ffffff',
+                        font: { weight: 'bold', size: 12 },
+                        formatter: (val) => val.toFixed(1) + 'h'
+                    }
+                }
+            }
+        });
+    }
+
+    function applyFilters() {
+        const opVal = document.getElementById('filterOperador').value;
+        const servVal = document.getElementById('filterServico').value;
+        const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+        const sortVal = document.getElementById('sortBy').value;
+
+        let filtered = tratorData.filter(item => {
+            const matchOp = !opVal || item.operador === opVal;
+            const matchServ = !servVal || item.servico === servVal;
+            const matchSearch = !searchVal || item.produtor.toLowerCase().includes(searchVal);
+            return matchOp && matchServ && matchSearch;
+        });
+
+        if (sortVal === 'horas_desc') filtered.sort((a, b) => b.horas - a.horas);
+        else if (sortVal === 'produtor_asc') filtered.sort((a, b) => a.produtor.localeCompare(b.produtor));
+
+        window.currentFilteredData = filtered;
+        updateKPIs(filtered);
+        updateCharts(filtered);
+        renderTable(filtered);
+    }
+
+    function updateKPIs(data) {
+        const totalAtend = data.length;
+        const totalHoras = data.reduce((acc, curr) => acc + curr.horas, 0);
+        const produtoresUnicos = new Set(data.map(d => d.produtor)).size;
+        const silvanoHoras = data.filter(d => d.operador === "Silvano").reduce((acc, c) => acc + c.horas, 0);
+        const marcosHoras = data.filter(d => d.operador === "Marcos").reduce((acc, c) => acc + c.horas, 0);
+
+        document.getElementById('kpi-total-atendimentos').innerText = totalAtend;
+        document.getElementById('kpi-atend-pct').innerText = `${((totalAtend / tratorData.length) * 100).toFixed(0)}%`;
+        document.getElementById('kpi-total-horas').innerText = `${totalHoras.toFixed(1)}h`;
+        document.getElementById('kpi-total-produtores').innerText = produtoresUnicos;
+        document.getElementById('kpi-operador-silvano').innerText = `${silvanoHoras.toFixed(1)}h`;
+        document.getElementById('kpi-operador-marcos').innerText = `${marcosHoras.toFixed(1)}h`;
+    }
+
+    function updateCharts(data) {
+        // Contagem de Ocorrências dos Serviços
+        const servicesCountMap = {};
+        data.forEach(d => { servicesCountMap[d.servico] = (servicesCountMap[d.servico] || 0) + 1; });
+
+        serviceChartInstance.data.labels = Object.keys(servicesCountMap);
+        serviceChartInstance.data.datasets = [{
+            label: 'Atendimentos',
+            data: Object.values(servicesCountMap),
+            backgroundColor: '#f59e0b',
+            borderRadius: 6
+        }];
+        serviceChartInstance.update();
+
+        // Somatório de Horas por Operador
+        const opMap = { "Silvano": 0, "Marcos": 0 };
+        data.forEach(d => { if (opMap[d.operador] !== undefined) opMap[d.operador] += d.horas; });
+
+        operatorChartInstance.data.labels = Object.keys(opMap);
+        operatorChartInstance.data.datasets = [{
+            data: Object.values(opMap),
+            backgroundColor: ['#3b82f6', '#10b981']
+        }];
+        operatorChartInstance.update();
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('tratorTableBody');
+        tbody.innerHTML = '';
+        document.getElementById('table-count').innerText = data.length;
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">Nenhum registro encontrado.</td></tr>`;
+            return;
+        }
+
+        data.forEach(item => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+            const opBadge = item.operador === "Silvano" 
+                ? `<span class="bg-blue-50 text-blue-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-blue-100">Silvano</span>`
+                : `<span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-100">Marcos</span>`;
+
+            tr.innerHTML = `
+                <td class="py-3 px-4 font-semibold text-slate-700">${item.data}</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${item.produtor}</td>
+                <td class="py-3 px-4 text-slate-500">${item.lote}</td>
+                <td class="py-3 px-4 font-medium text-slate-700"><span class="bg-slate-100 px-2 py-0.5 rounded-md text-xs border border-slate-200">${item.servico}</span></td>
+                <td class="py-3 px-4 text-center font-mono text-xs text-slate-600">${item.hInicial}</td>
+                <td class="py-3 px-4 text-center font-mono text-xs text-slate-600">${item.hFinal}</td>
+                <td class="py-3 px-4 text-center font-bold text-amber-600">${item.horas.toFixed(1)}h</td>
+                <td class="py-3 px-4 text-center">${opBadge}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+        lucide.createIcons();
+    }
+
+    function resetFilters() {
+        document.getElementById('filterOperador').value = '';
+        document.getElementById('filterServico').value = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('sortBy').value = 'padrao';
+        applyFilters();
+    }
+
+    function exportCSV() {
+        const data = window.currentFilteredData || tratorData;
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFFData;Produtor;Lote;Servico;Horimetro_Inicial;Horimetro_Final;Horas;Operador\n";
+        data.forEach(item => {
+            csvContent += `"${item.data}";"${item.produtor}";"${item.lote}";"${item.servico}";${item.hInicial};${item.hFinal};${item.horas};"${item.operador}"\n`;
+        });
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "Historico_Trator_Formatado.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    window.onload = function() {
+        lucide.createIcons();
+        initCharts();
+        applyFilters();
+    };
+</script>
+
+<script>
+(function(){
+  function reportHeight(){
+    const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
+    if(window.parent && window.parent!==window) window.parent.postMessage({type:"gaf-tractor-report-height",height:h},"*");
+  }
+  window.addEventListener("load",()=>{reportHeight();setTimeout(reportHeight,350);setTimeout(reportHeight,1200);});
+  window.addEventListener("resize",reportHeight);
+  if(window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
+})();
+</script>
+</body>
+</html>
