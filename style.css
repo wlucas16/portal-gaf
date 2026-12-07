@@ -688,3 +688,15 @@ footer {
     transition-duration: .01ms !important;
   }
 }
+/* =====================================
+   16. VISUALIZAÇÃO INTERNA DE RELATÓRIO
+===================================== */
+.report-view { min-width: 0; }
+.report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
+.report-toolbar h1 { color:var(--text); font-size:clamp(20px,2.5vw,27px); margin-top:5px; }
+.report-eyebrow { color:var(--muted); font-size:10px; font-weight:bold; letter-spacing:1px; }
+.report-back { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 14px; font-weight:bold; font-size:12px; }
+.report-back:hover { border-color:var(--yellow); background:var(--blue-light); }
+#tractorReportFrame { display:block; width:100%; min-height:900px; height:calc(100vh - 190px); border:1px solid var(--border); border-radius:14px; background:#f8fafc; }
+@media(max-width:760px) { #tractorReportFrame { height:calc(100vh - 190px); min-height:780px; } .report-toolbar { align-items:flex-start; } }
+@media print { .sidebar,.topbar,.report-toolbar { display:none!important; } .main { margin:0!important; } .content { padding:0!important; } #tractorReportFrame { height:auto!important; min-height:100vh; border:0; } }
