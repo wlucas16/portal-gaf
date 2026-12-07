@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#283587">
+
+<meta name="description"
+content="Portal institucional da Gerência de Agricultura Familiar - GAF">
+
+<title>Portal GAF | Agricultura Familiar</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- =================================
+     MENU LATERAL
+================================== -->
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="logo">
+    <div class="logo-icon">🌱</div>
+    <div>
+      <strong>PORTAL GAF</strong>
+      <small>Gestão da Agricultura Familiar</small>
+    </div>
+  </div>
+
+  <div class="menu-label">PRINCIPAL</div>
+
+  <a href="#inicio" class="nav-link active">
+    <span class="nav-icon">▦</span>
+    Painel inicial
+  </a>
+
+  <div class="menu-label">GESTÃO</div>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">👨‍🌾</span>
+    Produtores
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">🌿</span>
+    Hortas Urbanas
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">🛒</span>
+    Feiras
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">🚜</span>
+    Logística do Agro
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📦</span>
+    PAA Municipal
+  </a>
+
+  <div class="menu-label">INFORMAÇÃO</div>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📊</span>
+    Relatórios
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📜</span>
+    Leis e Decretos
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">🤝</span>
+    Conselhos Municipais
+  </a>
+
+  <div class="menu-label">PLANEJAMENTO</div>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📅</span>
+    Calendário
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">🎓</span>
+    Projetos e Cursos
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📰</span>
+    Notícias
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📝</span>
+    Atividades
+  </a>
+
+  <a href="#modulos" class="nav-link">
+    <span class="nav-icon">📆</span>
+    Reuniões e Eventos
+  </a>
+
+</aside>
+
+<div class="mobile-overlay" id="overlay"></div>
+
+<!-- =================================
+     CONTEÚDO PRINCIPAL
+================================== -->
+
+<main class="main">
+
+  <!-- CABEÇALHO -->
+
+  <header class="topbar">
+
+    <div class="topbar-left">
+
+      <button
+        class="menu-toggle"
+        id="menuToggle"
+        aria-label="Abrir menu"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+
+        <input
+          type="search"
+          id="search"
+          placeholder="Pesquisar módulos..."
+          aria-label="Pesquisar módulos"
+        >
+      </div>
+
+    </div>
+
+    <div class="topbar-right">
+
+      <div class="clock">
+        <strong id="date"></strong>
+        <div id="time"></div>
+      </div>
+
+      <button
+        class="theme-button"
+        id="themeToggle"
+        aria-label="Alternar tema"
+        title="Alternar tema"
+      >
+        🌙
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- CONTEÚDO -->
+
+  <div class="content">
+
+    <!-- BOAS-VINDAS -->
+
+    <section class="welcome" id="inicio">
+
+      <small>
+        SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR
+      </small>
+
+      <h1>Bem-vindo ao Portal GAF</h1>
+
+      <p>
+        Plataforma institucional de informações, acompanhamento
+        e gestão das ações de fortalecimento da agricultura
+        familiar, desenvolvimento rural e segurança alimentar.
+      </p>
+
+    </section>
+
+    <!-- INDICADORES -->
+
+    <h2 class="section-title">
+      Visão geral
+    </h2>
+
+    <section class="stats">
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-icon">👨‍🌾</span>
+          <span class="stat-tag">GESTÃO</span>
+        </div>
+        <h2>--</h2>
+        <p>Produtores cadastrados</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-icon">🌱</span>
+          <span class="stat-tag">PROJETOS</span>
+        </div>
+        <h2>--</h2>
+        <p>Projetos em andamento</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-icon">🛒</span>
+          <span class="stat-tag">FEIRAS</span>
+        </div>
+        <h2>--</h2>
+        <p>Feiras e ações cadastradas</p>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-icon">📋</span>
+          <span class="stat-tag">ATIVIDADES</span>
+        </div>
+        <h2>--</h2>
+        <p>Atividades registradas</p>
+      </div>
+
+    </section>
+
+    <!-- MÓDULOS -->
+
+    <h2 class="section-title" id="modulos">
+      Acesso aos módulos
+    </h2>
+
+    <div class="filters">
+
+      <button class="filter-btn active" data-filter="todos">
+        Todos
+      </button>
+
+      <button class="filter-btn" data-filter="gestao">
+        Gestão
+      </button>
+
+      <button class="filter-btn" data-filter="programas">
+        Programas
+      </button>
+
+      <button class="filter-btn" data-filter="documentos">
+        Documentos
+      </button>
+
+      <button class="filter-btn" data-filter="planejamento">
+        Planejamento
+      </button>
+
+    </div>
+
+    <section
+      class="modules"
+      id="moduleList"
+      aria-live="polite"
+    >
+      <!-- Módulos gerados pelo JavaScript -->
+    </section>
+
+    <!-- RODAPÉ -->
+
+    <footer>
+      <strong>PORTAL GAF</strong>
+      <br>
+      Gerência de Agricultura Familiar • SEMADES
+      <br>
+      Plataforma institucional de gestão e informação
+    </footer>
+
+  </div>
+
+</main>
+</div>
+
+<script src="js/script.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,17 @@
+PORTAL GAF — arquivos separados
+
+Estrutura:
+- index.html: estrutura e conteúdo da página
+- css/style.css: estilos visuais
+- js/script.js: filtros, pesquisa, tema, menu mobile e relógio
+
+O HTML já referencia os arquivos externos:
+<link rel="stylesheet" href="css/style.css">
+<script src="js/script.js" defer></script>
+
+Para usar:
+1. Extraia o ZIP.
+2. Envie index.html e as pastas css/ e js/ para a raiz do repositório GitHub.
+3. Na Vercel, conecte o repositório mantendo index.html na raiz.
+
+Observação: os módulos ainda usam href="#" porque o arquivo original não traz os links das páginas internas.
