@@ -22,10 +22,14 @@ const modules = [
 
   {
     icon: "🛒",
-    title: "Feiras",
-    description: "Organização das feiras e produtores participantes.",
+    title: "Feiras Livres – Painel Integrado",
+    description: "Mapeamento das feiras, barracas, regiões, visitas e registros fotográficos.",
     category: "gestao",
-    url: "#"
+    url: "#feiras-livres",
+    internalReport: true,
+    reportFile: "./relatorio-feiras-livres.html",
+    reportTitle: "Painel Integrado de Controle – Feiras Livres",
+    reportSlug: "feiras-livres"
   },
 
   {
@@ -61,6 +65,18 @@ const modules = [
   },
 
   {
+    icon: "📈",
+    title: "Evolução do PAA – 2024 a 2026",
+    description: "Comparativo de produtores, gênero, comunidades, produção física e valores por ciclo.",
+    category: "programas",
+    url: "#evolucao-paa-2024-2026",
+    internalReport: true,
+    reportFile: "./relatorio-evolucao-paa-2024-2026.html",
+    reportTitle: "Evolução do PAA – 2024 a 2026",
+    reportSlug: "evolucao-paa-2024-2026"
+  },
+
+  {
     icon: "📦",
     title: "PAA Municipal",
     description: "Programa de Aquisição de Alimentos.",
@@ -70,18 +86,26 @@ const modules = [
 
   {
     icon: "🏡",
-    title: "PAA Quilombola",
-    description: "Acompanhamento das ações e entregas do programa.",
+    title: "PAA Quilombola 2025 – Total dos Produtos",
+    description: "Painel de quantidades e produtos do PAA Quilombola.",
     category: "programas",
-    url: "#"
+    url: "#paa-quilombola-2025",
+    internalReport: true,
+    reportFile: "./relatorio-paa-quilombola-2025.html",
+    reportTitle: "PAA Quilombola 2025 – Total dos Produtos",
+    reportSlug: "paa-quilombola-2025"
   },
 
   {
     icon: "📋",
-    title: "PAA 2025/2026",
-    description: "Documentação e acompanhamento do programa.",
+    title: "PAA 2025 – Total dos Produtos",
+    description: "Painel de quantidades e distribuição dos produtos do PAA 2025.",
     category: "programas",
-    url: "#"
+    url: "#paa-total-produtos-2025",
+    internalReport: true,
+    reportFile: "./relatorio-total-produtos-paa-2025.html",
+    reportTitle: "PAA 2025 – Total dos Produtos",
+    reportSlug: "paa-total-produtos-2025"
   },
 
   {
@@ -150,6 +174,7 @@ const modules = [
 
 ];
 
+
 /* =====================================
    2. RENDERIZAR MÓDULOS
 ===================================== */
@@ -178,8 +203,10 @@ function renderModules(list) {
 
     card.className = "module-card";
     card.href = module.url;
+
     if (module.internalReport) {
       card.dataset.reportSlug = module.reportSlug;
+
       card.addEventListener("click", event => {
         event.preventDefault();
         openEmbeddedReport(findReportBySlug(module.reportSlug));
@@ -216,6 +243,7 @@ function renderModules(list) {
 }
 
 renderModules(modules);
+
 
 /* =====================================
    3. FILTROS E PESQUISA
@@ -269,6 +297,7 @@ function applyFilters() {
 
 }
 
+
 /* =====================================
    4. TEMA CLARO E ESCURO
 ===================================== */
@@ -313,6 +342,7 @@ themeToggle.addEventListener("click", () => {
 
 });
 
+
 /* =====================================
    5. MENU MOBILE E TABLET
 ===================================== */
@@ -353,13 +383,20 @@ overlay.addEventListener("click", closeMenu);
 
 document.querySelectorAll(".nav-link").forEach(link => {
 
-  link.addEventListener("click", () => {
+  link.addEventListener("click", event => {
+
+    const reportSlug = link.dataset.openReport;
+
+    if (reportSlug) {
+      event.preventDefault();
+      openEmbeddedReport(findReportBySlug(reportSlug));
+      return;
+    }
 
     document.querySelectorAll(".nav-link")
       .forEach(item => item.classList.remove("active"));
 
     link.classList.add("active");
-
     closeMenu();
 
   });
@@ -381,6 +418,7 @@ window.addEventListener("resize", () => {
   }
 
 });
+
 
 /* =====================================
    6. DATA E RELÓGIO
@@ -407,6 +445,7 @@ updateClock();
 
 setInterval(updateClock, 1000);
 
+
 /* =====================================
    7. NAVEGAÇÃO INTERNA DOS RELATÓRIOS
 ===================================== */
@@ -418,16 +457,20 @@ const backToHome = document.getElementById("backToHome");
 const embeddedReportTitle = document.getElementById("embeddedReportTitle");
 
 function findReportBySlug(slug) {
+
   return modules.find(module =>
     module.internalReport && module.reportSlug === slug
   );
+
 }
 
 function openEmbeddedReport(report) {
+
   if (!report || !report.reportFile) return;
 
   homeView.hidden = true;
   reportView.hidden = false;
+
   embeddedReportTitle.textContent = report.reportTitle;
 
   if (reportFrame.dataset.reportFile !== report.reportFile) {
@@ -441,14 +484,24 @@ function openEmbeddedReport(report) {
   const reportNav = document.querySelector(
     `[data-open-report="${report.reportSlug}"]`
   );
-  if (reportNav) reportNav.classList.add("active");
+
+  if (reportNav) {
+    reportNav.classList.add("active");
+  }
 
   history.replaceState(null, "", `#${report.reportSlug}`);
+
   closeMenu();
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
 }
 
 function returnToHome() {
+
   reportView.hidden = true;
   homeView.hidden = false;
 
@@ -456,39 +509,67 @@ function returnToHome() {
     .forEach(item => item.classList.remove("active"));
 
   const homeNav = document.querySelector('.nav-link[href="#inicio"]');
-  if (homeNav) homeNav.classList.add("active");
+
+  if (homeNav) {
+    homeNav.classList.add("active");
+  }
 
   history.replaceState(null, "", "#inicio");
-  window.scrollTo({ top: 0, behavior: "smooth" });
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
 }
 
 if (backToHome) {
   backToHome.addEventListener("click", returnToHome);
 }
 
-document.querySelectorAll('[data-open-report="true"]').forEach(link => {
-  link.addEventListener("click", event => {
-    event.preventDefault();
-    openEmbeddedReport(findReportBySlug("relatorio-gradeacao-trator"));
-  });
-});
+
+/* =====================================
+   8. ABRIR RELATÓRIO PELO ENDEREÇO
+===================================== */
 
 const initialSlug = location.hash.replace(/^#/, "");
+
 if (initialSlug && initialSlug !== "inicio") {
+
   const initialReport = findReportBySlug(initialSlug);
-  if (initialReport) openEmbeddedReport(initialReport);
+
+  if (initialReport) {
+    openEmbeddedReport(initialReport);
+  }
+
 }
 
-/* Ajuste automático da altura dos relatórios incorporados */
+
+/* =====================================
+   9. AJUSTE AUTOMÁTICO DA ALTURA
+      DOS RELATÓRIOS INCORPORADOS
+===================================== */
+
 window.addEventListener("message", event => {
-  if (!reportFrame || event.source !== reportFrame.contentWindow) return;
+
+  if (!reportFrame || event.source !== reportFrame.contentWindow) {
+    return;
+  }
+
   if (!event.data || ![
     "gaf-tractor-report-height",
     "gaf-embedded-report-height"
-  ].includes(event.data.type)) return;
+  ].includes(event.data.type)) {
+    return;
+  }
 
   const height = Number(event.data.height);
+
   if (Number.isFinite(height) && height > 300) {
-    reportFrame.style.height = `${Math.min(height + 24, 24000)}px`;
+
+    reportFrame.style.height =
+      `${Math.min(height + 24, 24000)}px`;
+
   }
+
 });
