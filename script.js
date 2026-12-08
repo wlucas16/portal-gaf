@@ -32,7 +32,7 @@ const modules = [
     url: "./relatorio-gradeacao-trator.html"
   },
  {
-    icon: "📊",
+   icon: "📊",
     title: "Relatório Geral PAA – Total dos Produtos",
     description: "Perfil dos produtores, distribuição por comunidade e quantidades de produtos convencionais e orgânicos do PAA 2026-27.",
     category: "programas",
