@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Integrado de Controle - Feiras Livres (CG/MS)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- HEADER -->
+    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-emerald-600 font-semibold text-sm mb-1">
+                <i data-lucide="store" class="w-5 h-5"></i>
+                <span>PREFEITURA MUNICIPAL DE CAMPO GRANDE - MS/ SEMADES</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
+                PAINEL INTEGRADO DE CONTROLE & VISITAS - FEIRAS LIVRES
+            </h1>
+            <p class="text-slate-500 text-sm mt-1 flex items-center gap-2">
+                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400"></i>
+                <span>Mapeamento Geral, Censo de Barracas e Formulário Unificado com Links de Fotos Encurtados</span>
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <button onclick="resetFilters()" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                Limpar Filtros
+            </button>
+            <button onclick="window.print()" class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir / PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- METRIC KPI CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <!-- Total Feiras -->
+        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full flex items-start justify-end p-3 text-emerald-500">
+                <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Total de Feiras</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-feiras">0</div>
+            <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
+                <span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-md" id="kpi-feiras-pct">100%</span>
+                <span>no filtro selecionado</span>
+            </div>
+        </div>
+
+        <!-- Total Barracas Censo -->
+        <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-500">
+                <i data-lucide="layout-grid" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Barracas Mapeadas</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-barracas">0</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span class="font-medium text-blue-600" id="kpi-feiras-censo">0 feiras</span> com censo detalhado
+            </div>
+        </div>
+
+        <!-- Registros de Fotos -->
+        <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-bl-full flex items-start justify-end p-3 text-amber-500">
+                <i data-lucide="camera" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Registros com Fotos</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-fotos">0</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span>Anexos fotográficos em drive</span>
+            </div>
+        </div>
+
+        <!-- Regiões Urbanas -->
+        <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-20 h-20 bg-purple-50 rounded-bl-full flex items-start justify-end p-3 text-purple-500">
+                <i data-lucide="map" class="w-6 h-6"></i>
+            </div>
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Regiões Atendidas</span>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-regioes">0</div>
+            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
+                <span>Anhanduizinho, Bandeira, Centro, etc.</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTROLS & MAIN FILTER SECTION -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+            <h2 class="text-md font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="filter" class="w-4 h-4 text-emerald-600"></i>
+                FILTROS GERAIS DE PESQUISA & CONSULTA
+            </h2>
+            <span class="text-xs text-slate-400 font-medium" id="active-filter-indicator">Exibindo todas as feiras</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Dia da Semana -->
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Dia da Semana</label>
+                <select id="filterDia" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Todos os Dias</option>
+                    <option value="Segunda-feira">Segunda-feira</option>
+                    <option value="Terça-feira">Terça-feira</option>
+                    <option value="Quarta-feira">Quarta-feira</option>
+                    <option value="Quinta-feira">Quinta-feira</option>
+                    <option value="Sexta-feira">Sexta-feira</option>
+                    <option value="Sábado">Sábado</option>
+                    <option value="Domingo">Domingo</option>
+                    <option value="Feira Indenpendente">Feira Independente</option>
+                </select>
+            </div>
+
+            <!-- Região Urbana -->
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Região Urbana</label>
+                <select id="filterRegiao" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Todas as Regiões</option>
+                    <option value="Anhanduizinho">Anhanduizinho</option>
+                    <option value="Bandeira">Bandeira</option>
+                    <option value="Centro">Centro</option>
+                    <option value="Imbirussu">Imbirussu</option>
+                    <option value="Lagoa">Lagoa</option>
+                    <option value="Prosa">Prosa</option>
+                    <option value="Segredo">Segredo</option>
+                </select>
+            </div>
+
+            <!-- Horário / Turno -->
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Horário / Turno</label>
+                <select id="filterHorario" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Todos os Turnos</option>
+                    <option value="16h00 as 22h00">Noturno (16h às 22h)</option>
+                    <option value="7h00 as 12h00">Matutino (7h às 12h)</option>
+                </select>
+            </div>
+
+            <!-- Search input -->
+            <div>
+                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Busca Geral por Nome / Rua</label>
+                <div class="relative">
+                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Ex: Guanandi, Rita Vieira..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VISUAL CHARTS SECTION -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-emerald-600"></i>
+                    DISTRIBUIÇÃO DE FEIRAS & BARRACAS POR DIA
+                </h2>
+            </div>
+            <div class="relative w-full h-[320px]">
+                <canvas id="dayChart"></canvas>
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div class="border-b border-slate-100 pb-3 mb-4">
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="pie-chart" class="w-5 h-5 text-emerald-600"></i>
+                    FEIRAS POR REGIÃO URBANA
+                </h2>
+            </div>
+            <div class="relative w-full h-[280px] flex items-center justify-center">
+                <canvas id="regionChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- CENSUS CATEGORIES BREAKDOWN CHART -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
+            <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="shopping-cart" class="w-5 h-5 text-emerald-600"></i>
+                DISTRIBUIÇÃO POR CATEGORIA DE BARRACAS (CENSO DETALHADO)
+            </h2>
+        </div>
+        <div class="relative w-full h-[320px]">
+            <canvas id="categoriesChart"></canvas>
+        </div>
+    </div>
+
+    <!-- DATA TABLE SECTION WITH CUSTOM FILTER BAR -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i data-lucide="list" class="w-5 h-5 text-emerald-600"></i>
+                    LISTA UNIFICADA DAS FEIRAS & REGISTROS DE VISITAS
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Visualização completa com censo, fotos anexas e busca avançada na tabela.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+                <button onclick="exportCSV()" class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition shadow-xs">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    Exportar Consulta (CSV)
+                </button>
+                <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                    Mostrando <span id="table-count" class="text-emerald-600 font-bold">0</span> feiras
+                </div>
+            </div>
+        </div>
+
+        <!-- DEDICATED TABLE FILTERS BAR -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <!-- Table Quick Search Input -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">🔍 Pesquisa Rápida na Tabela</label>
+                <div class="relative">
+                    <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="tableQuickSearch" oninput="applyFilters()" placeholder="Filtrar nesta lista..." class="w-full pl-8 pr-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+            </div>
+
+            <!-- Table Filter Photos Status -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">📷 Status de Fotos Anexas</label>
+                <select id="tableFilterFotos" onchange="applyFilters()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Todas as Feiras</option>
+                    <option value="com_fotos">Apenas Com Fotos Anexas</option>
+                    <option value="sem_fotos">Sem Fotos Anexas</option>
+                </select>
+            </div>
+
+            <!-- Table Filter Bathroom Status -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">🚽 Estrutura de Banheiro</label>
+                <select id="tableFilterBanheiro" onchange="applyFilters()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="">Todas as Feiras</option>
+                    <option value="com_banheiro">Com Banheiro Químico</option>
+                    <option value="sem_banheiro">Sem Banheiro Mapeado</option>
+                </select>
+            </div>
+
+            <!-- Table Sorting -->
+            <div>
+                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">↕️ Ordenação</label>
+                <select id="tableSortBy" onchange="applyFilters()" class="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <option value="padrao">Ordem Padrão</option>
+                    <option value="nome_asc">Nome (A - Z)</option>
+                    <option value="barracas_desc">Mais Barracas</option>
+                    <option value="fotos_desc">Mais Fotos Anexas</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Table Responsive Wrapper -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
+                        <th class="py-3.5 px-4 rounded-tl-xl">Dia</th>
+                        <th class="py-3.5 px-4">Nome da Feira</th>
+                        <th class="py-3.5 px-4">Região</th>
+                        <th class="py-3.5 px-4">Endereço / Localização</th>
+                        <th class="py-3.5 px-4 text-center">Horário</th>
+                        <th class="py-3.5 px-4 text-center">Barracas</th>
+                        <th class="py-3.5 px-4 text-center">Banheiros</th>
+                        <th class="py-3.5 px-4 text-center">Fotos Anexas</th>
+                        <th class="py-3.5 px-4 text-center rounded-tr-xl">Status Censo</th>
+                    </tr>
+                </thead>
+                <tbody id="feirasTableBody" class="divide-y divide-slate-100">
+                    <!-- Populated via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL PARA EXIBIR LINKS DE FOTOS -->
+<div id="photoModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-slate-100">
+            <h3 class="font-bold text-slate-900 text-base flex items-center gap-2">
+                <i data-lucide="image" class="w-5 h-5 text-emerald-600"></i>
+                <span id="modalTitle">Fotos da Visita</span>
+            </h3>
+            <button onclick="closePhotoModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-3">Links das fotos anexadas no formulário de vistoria:</p>
+        <div id="modalLinksList" class="space-y-2 max-h-60 overflow-y-auto pr-2">
+            <!-- Links inseridos dinamicamente -->
+        </div>
+        <div class="mt-5 text-right">
+            <button onclick="closePhotoModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-semibold">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // RAW CONSOLIDATED DATASET
+    const feirasData = [
+        {
+            dia: "Segunda-feira", nome: "Feira da Guaicurus", endereco: "R. Conde do Pinhal - entre Av Guaicurus e Rua Enzo Cianteli", ponto: "R. Conde do Pinhal", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Segunda-feira", nome: "Feira do Morada do Sossego", endereco: "R. Sunko Yonamine Esquina com Miguel Bedoglim", ponto: "R. Sunko Yonamine", regiao: "Segredo", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira do Cophavilla 1", endereco: "Av. Marinha entre a Av Mal Deodoro e Rua dos Camarões", ponto: "Av. Marinha", regiao: "Lagoa", horario: "16h00 as 22h00", pov: 28, hortifruti: 24, alimentos: 41, vestuario: 28, poa: 29, animais: 0, diversos: 49, barracas: 199, banheiros: 4, fotos: [
+                "https://drive.google.com/open?id=10hrfapu14dTvlULgMR72yqWkR5clvwy7",
+                "https://drive.google.com/open?id=15qCk1UKk1WOYrpHIQphIhusd0NacZj0i",
+                "https://drive.google.com/open?id=10hrfapu14dTvlULgMR72yqWkR5clvwy7", 
+                "https://drive.google.com/open?id=15qCk1UKk1WOYrpHIQphIhusd0NacZj0i", 
+                "https://drive.google.com/open?id=1lmjKkVS6QnIUQJmjTHYMoe7WdOYrgCQ5", 
+                "https://drive.google.com/open?id=1AEpK6TgxdU0F90chBnRy8YS32w8sTEI5", 
+                "https://drive.google.com/open?id=1sQX5l5eWBiD0OtJf919N6KD8fkbqHxGJ", 
+                "https://drive.google.com/open?id=179654h5IurFm4JI4PjUEWfeLNglEXuev", 
+                "https://drive.google.com/open?id=1uysysFcofQ47vttVFxEtrDjXauHE9fCW", 
+                "https://drive.google.com/open?id=1OezKEv2i1EZ52J0gv8YfDtG38575cELH", 
+                "https://drive.google.com/open?id=11fG3glFcxRBTNxX_RLdeeAz_2r33VRGT", 
+                "https://drive.google.com/open?id=1Odk9xQkqyKn_qY9-aOUhE5RC50e_qs1c"
+    ]},
+
+        { dia: "Terça-feira", nome: "Feira do Ana Maria do Couto", endereco: "RUA WALDECK MAIA ENTRE AS RUAS MARIA LUIZA SPENGLER E EDIMIR P. NETO", ponto: "R. Waldeck Maia", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [
+
+        ] },
+        { 
+
+            dia: "Terça-feira", nome: "Feira do Lar do Trabalhador", endereco: "PARALELA A RUA DOS NARCISOS ENTRE AS RUAS DOS CRISÂNTEMOS E DOS CICLAMES", ponto: "Av. dos Crisântemos", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira do Mata do Jacinto", endereco: "RUA UMBELINA PAES FERNANDES SILVA ESQUINA COM PRIDILIANO ROSA PIRES", ponto: "R. Umbelina Paes Fernandes da Silva", regiao: "Prosa", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira da Moreninha", endereco: "RUA JAGUARIÚNA ENTRE AS RUAS FRAIBURGO E ITAPECERICA", ponto: "R. Jaguariuna", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira da Copharadio", endereco: "RUA ASSUNÇÃO ENTRE AS RUAS ALBERTO PIRES E CRISTAL", ponto: "R. Assunção", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira do Taveiropolis", endereco: "RUA BOAVENTURA DA SILVA ENTRE AS RUAS ANTONIO ÁBDO E FRANKLIN ESPÍNDOLA", ponto: "R. Boaventura da Silva", regiao: "Lagoa", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira do Pioneira", endereco: "RUA CASA PARAGUAIA ENTRE AS RUAS ANA LUIZA DE SOUZA E JOANA DARK", ponto: "R. Casa Paraguaia", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Terça-feira", nome: "Feira da Vila Célia", endereco: "R. Sergipe entre Rua Amazonas e Rua Maranhão", ponto: "R. Sergipe", regiao: "Centro", horario: "16h00 as 22h00", pov: 3, hortifruti: 7, alimentos: 2, vestuario: 1, poa: 2, animais: 0, diversos: 2, barracas: 17, banheiros: 2, fotos: ["https://drive.google.com/open?id=1dHiWHVZiHXwBjQDgXoEJ1gVkpRTHckGW", "https://drive.google.com/open?id=1my0isifkcnETFk2kbsPdWxQD5rgQHQga"] },
+        { 
+            dia: "Terça-feira", nome: "Feira do Ma. Aparecida Pedrossian", endereco: "R. João Francisco Damaceno entre Av Orlando Darós e rua Minerva", ponto: "R. João Francisco Damaceno", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 3, hortifruti: 5, alimentos: 4, vestuario: 5, poa: 3, animais: 0, diversos: 6, barracas: 26, banheiros: 2, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Bonança", endereco: "RUA CARAJÁS ENTRE A AVENIDA TUPINIQUINS E RUA TUPI", ponto: "R. Carajás", regiao: "Lagoa", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Jd. Panamá", endereco: "RUA OTAVIO MANGABEIRA ENTRE AS RUAS BARRA DO MENDES E CISALPINA COSTA MONTEIRO", ponto: "R. Otávio Mangabeira", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do José Abrão", endereco: "RUA ARMANDO HOLANDA ENTRE AS RUAS RAFAEL HARDI E SERAFIM LEITE", ponto: "R. Armando Holanda", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Rouxinois", endereco: "RUA JOSUÉ JESUS DE MATTOS ENTRE AS RUAS DEMÉTRIO DO AMARAL E PEDRO NAVA", ponto: "R. Josué Jesus de Matos", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Aero Rancho", endereco: "RUA JORNALISTA VALDIR LAGO (ANTIGA ARAPOTI) ENTRE AS RUAS EDVALDO PAULO DELGADO E RAQUEL DE QUEIROZ", ponto: "R. Jorn. Valdir Lago", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Vila Carlota", endereco: "RUA DO DRACMA ENTRE AS RUAS SPIPE CALARGE E DA LIRA", ponto: "R. do Dracma", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira da Vila Planalto", endereco: "RUA LUIZ DE ALBUQUERQUE ENTRE A TV. BATOVI E A RUA BENJAMIM CONSTANT", ponto: "R. Luís de Albuquerque", regiao: "Centro", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Jockey Club", endereco: "AVENIDA DAS PRIMAVERAS ENTRE AS RUAS OURO VERDE E BOM SUCESSO", ponto: "Av. das Primaveras", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Paulo Coelho", endereco: "Rua Lourenzo Torres Cintas entre Rua Jorge Nessimian e Rua Jaguar", ponto: "Rua Lourenzo Torres Cintas", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quarta-feira", nome: "Feira do Lageado", endereco: "R. Evelina Figueiredo Selingardi Esquina com Rua Lucia dos Santos", ponto: "R. Evelina Figueiredo Selingardi", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Rita Vieira", endereco: "R. Novo Estado entre a Av Rita Vieira e av Tres Barras", ponto: "R. Novo Estado", regiao: "Prosa", horario: "16h00 as 22h00", pov: 18, hortifruti: 15, alimentos: 146, vestuario: 11, poa: 8, animais: 1, diversos: 65, barracas: 264, banheiros: 4, fotos: [
+            "https://drive.google.com/open?id=177TKJQ6kaWGpwSuFdRmB8EJ22pWSVIFT", 
+            "https://drive.google.com/open?id=16EfOVMrFWZrd3Bvsly80sNzNeN07D5Z4", 
+            "https://drive.google.com/open?id=1TP3KbxDkxiNz1DR3oFF34v1HavDwh5fm", 
+            "https://drive.google.com/open?id=1gbGnW-SAst-789FM9GhpTj6BFE8qtPO4", 
+            "https://drive.google.com/open?id=1aVTbxJHlMcnfy3W17ReBScjNDpwzE-JW", 
+            "https://drive.google.com/open?id=1S0tYk1ZZ5jnc3_X8VkmD3JkXLiHFiJhf", 
+            "https://drive.google.com/open?id=11z1G8pn_mx_uSI2t6yeE4PJUIenkJUwK", 
+            "https://drive.google.com/open?id=1sPr_sylJb1tNtQ9lb_S31w_wB-vR9Ki5", 
+            "https://drive.google.com/open?id=1Xx1JKvDLXhg-m0ITySI25zcVzOLArUQp", 
+        "https://drive.google.com/open?id=1j_1EdGWKd0cFZ4iX6mZLBO6P0SOhWpVI" ] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Cabreúva", endereco: "Av. Noroeste entre Joao Azuaga e José Barbosa", ponto: "R. João Azuaga", regiao: "Centro", horario: "16h00 as 22h00", pov: 3, hortifruti: 10, alimentos: 22, vestuario: 1, poa: 4, animais: 0, diversos: 9, barracas: 49, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=1cK_o8lT5C8y8ADNDfShfGk3t7xUiQDAd",
+                "https://drive.google.com/open?id=1Oe8DEfIZgmoKxplekXX1N503mEeXOL-m",
+                "https://drive.google.com/open?id=1cK_o8lT5C8y8ADNDfShfGk3t7xUiQDAd", 
+                "https://drive.google.com/open?id=1Oe8DEfIZgmoKxplekXX1N503mEeXOL-m", 
+                "https://drive.google.com/open?id=1ekqB5aOKWNH3QcPPh6XSXtgF0hY0jDoe", 
+                "https://drive.google.com/open?id=18ITZk43nZka3FHK6aor8ELcbBI7H5iZT", 
+                "https://drive.google.com/open?id=1U7BQBPyBrgruuXRE3X6qJJS0A15_Gygo", 
+                "https://drive.google.com/open?id=1oJuqZf5OjJL9knr7kk-Ovjhk7EjfBkC9", 
+                "https://drive.google.com/open?id=1rwuitS7Rn9Fh75umby_e9s1y0nvuHOCN", 
+                "https://drive.google.com/open?id=1F-978dYUNSMw2NoRDiDXxDH5hveZvaSo", 
+                "https://drive.google.com/open?id=1Pn3FGneHbmyD9R5hJgKpSajnk09j_A7T", 
+                "https://drive.google.com/open?id=1DUxhV9e3AOBnkjhYyGoVvnMBg8S6hvTr" 
+        ] },
+        {
+            dia: "Quinta-feira", nome: "Feira do Jardim Petrópolis", endereco: "R. dos Guaranís entre Av Murilo Rolim Junior e Rua Guaranis", ponto: "R. dos Guaranís", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 2, hortifruti: 3, alimentos: 6, vestuario: 1, poa: 1, animais: 0, diversos: 5, barracas: 18, banheiros: 2, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do União", endereco: "R. Arnaldo Sanches Vargas entre Zacarias de Paula Nantes e Arnaldo Sanches Vargas", ponto: "R. Arnaldo Sanches Vargas", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Jd Ipanema", endereco: "RUA SÃO BERNARDO ENTRE AS RUAS DOS ANDRADAS E BARNABÉ DE MESQUITA", ponto: "R. José Barnabé de Mesquita", regiao: "Imbirussu", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Caiobá", endereco: "R. Francisco Antônio de Souza entre av. Afluente e Maria Guelfi Pedro", ponto: "R. Francisco Antônio de Souza", regiao: "Lagoa", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Jd Imperial", endereco: "R. Duas Vilas, entre as ruas Francisco José Abrão e Carlos de Carvalho", ponto: "Rua Francisco José Abrão", regiao: "Segredo", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Santo Eugenio", endereco: "R. Paraisópolis, entre as ruas Forquilha e Torixoreu", ponto: "R. Paraisópolis", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira da Cohab", endereco: "Av. Agripino Grieco entre Valdemiro dos Santos e Waldir Adri", ponto: "Av. Agripino Grieco", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Quinta-feira", nome: "Feira do Cophavilla 1", endereco: "Av. Marinha entre a Av Mal Deodoro e Rua dos Camarões", ponto: "Av. Marinha", regiao: "Lagoa", horario: "7h00 as 12h00", pov: 1, hortifruti: 8, alimentos: 3, vestuario: 5, poa: 1, animais: 0, diversos: 2, barracas: 20, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=10hrfapu14dTvlULgMR72yqWkR5clvwy7",
+                "https://drive.google.com/open?id=15qCk1UKk1WOYrpHIQphIhusd0NacZj0i",
+                "https://drive.google.com/open?id=10hrfapu14dTvlULgMR72yqWkR5clvwy7", 
+                "https://drive.google.com/open?id=15qCk1UKk1WOYrpHIQphIhusd0NacZj0i", 
+                "https://drive.google.com/open?id=1lmjKkVS6QnIUQJmjTHYMoe7WdOYrgCQ5", 
+                "https://drive.google.com/open?id=1AEpK6TgxdU0F90chBnRy8YS32w8sTEI5", 
+                "https://drive.google.com/open?id=1sQX5l5eWBiD0OtJf919N6KD8fkbqHxGJ", 
+                "https://drive.google.com/open?id=179654h5IurFm4JI4PjUEWfeLNglEXuev", 
+                "https://drive.google.com/open?id=1uysysFcofQ47vttVFxEtrDjXauHE9fCW", 
+                "https://drive.google.com/open?id=1OezKEv2i1EZ52J0gv8YfDtG38575cELH", 
+                "https://drive.google.com/open?id=11fG3glFcxRBTNxX_RLdeeAz_2r33VRGT", 
+                "https://drive.google.com/open?id=1Odk9xQkqyKn_qY9-aOUhE5RC50e_qs1c"
+            ] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Guanandi II", endereco: "Rua Ezequiel Ferreira Lima entre rau Divisão e Ruas Assai", ponto: "Av. Ezequiel Ferreira Lima", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 7, hortifruti: 10, alimentos: 10, vestuario: 5, poa: 3, animais: 0, diversos: 21, barracas: 56, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=1fWGqUvXEqHQMVRMtP_zPWGbiyJdYUL5S",
+                "https://drive.google.com/open?id=1l2ERdeq1SnF8Vy0tezoUDCXw-6AHD83m",
+                "https://drive.google.com/open?id=1fWGqUvXEqHQMVRMtP_zPWGbiyJdYUL5S", 
+                "https://drive.google.com/open?id=1l2ERdeq1SnF8Vy0tezoUDCXw-6AHD83m", 
+                "https://drive.google.com/open?id=1eqHDL_FaLIFVjnV8mFrgpVLCO0C885ww", 
+                "https://drive.google.com/open?id=1ul7Ib0vIoxtqeDGPhYQ4dEU3Zk11tKoh", 
+                "https://drive.google.com/open?id=1Jv8OlscZGqSaYOOj93tEGvLluM_q6wcW", 
+                "https://drive.google.com/open?id=1ETS-Kv8uJN4HP4cP5zabXRhTrXY1JLXW", 
+                "https://drive.google.com/open?id=1A7ZdC9ZglBq_QubyHpOudJXwIIsAaDuM", 
+                "https://drive.google.com/open?id=1Y3xtHirAlwWxVkd7tubH-VUiVn3MBKPZ", 
+                "https://drive.google.com/open?id=1vn8OGq5gYR4Dm8vJadja8v05EKSu3ZtF", 
+                "https://drive.google.com/open?id=1MI_V4GxFasfB9jNVseCv-IPtyAoeEAcQ" 
+        ] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Jd. Aeroporto", endereco: "Rua Wanderley Pavão entre as Ruas Rio Galheiros e Heitor Vieira de Almeida", ponto: "R. Wanderley Pavão", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 0, hortifruti: 2, alimentos: 1, vestuario: 2, poa: 0, animais: 0, diversos: 2, barracas: 7, banheiros: 0, fotos: [] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Tiradentes", endereco: "Rua Rouxinol com Inicio na Rua Antonio Pinto de Barros com a rua Gertulio Costa Lima ate Rua Panambi", ponto: "Av. Rouxinol", regiao: "Bandeira", horario: "16h00 as 22h00", pov: 7, hortifruti: 9, alimentos: 11, vestuario: 2, poa: 4, animais: 0, diversos: 9, barracas: 42, banheiros: 2, fotos: [
+            "https://drive.google.com/open?id=1gaiQMSTDz4BcXi3K1pJ2owXtWtO38uTm", 
+            "https://drive.google.com/open?id=1mDV5NbAjAyr3jdG4dN7KJv_mEoM6z6Ij", 
+            "https://drive.google.com/open?id=1_5XwSSL-is2ENvshmwCXLuy95NGDfoVH", 
+            "https://drive.google.com/open?id=1W8n_j5uPbE08Oj0Ch8U7BVF7A7Sxmz5s", 
+            "https://drive.google.com/open?id=18IgbXy6zhAAiHNhNbMshwRgFuEBtedti", 
+            "https://drive.google.com/open?id=1T9_hXH2pe7LIP1VmzjJZ07_C5Fo9J5OQ", 
+            "https://drive.google.com/open?id=1Mgu8WKNes-Zju0AOb7hLda8SfiAI2zD0" ] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Alves Pereira", endereco: "Rua Waldemar Writh entre Guaicurus e Rua Francisco Aguiar Pimenta", ponto: "R. Waldemar Writh", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 1, alimentos: 1, vestuario: 0, poa: 0, animais: 0, diversos: 1, barracas: 3, banheiros: 2, fotos: [] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Mata do Jacinto[Novo SP]", endereco: "Avenida Nosso Senhor do Bonfim entre Ruas Assais e Itaparica", ponto: "Av. Nsr. do Bonfim", regiao: "Prosa", horario: "16h00 as 22h00", pov: 8, hortifruti: 21, alimentos: 24, vestuario: 4, poa: 7, animais: 1, diversos: 22, barracas: 87, banheiros: 4, fotos: ["https://drive.google.com/open?id=1lJDKVMvXtQfZCut3Dm_rE7iMvEgHZUrk", "https://drive.google.com/open?id=1nFsYOYYcu4ppStW1E_V8sYJt4JGNFYwP"] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Iracy Coelho", endereco: "Rua Antonio de Castilho entre Gaudilei Brun e Paulo Leite Soares", ponto: "R. Antônio de Castilho", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 2, alimentos: 1, vestuario: 0, poa: 0, animais: 0, diversos: 1, barracas: 4, banheiros: 2, fotos: [
+            "https://drive.google.com/open?id=1PVcJdVM4DHYSsbUkHf9smYZmbd1Kxr3o", 
+            "https://drive.google.com/open?id=1MFQ0GgLr8wwDzZ471UKCuPw6nv_INlgh", 
+            "https://drive.google.com/open?id=1tw-xueD7eBKQ9x4lZJ-cc_IR5z-eio8U", 
+            "https://drive.google.com/open?id=1DIgyBufEYRWmTTIYUja1dZ1_d5N7DjR5", 
+            "https://drive.google.com/open?id=1fqmNanrprqUP95dx47ZrM7LA5Q7ykoFi"
+        ] },
+        { 
+            dia: "Sexta-feira", nome: "Feira do Cophatrabalho", endereco: "RUA BACABÁ ENTRE AS RUAS PIMENTEIRA E FIGUEIRA", ponto: "R. Bacabá", regiao: "Imbirussu", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Sábado", nome: "Feira Piratininga", endereco: "Praça Fernão Dias", ponto: "Praça Fernao Dias", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 7, hortifruti: 15, alimentos: 14, vestuario: 4, poa: 3, animais: 0, diversos: 18, barracas: 61, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=1yqYBq0n7WWbUn0k4vfjiw-_wyy9v6muX", 
+                "https://drive.google.com/open?id=1ozxLfHc8Aj6oIvTsPUYom-G_CEQiiK3X", 
+                "https://drive.google.com/open?id=19U4z03h4DgY_IbNUJb8pCuPxTT-Nwr4N", 
+                "https://drive.google.com/open?id=1U8myvScvF20xxd3r94Q5GZv1k23JgnOM"
+            ] },
+        { 
+            dia: "Sábado", nome: "Feira do Jacy", endereco: "Avenida Laudelino Barcelos entre Av. Europa e Dona Otilia Barcelos", ponto: "Av. Laudelino Barcelos", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 4, hortifruti: 23, alimentos: 32, vestuario: 7, poa: 8, animais: 0, diversos: 29, barracas: 103, banheiros: 2, fotos: ["https://drive.google.com/open?id=1WaFi416YVmaJg5cGqT9vCpr18RKg7mt8",
+                "https://drive.google.com/open?id=1WaFi416YVmaJg5cGqT9vCpr18RKg7mt8", 
+                "https://drive.google.com/open?id=1wPB_Sr93yZWt_YphpIkMD7nUqGZmRtwp", 
+                "https://drive.google.com/open?id=1Omuugxb55A0iyrg09LEFNuBVEpnJDK6s", 
+                "https://drive.google.com/open?id=1zfRimHHNUNRdolWYFa_srBaVTI2VZrmS", 
+                "https://drive.google.com/open?id=18YtAw3wAUXwexDv88hbmtJdzGyM58eUL", 
+                "https://drive.google.com/open?id=1WcRkaLpQhID81csZNTBLOI-Ljsft6jRl", 
+                "https://drive.google.com/open?id=1YITWhTjWMkRpcqVwT47qRAYRrwcIg4hq", 
+                "https://drive.google.com/open?id=1kbLID-3z7egDwD421QsqVkiMchXu8Nxd", 
+                "https://drive.google.com/open?id=18dUxAnz_5PIENvqblE-1T1IB9FnXdAze", 
+                "https://drive.google.com/open?id=1HDFNvJAXnUQzheu_X_R0YmLVvMm-fQ6n"] },
+        { 
+            dia: "Sábado", nome: "Feira do Jd. Bálsamo", endereco: "Rua Patrocínio entre Leolina dias Martins e Triangulo Mineiro", ponto: "R. Patrocínio", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 1, alimentos: 3, vestuario: 2, poa: 0, animais: 0, diversos: 5, barracas: 11, banheiros: 2, fotos: [
+            "https://drive.google.com/open?id=1LNrF6oRLLDi1CZAVA1MKyz1aPdTA6Ce_",  
+            "https://drive.google.com/open?id=1wYeGPoKAw8dHeNwcRk4tgYLAmo0EXHIi", 
+            "https://drive.google.com/open?id=1vODZlJmmvpjXaClLKZMMVYWKcZMXzerg", 
+            "https://drive.google.com/open?id=11gKxoeGgd8PuNWIGXEEaROXOOxbq5TYM", 
+            "https://drive.google.com/open?id=1sUNgce05xvgHQGx0c4PAVXWfCjBHCbiY", 
+            "https://drive.google.com/open?id=1_9gUsuMbcj5wrvZwyjMPnsuAyJFj6f1E", 
+            "https://drive.google.com/open?id=18LFdmU3iU2OT2CjKvvucr1YjRME8-OTo", 
+            "https://drive.google.com/open?id=18_7ITzuAwBSRplZxWT8V2RPueJ1q5fWv" 
+    ] },
+        { 
+            dia: "Sábado", nome: "Feira do Coophasul", endereco: "RUA JOSÉ RIBEIRO DE SÁ CARVALHO ENTRE AS RUAS AMERICO CARDOSO COSTA E THEODORO ROOSEVELT", ponto: "R. José Ribeiro de Sá Carvalho", regiao: "Segredo", horario: "7h00 as 12h00", pov: 2, hortifruti: 2, alimentos: 3, vestuario: 2, poa: 0, animais: 0, diversos: 3, barracas: 12, banheiros: 2, fotos: [
+            "https://drive.google.com/open?id=1IaWskNXly5rP_53tfOdSG0Y-skWmu2ku", 
+            "https://drive.google.com/open?id=11Zy42Sjn0BBQwgA8Llw59QS3RLoCudOc", 
+            "https://drive.google.com/open?id=1qcFN0DwdIiWtfog5dBE3s0Qhhh7uWbrv", 
+            "https://drive.google.com/open?id=1qlgVMdqlzQjAtdqdqeQgkOBvXTxom0rd", 
+            "https://drive.google.com/open?id=1Jip4WLSOZtRMC1S2JN5oT8ujo3OSTVGe", 
+            "https://drive.google.com/open?id=1HelX46Ldln3la9o6gfJoczhKjBbd8mqv", 
+            "https://drive.google.com/open?id=125AbovWWDf44-7VT4AecwG0hLn_R9STI", 
+            "https://drive.google.com/open?id=1YmBCdzC6Jw2P0dy_NQ6-I6iGhUx3gwvE", 
+            "https://drive.google.com/open?id=1DKL70fIOWl-2otIe-s6D8JcANRF8GAwb", 
+            "https://drive.google.com/open?id=1h3kEf0l19REIFnGB4pTCGl9ooR5t6Ou6" 
+        ] },
+        { 
+            dia: "Sábado", nome: "Feira da Vila Carvalho", endereco: "Avendida Joaquim Manoel de Carvalho entre Rua Bernado Franco Bais e Rua Brilhante", ponto: "Av. Joaquim Manoel de Carvalho", regiao: "Centro", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=17NGHp0MWAmvd4APrC3vHcaD5pKLqv8yz",
+                "https://drive.google.com/open?id=17NGHp0MWAmvd4APrC3vHcaD5pKLqv8yz", 
+                "https://drive.google.com/open?id=1SPyYnpqUggNUxzPlDNX8mVB8UHXptMiA", 
+                "https://drive.google.com/open?id=1fwMigDvN2ngqfO64s-vYeVeA7MDu63to", 
+                "https://drive.google.com/open?id=1yWaa2W7bPydampNWJGQ3APoxz64aCSNr", 
+                "https://drive.google.com/open?id=1dYpVxaiuqFvctyEEOIvdh40nf3-o2RhH", 
+                "https://drive.google.com/open?id=1PMnPLS1l9CeggrHtgIm4oofcKEiK9lHq", 
+                "https://drive.google.com/open?id=1Oas4jpkxmc2KYdZVQmUNgpmXKhvo6xXC", 
+                "https://drive.google.com/open?id=1PwjyDWCWaZUL3QTdah__qeoqPjszZTYw", 
+                "https://drive.google.com/open?id=1CXzi-S9e4w_lrjnFDisp9wQNaRA_BKUY", 
+                "https://drive.google.com/open?id=1igOSMLC9cbWENry08CVgRsBLJhZro88I" ] },
+        { 
+            dia: "Sábado", nome: "Feira Vila Palmira", endereco: "RUA MINISTRO JOSÉ LINHARES ENTRE AS RUAS YOKOHAMA E MIRANDA", ponto: "R. Yokoama", regiao: "Imbirussu", horario: "16h00 as 22h00", pov: 0, hortifruti: 4, alimentos: 3, vestuario: 1, poa: 1, animais: 0, diversos: 7, barracas: 16, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=1Nxfcz9qC8rNLJXX363707mSf_a8qttPs",
+                "https://drive.google.com/open?id=1Nxfcz9qC8rNLJXX363707mSf_a8qttPs", 
+                "https://drive.google.com/open?id=1zc6xclVK6fV2t4H-ECLsABfAsBbsq8S_,",  
+                "https://drive.google.com/open?id=1hDL8h1pgW8vz-FBPTtvr17XewwEpufGr", 
+                "https://drive.google.com/open?id=1zPyZZzOggmbMXoMJdyaL_A487AIFWLHj", 
+                "https://drive.google.com/open?id=1QJAgAIr8MlHhrFTt_79_SgpsZuh_Pkru", 
+                "https://drive.google.com/open?id=12SoahX1Jd3vBZPFKwCrB2w45euw9gnIY", 
+                "https://drive.google.com/open?id=1u61fCNBXfz2he9YfLDKIDvh02vVVQJY9", 
+                "https://drive.google.com/open?id=1E0tQp3tSdsWr8ge1X2op4NTvxYOAwhSu", 
+                "https://drive.google.com/open?id=1dFRXx6ShLTSi35o9b-dCP0eccetsuOCA", 
+                "https://drive.google.com/open?id=1WfZUD-2aPS6HjFKhcvq_EnbIHE3MCw4l" 
+            ] 
+        },
+        { 
+            dia: "Sábado", nome: "Feira do Mata do Jacinto", endereco: "Rua Jamil Basmage entre Erasmo Nunes e Alzira Alves do amaral", ponto: "R. Jamil Basmage", regiao: "Prosa", horario: "16h00 as 22h00", pov: 2, hortifruti: 2, alimentos: 4, vestuario: 0, poa: 1, animais: 1, diversos: 0, barracas: 10, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=18uYGNH9Yr08VlbWhl7xfhJibVyecXJXr", 
+                "https://drive.google.com/open?id=1z_uEFHvH6Mqc25Q8hqZVXJoZrtv_PgAD", 
+                "https://drive.google.com/open?id=1oHilWinf8IxzlLIelzyCcOEXAhUYnxh2", 
+                "https://drive.google.com/open?id=1pgHVVECPEG588yKLfiAuDRsJA-2pAjoG", 
+                "https://drive.google.com/open?id=1hbXl6vUHJ51lfqfnVyWdFAO0POitYeMc", 
+                "https://drive.google.com/open?id=1wh2G92RuRkf55GLvKWMrPPgvqJZUtMID", 
+                "https://drive.google.com/open?id=1YWrf1miz8py-iK-t6RVcUisG9O5zIvW0", 
+                "https://drive.google.com/open?id=111_ojRzTR-hhXrtjJEMISFzwSXRAvn5Q", 
+                "https://drive.google.com/open?id=1jmrK_E5UxAE49Ix0mLssY6ivEcJxFLU3", 
+                "https://drive.google.com/open?id=1IXMTjuEgABicJr3hEQ6u983em4LUoDRM "
+            ] },
+        { 
+            dia: "Sábado", nome: "Feira do Chacara dos Poderes", endereco: "Av. Cruz de Lorena Esquina com a Des. Leao Neto do Carmo", ponto: "Av. Cruz de Lorena", regiao: "Prosa", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Guanandi", endereco: "Rua Barra Mansa Entre as Ruas Caramuru - Rua Kalil Naban", ponto: "R. Barra Mansa", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 14, hortifruti: 35, alimentos: 28, vestuario: 14, poa: 13, animais: 43, diversos: 147, barracas: 147, banheiros: 2, fotos: ["https://drive.google.com/open?id=1xqgXqktqySHf5f5lHOpvlZvZ0snXrhv4"] },
+        { 
+            dia: "Domingo", nome: "Feira do Los Angeles", endereco: "Rua Engenheiro Paulo Frontin entre Cassim Contar e Marques de Barbacena", ponto: "R. Eng. Paulo Frontin", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira da Moreninha", endereco: "Rua Barueri entre Rua SOlania e Anacá", ponto: "R. Barueri", regiao: "Bandeira", horario: "7h00 as 12h00", pov: 7, hortifruti: 15, alimentos: 7, vestuario: 9, poa: 3, animais: 0, diversos: 9, barracas: 50, banheiros: 4, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Nova Lima", endereco: "Rua Abrão Anache", ponto: "R. Abrão Anache", regiao: "Imbirussu", horario: "7h00 as 12h00", pov: 3, hortifruti: 8, alimentos: 3, vestuario: 6, poa: 2, animais: 0, diversos: 12, barracas: 34, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=18uYGNH9Yr08VlbWhl7xfhJibVyecXJXr",
+                "https://drive.google.com/open?id=1z_uEFHvH6Mqc25Q8hqZVXJoZrtv_PgAD", 
+                "https://drive.google.com/open?id=1oHilWinf8IxzlLIelzyCcOEXAhUYnxh2", 
+                "https://drive.google.com/open?id=1pgHVVECPEG588yKLfiAuDRsJA-2pAjoG",
+                "https://drive.google.com/open?id=1hbXl6vUHJ51lfqfnVyWdFAO0POitYeMc", 
+                "https://drive.google.com/open?id=1wh2G92RuRkf55GLvKWMrPPgvqJZUtMID",
+                "https://drive.google.com/open?id=1YWrf1miz8py-iK-t6RVcUisG9O5zIvW0", 
+                "https://drive.google.com/open?id=111_ojRzTR-hhXrtjJEMISFzwSXRAvn5Q", 
+                "https://drive.google.com/open?id=1jmrK_E5UxAE49Ix0mLssY6ivEcJxFLU3", 
+                "https://drive.google.com/open?id=1IXMTjuEgABicJr3hEQ6u983em4LUoDRM "
+            ] },
+        { 
+            dia: "Domingo", nome: "Feira do Pioneira", endereco: "Rua Ana Luísa de Souza entreRuas Goiatuba e Centro Oeste", ponto: "R. Ana Luísa de Souza", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Zé Pereira", endereco: "Av. Eng. Americo Carvalho Bais entre Edmundo de Almeida e Rua Sagarana", ponto: "R. Edmundo de Almeida", regiao: "Imbirussu", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Buriti", endereco: "RUA JAIME COSTA ENTRE AS RUAS DAS CAMÉLIAS E AVENIDA DAS MANSÕES", ponto: "R. Jaime Costa", regiao: "Lagoa", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Estrela D'alva", endereco: "RUA UIRAPURU ENTRE AS RUAS MARQUES DE LEÃO E DO CISNE", ponto: "R. Uirapuru", regiao: "Prosa", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Caiçara", endereco: "RUA DO OUVIDOR ENTRE AS RUAS VITAL BRASIL E VILA LOBOS", ponto: "R. do Ouvidor", regiao: "Lagoa", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira Jd. Perdizes", endereco: "RUA FRANCISCO FERREIRA DE SOUZA ENTRE AS RUAS FRANCISCO AGUIAR PIMENTA E AGOSTINHO BACHA", ponto: "R. Francisco Águiar Pimenta", regiao: "Anhanduizinho", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Lageado", endereco: "R. Evelina Figueiredo Selingardi Esquina com Rua Lucia dos Santos", ponto: "R. Evelina Figueiredo Selingardi", regiao: "Anhanduizinho", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Domingo", nome: "Feira do Universitário", endereco: "Av. Brigadeiro Thiago entre Elesbão murtinho e Pacheco Sampaio", ponto: "R. Elesbão Murtinho", regiao: "Bandeira", horario: "7h00 as 12h00", pov: 10, hortifruti: 22, alimentos: 13, vestuario: 11, poa: 5, animais: 0, diversos: 24, barracas: 85, banheiros: 2, fotos: [
+                "https://drive.google.com/open?id=1JMNJgh2Di9oMarrWZ7lpU-ANnrS81bIX",
+                "https://drive.google.com/open?id=1JMNJgh2Di9oMarrWZ7lpU-ANnrS81bIX", 
+                "https://drive.google.com/open?id=1zMblLRXiLeDTrp1p3rKSIls9Y3wIiINN", 
+                "https://drive.google.com/open?id=1m54m8EBL6nJzSaQ-HSmwHcnf6_gGIEYh", 
+                "https://drive.google.com/open?id=1aKc564lE1IUj_kn484mAzP9BzVgqSZ5T",
+                "https://drive.google.com/open?id=1wJlbcEE8zv9PgCYGPOu8_Zf4exQW8nEO", 
+                "https://drive.google.com/open?id=1LgbekYsw52Vzg_0gzsYUEkdCQdsxbhOO", 
+                "https://drive.google.com/open?id=1YwT3s9PFlcWnJ811mscuOBjYCWPv01Or", 
+                "https://drive.google.com/open?id=1rtCDJtl1jfxg-g-ZmHiIvCwVNrfOiO0D", 
+                "https://drive.google.com/open?id=1yP6bquZh3hcfnEbrOzxQmZ3JKt3DxQmG", 
+                "https://drive.google.com/open?id=1cAuxY9OICCBTTwcWpPBrrDBPLQkEYRbd"
+            ] },
+        { 
+            dia: "Feira Independente", nome: "Feira Central", endereco: "Rua 14 de Julho, 3351 - Centro, Campo Grande - MS", ponto: "Feira Central", regiao: "Centro", horario: "16h00 as 22h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Feira Independente", nome: "Bosque da Paz", endereco: "Praça Bosque da Paz - Todo Segundo Domingo do Mês", ponto: "Bosque da Paz", regiao: "Centro", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] },
+        { 
+            dia: "Feira Independente", nome: "Feira Borogodó", endereco: "Praça Coophafé, Rua das Garças 3164 (Todo 1º Domingo, 9h às 15h)", ponto: "Feira Borogodó", regiao: "Centro", horario: "7h00 as 12h00", pov: 0, hortifruti: 0, alimentos: 0, vestuario: 0, poa: 0, animais: 0, diversos: 0, barracas: 0, banheiros: 0, fotos: [] }
+    ];
+
+    let dayChartInstance = null;
+    let regionChartInstance = null;
+    let categoriesChartInstance = null;
+
+    function initCharts() {
+        const dayCtx = document.getElementById('dayChart').getContext('2d');
+        dayChartInstance = new Chart(dayCtx, {
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            plugins: [ChartDataLabels],
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, title: { display: true, text: 'Qtd Feiras' } },
+                    y1: { beginAtZero: true, position: 'right', title: { display: true, text: 'Barracas' }, grid: { display: false } }
+                }
+            }
+        });
+
+        const regCtx = document.getElementById('regionChart').getContext('2d');
+        regionChartInstance = new Chart(regCtx, {
+            type: 'doughnut',
+            data: { labels: [], datasets: [] },
+            options: { responsive: true, maintainAspectRatio: false, cutout: '60%', plugins: { datalabels: { display: false } } }
+        });
+
+        const catCtx = document.getElementById('categoriesChart').getContext('2d');
+        categoriesChartInstance = new Chart(catCtx, {
+            type: 'bar',
+            data: { labels: [], datasets: [] },
+            plugins: [ChartDataLabels],
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { x: { beginAtZero: true } }
+            }
+        });
+    }
+
+    function applyFilters() {
+        const diaVal = document.getElementById('filterDia').value;
+        const regVal = document.getElementById('filterRegiao').value;
+        const horVal = document.getElementById('filterHorario').value;
+        const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+
+        // Table specific filters
+        const tableSearchVal = document.getElementById('tableQuickSearch').value.toLowerCase().trim();
+        const tableFotosVal = document.getElementById('tableFilterFotos').value;
+        const tableBanheiroVal = document.getElementById('tableFilterBanheiro').value;
+        const sortByVal = document.getElementById('tableSortBy').value;
+
+        let filtered = feirasData.filter(item => {
+            const matchDia = !diaVal || item.dia === diaVal;
+            const matchReg = !regVal || item.regiao === regVal;
+            const matchHor = !horVal || item.horario === horVal;
+            const matchSearch = !searchVal || 
+                item.nome.toLowerCase().includes(searchVal) ||
+                item.endereco.toLowerCase().includes(searchVal) ||
+                item.regiao.toLowerCase().includes(searchVal);
+
+            // Table specific filter checks
+            const matchTableSearch = !tableSearchVal ||
+                item.nome.toLowerCase().includes(tableSearchVal) ||
+                item.endereco.toLowerCase().includes(tableSearchVal) ||
+                item.regiao.toLowerCase().includes(tableSearchVal) ||
+                item.dia.toLowerCase().includes(tableSearchVal);
+
+            const matchFotos = !tableFotosVal ||
+                (tableFotosVal === 'com_fotos' && item.fotos && item.fotos.length > 0) ||
+                (tableFotosVal === 'sem_fotos' && (!item.fotos || item.fotos.length === 0));
+
+            const matchBanheiro = !tableBanheiroVal ||
+                (tableBanheiroVal === 'com_banheiro' && item.banheiros > 0) ||
+                (tableBanheiroVal === 'sem_banheiro' && item.banheiros === 0);
+
+            return matchDia && matchReg && matchHor && matchSearch && matchTableSearch && matchFotos && matchBanheiro;
+        });
+
+        // Apply table sorting
+        if (sortByVal === 'nome_asc') {
+            filtered = [...filtered].sort((a, b) => a.nome.localeCompare(b.nome));
+        } else if (sortByVal === 'barracas_desc') {
+            filtered = [...filtered].sort((a, b) => b.barracas - a.barracas);
+        } else if (sortByVal === 'fotos_desc') {
+            filtered = [...filtered].sort((a, b) => (b.fotos ? b.fotos.length : 0) - (a.fotos ? a.fotos.length : 0));
+        }
+
+        window.currentFilteredData = filtered;
+        updateKPIs(filtered);
+        updateCharts(filtered);
+        renderTable(filtered);
+    }
+
+    function updateKPIs(data) {
+        const totalFeiras = data.length;
+        const totalBarracas = data.reduce((acc, curr) => acc + curr.barracas, 0);
+        const feirasComCenso = data.filter(d => d.barracas > 0).length;
+        const regioesUnicas = new Set(data.map(d => d.regiao)).size;
+        const totalFotos = data.reduce((acc, curr) => acc + (curr.fotos ? curr.fotos.length : 0), 0);
+
+        document.getElementById('kpi-total-feiras').innerText = totalFeiras;
+        document.getElementById('kpi-feiras-pct').innerText = `${((totalFeiras / feirasData.length) * 100).toFixed(0)}%`;
+        document.getElementById('kpi-total-barracas').innerText = totalBarracas.toLocaleString('pt-BR');
+        document.getElementById('kpi-feiras-censo').innerText = `${feirasComCenso} feiras`;
+        document.getElementById('kpi-total-fotos').innerText = totalFotos;
+        document.getElementById('kpi-total-regioes').innerText = regioesUnicas;
+    }
+
+    function updateCharts(data) {
+        const daysOrder = ["Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado", "Domingo", "Feira Indenpendente"];
+        const feirasPerDay = daysOrder.map(d => data.filter(item => item.dia === d).length);
+        const barracasPerDay = daysOrder.map(d => data.filter(item => item.dia === d).reduce((acc, curr) => acc + curr.barracas, 0));
+
+        dayChartInstance.data.labels = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom", "Indep."];
+        dayChartInstance.data.datasets = [
+            { type: 'bar', label: 'Feiras', data: feirasPerDay, backgroundColor: '#10b981', borderRadius: 6, yAxisID: 'y' },
+            { type: 'line', label: 'Barracas', data: barracasPerDay, borderColor: '#3b82f6', backgroundColor: '#3b82f6', yAxisID: 'y1' }
+        ];
+        dayChartInstance.update();
+
+        const regionsMap = {};
+        data.forEach(d => { regionsMap[d.regiao] = (regionsMap[d.regiao] || 0) + 1; });
+        regionChartInstance.data.labels = Object.keys(regionsMap);
+        regionChartInstance.data.datasets = [{ data: Object.values(regionsMap), backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'] }];
+        regionChartInstance.update();
+
+        const totals = {
+            "Alimentos": data.reduce((acc, curr) => acc + curr.alimentos, 0),
+            "Diversos": data.reduce((acc, curr) => acc + curr.diversos, 0),
+            "Hortifruti": data.reduce((acc, curr) => acc + curr.hortifruti, 0),
+            "P.O.V.": data.reduce((acc, curr) => acc + curr.pov, 0),
+            "Vestuário": data.reduce((acc, curr) => acc + curr.vestuario, 0),
+            "P.O.A.": data.reduce((acc, curr) => acc + curr.poa, 0),
+            "Animais": data.reduce((acc, curr) => acc + curr.animais, 0)
+        };
+        categoriesChartInstance.data.labels = Object.keys(totals);
+        categoriesChartInstance.data.datasets = [{ data: Object.values(totals), backgroundColor: ['#f59e0b', '#8b5cf6', '#10b981', '#059669', '#3b82f6', '#0284c7', '#ec4899'], borderRadius: 6 }];
+        categoriesChartInstance.update();
+    }
+
+    function renderTable(data) {
+        const tbody = document.getElementById('feirasTableBody');
+        tbody.innerHTML = '';
+        document.getElementById('table-count').innerText = data.length;
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-slate-400">Nenhuma feira encontrada com os parâmetros selecionados.</td></tr>`;
+            return;
+        }
+
+        data.forEach((item) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
+            const turnoBadge = item.horario.includes("16h00") 
+                ? `<span class="bg-indigo-50 text-indigo-700 text-[11px] font-bold px-2 py-0.5 rounded-md">Noturno</span>` 
+                : `<span class="bg-amber-50 text-amber-700 text-[11px] font-bold px-2 py-0.5 rounded-md">Matutino</span>`;
+            
+            const hasFotos = item.fotos && item.fotos.length > 0;
+            const fotosButton = hasFotos 
+                ? `<button onclick='openPhotoModal(${JSON.stringify(item.fotos)}, "${item.nome}")' class="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-full hover:bg-blue-100 transition">
+                    <i data-lucide="image" class="w-3.5 h-3.5"></i> ${item.fotos.length} fotos
+                   </button>`
+                : `<span class="text-xs text-slate-300">Sem fotos</span>`;
+
+            tr.innerHTML = `
+                <td class="py-3 px-4 font-semibold text-slate-700">${item.dia}</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${item.nome}</td>
+                <td class="py-3 px-4 font-medium text-slate-600"><span class="bg-slate-100 px-2 py-0.5 rounded-md text-xs">${item.regiao}</span></td>
+                <td class="py-3 px-4 text-xs text-slate-600 max-w-xs truncate" title="${item.endereco}">${item.endereco}</td>
+                <td class="py-3 px-4 text-center whitespace-nowrap">${turnoBadge}</td>
+                <td class="py-3 px-4 text-center font-bold text-emerald-600">${item.barracas}</td>
+                <td class="py-3 px-4 text-center font-semibold text-blue-600">${item.banheiros}</td>
+                <td class="py-3 px-4 text-center">${fotosButton}</td>
+                <td class="py-3 px-4 text-center">
+                    <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Censo Ok
+                    </span>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+        lucide.createIcons();
+    }
+
+    function openPhotoModal(fotosArray, feiraNome) {
+        document.getElementById('modalTitle').innerText = `Fotos - ${feiraNome}`;
+        const container = document.getElementById('modalLinksList');
+        container.innerHTML = '';
+        fotosArray.forEach((link, idx) => {
+            const div = document.createElement('div');
+            div.className = 'flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200 text-xs';
+            div.innerHTML = `
+                <span class="font-medium text-slate-700 truncate max-w-[280px]">Foto Anexa #${idx + 1}</span>
+                <a href="${link}" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-semibold transition flex items-center gap-1">
+                    <i data-lucide="external-link" class="w-3 h-3"></i> Abrir Drive
+                </a>
+            `;
+            container.appendChild(div);
+        });
+        document.getElementById('photoModal').classList.remove('hidden');
+        document.getElementById('photoModal').classList.add('flex');
+        lucide.createIcons();
+    }
+
+    function closePhotoModal() {
+        document.getElementById('photoModal').classList.add('hidden');
+        document.getElementById('photoModal').classList.remove('flex');
+    }
+
+    function resetFilters() {
+        document.getElementById('filterDia').value = '';
+        document.getElementById('filterRegiao').value = '';
+        document.getElementById('filterHorario').value = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('tableQuickSearch').value = '';
+        document.getElementById('tableFilterFotos').value = '';
+        document.getElementById('tableFilterBanheiro').value = '';
+        document.getElementById('tableSortBy').value = 'padrao';
+        applyFilters();
+    }
+
+    function exportCSV() {
+        const data = window.currentFilteredData || feirasData;
+        let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
+        csvContent += "Dia;Nome;Regiao;Horario;Endereco;Barracas;Banheiros;Qtd Fotos\n";
+        data.forEach(item => {
+            csvContent += `"${item.dia}";"${item.nome}";"${item.regiao}";"${item.horario}";"${item.endereco}";${item.barracas};${item.banheiros};${item.fotos ? item.fotos.length : 0}\n`;
+        });
+        const link = document.createElement("a");
+        link.setAttribute("href", encodeURI(csvContent));
+        link.setAttribute("download", "Feiras_Integrado_CG.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    window.onload = function() {
+        lucide.createIcons();
+        initCharts();
+        applyFilters();
+    };
+</script>
+<footer>Design by Wesley Lucas/SEMADES</footer>
+
+<script>
+(function () {
+  function sendPortalHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: "gaf-embedded-report-height",
+        height: height
+      }, window.location.origin);
+    }
+  }
+  window.addEventListener("load", function () {
+    sendPortalHeight();
+    setTimeout(sendPortalHeight, 300);
+    setTimeout(sendPortalHeight, 1000);
+  });
+  window.addEventListener("resize", sendPortalHeight);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(sendPortalHeight);
+    observer.observe(document.documentElement);
+    if (document.body) observer.observe(document.body);
+  }
+})();
+</script>
+
+</body>
+</html>

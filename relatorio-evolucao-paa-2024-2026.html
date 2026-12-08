@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCC — Evolução do PAA (2024 a 2026) | Dashboard Consolidado</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <!-- CABEÇALHO -->
+    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-indigo-600 font-semibold text-xs sm:text-sm mb-1">
+                <i data-lucide="sprout" class="w-4 h-4"></i>
+                <span>ANÁLISE LONGITUDINAL • PROGRAMA DE AQUISIÇÃO DE ALIMENTOS (PAA 2024–2026)</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">EVOLUÇÃO DO PAA (2024 A 2026) POR CRITÉRIOS</h1>
+            <p class="text-slate-500 text-sm mt-1">Comparativo consolidado de produtores, gênero, comunidades, produção física (convencional/orgânico), valores e operação.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <button data-cycle="all" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
+                Todos (2024–2026)
+            </button>
+            <button data-cycle="2024" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                CPA / Base 2024
+            </button>
+            <button data-cycle="2025" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                PAA 2025
+            </button>
+            <button data-cycle="2026" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                PAA 2026-27
+            </button>
+            <button onclick="exportProductsChart()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Exportar PNG
+            </button>
+        </div>
+    </header>
+
+    <!-- CARDS DE RESUMO GERAL -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Produtores (2024 → 2025 → 2026)</span>
+            <div class="text-xl font-extrabold text-slate-900 mt-1">109 → 80 → 74</div>
+            <p class="text-xs text-slate-500 mt-2">Queda acumulada de -32,1% no período</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Participação Feminina</span>
+            <div class="text-xl font-extrabold text-pink-600 mt-1">33,9% → 61,3% → 78,4%</div>
+            <p class="text-xs text-slate-500 mt-2">37 (2024) • 49 (2025) • 58 (2026-27)</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Qtd Física Calculada (Ciclo Ativo)</span>
+            <div class="text-xl font-extrabold text-blue-600 mt-1" id="kpi-qtd-total">-</div>
+            <p class="text-xs text-slate-500 mt-2" id="kpi-qtd-split">Conv: - | Org: -</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Valores Informados (Ciclo Ativo)</span>
+            <div class="text-xl font-extrabold text-indigo-600 mt-1" id="kpi-valor-info">-</div>
+            <p class="text-xs text-slate-500 mt-2" id="kpi-valor-obs">-</p>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 1: EVOLUÇÃO DE PRODUTORES E GÊNERO -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
+                <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
+                <span>EVOLUÇÃO DE PRODUTORES POR GÊNERO (2024–2026)</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Comparativo absoluto de homens, mulheres e total de produtores por ciclo.</p>
+            <div class="relative w-full" style="height: 300px;">
+                <canvas id="evolutionGenderChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
+                <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-600"></i>
+                <span>PROPORÇÃO % POR GÊNERO EM CADA CICLO</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Mudança estrutural na composição percentual de mulheres e homens.</p>
+            <div class="relative w-full" style="height: 300px;">
+                <canvas id="evolutionGenderPctChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 2: EVOLUÇÃO FÍSICA E FINANCEIRA -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
+                <i data-lucide="scale" class="w-5 h-5 text-emerald-600"></i>
+                <span>EVOLUÇÃO DA QUANTIDADE FÍSICA (CONVENCIONAL VS. ORGÂNICO)</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Soma calculada diretamente a partir das bases de produtos de cada ciclo.</p>
+            <div class="relative w-full" style="height: 300px;">
+                <canvas id="evolutionQtyChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
+                <i data-lucide="dollar-sign" class="w-5 h-5 text-blue-600"></i>
+                <span>VALORES FINANCEIROS REGISTRADOS POR CICLO (R$)</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Valores declarados nos arquivos (2024: pagos Jan–Nov / recurso R$ 1,3M; 2025 e 2026-27: totais informados).</p>
+            <div class="relative w-full" style="height: 300px;">
+                <canvas id="evolutionValuesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 3: COMUNIDADES E SÉRIE MENSAL (CPA 2024) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
+                <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i>
+                <span>PRODUTORES NAS PRINCIPAIS COMUNIDADES (2024–2026)</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Comunidades recorrentes com maior concentração de produtores ao longo dos ciclos.</p>
+            <div class="relative w-full" style="height: 320px;">
+                <canvas id="communitiesCompareChart"></canvas>
+            </div>
+        </div>
+
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
+                <i data-lucide="trending-up" class="w-5 h-5 text-indigo-600"></i>
+                <span>SÉRIE MENSAL CPA 2024: PAGAMENTOS, ROMANEIOS E NFs</span>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Detalhamento mensal disponível no relatório CPA 2024 (Jan a Nov).</p>
+            <div class="relative w-full" style="height: 320px;">
+                <canvas id="cpaMonthlyChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTRO E GRÁFICO COMPARATIVO POR PRODUTO -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div class="relative w-full md:w-96">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="searchInput" placeholder="Filtrar produto (ex: Mandioca, Alface, Milho)..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+        <label for="filterZero" class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+            <input type="checkbox" id="filterZero" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+            Ocultar produtos zerados no recorte atual
+        </label>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-indigo-600"></i>
+                    QUANTIDADE POR PRODUTO (COMPARTILHAMENTO POR CICLO)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Compara a soma total (Convencional + Orgânico) de cada produto no recorte selecionado.</p>
+            </div>
+        </div>
+        <div class="relative w-full overflow-x-auto">
+            <div id="productsChartContainer" class="relative min-w-[700px] w-full" style="height: 1400px;">
+                <canvas id="productsChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- TABELA CONSOLIDADA DE CRITÉRIOS E AUDITORIA -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-6 border-b border-slate-100">
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="table" class="w-5 h-5 text-indigo-600"></i>
+                QUADRO RESUMO DE CRITÉRIOS E CONSISTÊNCIA (2024–2026)
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Síntese numérica padronizada para fundamentação textual e tabelas do TCC.</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
+                        <th class="py-3 px-5">Critério</th>
+                        <th class="py-3 px-5 text-right">CPA / Base 2024</th>
+                        <th class="py-3 px-5 text-right">PAA 2025</th>
+                        <th class="py-3 px-5 text-right">PAA 2026-27</th>
+                        <th class="py-3 px-5">Nota de Consistência</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- BASES PADRONIZADAS POR CICLO ---
+    const cyclesData = {
+        '2024': {
+            label: 'CPA / Base 2024',
+            produtoresTotal: 109,
+            homens: 72,
+            mulheres: 37,
+            comunidadesQtd: 15,
+            valorDeclarado: 1299908.95,
+            valorObs: 'Pago Jan–Nov: R$ 1.299.908,95 (Recurso: R$ 1.300.000,00)',
+            comunidades: {
+                'Quilombola': 28, 'Conquista': 20, 'Assafi Pantanal': 15, 'Sucuri': 14,
+                'Nova Era': 6, 'Estrela CG': 6, 'Rochedinho': 4, 'CHC dos Poderes': 4,
+                'Três Corações': 3, 'Terra Boa': 2, 'São Luiz': 2, 'Só Alegria': 2,
+                'Bosque dos Lírios': 1, 'Anhanduí': 1, 'Universal': 1
+            },
+            produtos: [
+                { produto: 'ABACATE', conv: 6708.80, org: 0 },
+                { produto: 'ABACAXI', conv: 4906.60, org: 0 },
+                { produto: 'ABÓBORA', conv: 10810.63, org: 0 },
+                { produto: 'ABOBRINHA', conv: 18592.80, org: 0 },
+                { produto: 'ACELGA', conv: 246.90, org: 0 },
+                { produto: 'AGRIÃO', conv: 1198.80, org: 0 },
+                { produto: 'ALFACE', conv: 18042.50, org: 0 },
+                { produto: 'ALMEIRÃO', conv: 300.00, org: 0 },
+                { produto: 'BANANA DA TERRA', conv: 250.00, org: 0 },
+                { produto: 'BANANA MAÇÃ', conv: 348.90, org: 0 },
+                { produto: 'BANANA NANICA', conv: 2615.40, org: 0 },
+                { produto: 'BANANA PRATA', conv: 1170.70, org: 0 },
+                { produto: 'BATATA DOCE', conv: 600.00, org: 0 },
+                { produto: 'BERINJELA', conv: 600.00, org: 0 },
+                { produto: 'BETERRABA', conv: 5868.20, org: 0 },
+                { produto: 'BRÓCOLIS', conv: 699.60, org: 0 },
+                { produto: 'CEBOLINHA', conv: 2312.10, org: 0 },
+                { produto: 'CHICÓRIA', conv: 1475.00, org: 0 },
+                { produto: 'COENTRO', conv: 662.00, org: 0 },
+                { produto: 'COUVE FOLHA', conv: 24676.00, org: 0 },
+                { produto: 'ESPINAFRE', conv: 544.60, org: 0 },
+                { produto: 'JILÓ', conv: 272.00, org: 0 },
+                { produto: 'LARANJA PERA', conv: 1633.80, org: 0 },
+                { produto: 'LIMÃO ROSA', conv: 423.30, org: 0 },
+                { produto: 'LIMÃO TAITI', conv: 18576.10, org: 0 },
+                { produto: 'MAMÃO FORMOSA', conv: 180.00, org: 0 },
+                { produto: 'MANDIOCA', conv: 48534.40, org: 0 },
+                { produto: 'MANGA', conv: 575.90, org: 0 },
+                { produto: 'MARACUJÁ', conv: 296.77, org: 0 },
+                { produto: 'MAXIXE', conv: 1729.90, org: 0 },
+                { produto: 'MELANCIA', conv: 3782.30, org: 0 },
+                { produto: 'MILHO VERDE', conv: 13637.00, org: 0 },
+                { produto: 'PÃO CASEIRO', conv: 1114.72, org: 0 },
+                { produto: 'PEPINO', conv: 2382.50, org: 0 },
+                { produto: 'PIMENTÃO', conv: 100.20, org: 0 },
+                { produto: 'RABANETE', conv: 6045.60, org: 0 },
+                { produto: 'REPOLHO', conv: 2253.00, org: 0 },
+                { produto: 'RÚCULA', conv: 3331.60, org: 0 },
+                { produto: 'SALSA', conv: 789.10, org: 0 },
+                { produto: 'TANGERINA', conv: 11495.40, org: 0 },
+                { produto: 'TOMATE CEREJA', conv: 4301.10, org: 0 }
+            ]
+        },
+        '2025': {
+            label: 'PAA 2025',
+            produtoresTotal: 80,
+            homens: 31,
+            mulheres: 49,
+            comunidadesQtd: 12,
+            valorDeclarado: 505261.51, // R$ 497.761,67 + R$ 7.499,84
+            valorObs: 'Declarado no arquivo: R$ 497.761,67 (conv.) + R$ 7.499,84 (org.)',
+            comunidades: {
+                'Quilombola': 36, 'Conquista': 20, 'Sucuri': 6, 'Três Corações': 6,
+                'Assafi Pantanal': 2, 'Estrela CG': 2, 'Nova Era': 2,
+                'Chácara Alvorada': 1, 'Chácara das Mansões': 1, 'Gameleira': 1,
+                'Polo Empresarial': 1, 'Vale do Sol': 1
+            },
+            produtos: [
+                { produto: 'ABACATE', conv: 1834.70, org: 0 },
+                { produto: 'ABACAXI', conv: 1174.36, org: 0 },
+                { produto: 'ABÓBORA CABOTIÃ', conv: 2001.30, org: 0 },
+                { produto: 'ABOBRINHA', conv: 9939.30, org: 0 },
+                { produto: 'ACELGA', conv: 0, org: 0 },
+                { produto: 'AGRIÃO', conv: 0, org: 0 },
+                { produto: 'ALFACE', conv: 3387.02, org: 142.90 },
+                { produto: 'ALMEIRÃO', conv: 77.00, org: 27.00 },
+                { produto: 'BANANA DA TERRA', conv: 86.00, org: 0 },
+                { produto: 'BANANA MAÇÃ', conv: 25.00, org: 0 },
+                { produto: 'BANANA NANICA', conv: 25.00, org: 0 },
+                { produto: 'BANANA PRATA', conv: 259.22, org: 0 },
+                { produto: 'BATATA DOCE', conv: 0, org: 0 },
+                { produto: 'BERINJELA', conv: 2273.50, org: 0 },
+                { produto: 'BETERRABA', conv: 50.00, org: 50.00 },
+                { produto: 'BRÓCOLIS', conv: 0, org: 0 },
+                { produto: 'CEBOLINHA', conv: 653.00, org: 51.00 },
+                { produto: 'CHICÓRIA', conv: 142.00, org: 0 },
+                { produto: 'COENTRO', conv: 73.00, org: 30.00 },
+                { produto: 'COUVE FOLHA', conv: 5253.23, org: 20.59 },
+                { produto: 'ESPINAFRE', conv: 0, org: 0 },
+                { produto: 'JILÓ', conv: 14.00, org: 0 },
+                { produto: 'LARANJA PERA', conv: 163.70, org: 0 },
+                { produto: 'LIMÃO ROSA', conv: 1503.14, org: 0 },
+                { produto: 'LIMÃO TAITI', conv: 3848.00, org: 0 },
+                { produto: 'MAMÃO FORMOSA', conv: 170.00, org: 0 },
+                { produto: 'MANDIOCA', conv: 15551.22, org: 0 },
+                { produto: 'MANGA', conv: 100.00, org: 0 },
+                { produto: 'MARACUJÁ', conv: 0, org: 0 },
+                { produto: 'MAXIXE', conv: 133.00, org: 0 },
+                { produto: 'MELANCIA', conv: 1366.90, org: 0 },
+                { produto: 'MILHO VERDE', conv: 5819.13, org: 0 },
+                { produto: 'PEPINO', conv: 397.80, org: 0 },
+                { produto: 'PIMENTÃO', conv: 157.00, org: 0 },
+                { produto: 'QUIABO', conv: 448.00, org: 0 },
+                { produto: 'RABANETE', conv: 49.00, org: 49.00 },
+                { produto: 'REPOLHO', conv: 91.00, org: 0 },
+                { produto: 'RÚCULA', conv: 333.00, org: 55.00 },
+                { produto: 'SALSA', conv: 401.20, org: 0 },
+                { produto: 'TOMATE CEREJA', conv: 1241.50, org: 0 },
+                { produto: 'RAPADURA PURA DE CANA', conv: 100.00, org: 0 }
+            ]
+        },
+        '2026': {
+            label: 'PAA 2026-27',
+            produtoresTotal: 74,
+            homens: 16,
+            mulheres: 58,
+            comunidadesQtd: 15,
+            valorDeclarado: 499990.76, // R$ 492.491,30 + R$ 7.499,47 (divergência de R$ 0,01 no PDF original)
+            valorObs: 'Declarado no arquivo: R$ 492.491,30 (conv.) + R$ 7.499,47 (org.)',
+            comunidades: {
+                'Quilombola': 28, 'Conquista': 18, 'Sucuri': 8, 'Três Corações': 6,
+                'Estrela CG': 4, 'Chácara das Mansões': 2, 'São Luiz': 1, 'Fazenda Tarumã': 1,
+                'Vale do Sol': 1, 'Chácara Mundo': 1, 'Rancho Cuchi': 1, 'Polo Empresarial': 1,
+                'Nova Era': 1, 'Assafi Pantanal': 1, 'Local': 1
+            },
+            produtos: [
+                { produto: 'ABACATE', conv: 1145.45, org: 0 },
+                { produto: 'ABACAXI', conv: 1120.00, org: 0 },
+                { produto: 'ABÓBORA CABOTIÃ', conv: 392.30, org: 0 },
+                { produto: 'ABÓBORA MORANGA', conv: 541.00, org: 0 },
+                { produto: 'ABÓBORA PAULISTA', conv: 1250.00, org: 0 },
+                { produto: 'ABOBRINHA', conv: 6279.32, org: 0 },
+                { produto: 'ACELGA', conv: 316.00, org: 0 },
+                { produto: 'AGRIÃO', conv: 30.00, org: 0 },
+                { produto: 'ALFACE', conv: 3883.60, org: 150.00 },
+                { produto: 'ALMEIRÃO', conv: 100.00, org: 15.00 },
+                { produto: 'BANANA DA TERRA', conv: 250.00, org: 0 },
+                { produto: 'BANANA MAÇÃ', conv: 785.70, org: 0 },
+                { produto: 'BANANA NANICA', conv: 778.80, org: 0 },
+                { produto: 'BANANA PRATA', conv: 798.00, org: 0 },
+                { produto: 'BATATA DOCE', conv: 191.00, org: 0 },
+                { produto: 'BERINJELA', conv: 400.20, org: 0 },
+                { produto: 'BETERRABA', conv: 73.00, org: 0 },
+                { produto: 'CEBOLINHA', conv: 463.80, org: 14.20 },
+                { produto: 'CENOURA', conv: 109.60, org: 0 },
+                { produto: 'CHICÓRIA', conv: 0, org: 15.00 },
+                { produto: 'COENTRO', conv: 120.00, org: 10.00 },
+                { produto: 'COUVE FOLHA', conv: 5187.60, org: 100.00 },
+                { produto: 'ESPINAFRE', conv: 20.00, org: 0 },
+                { produto: 'GOIABA', conv: 200.00, org: 0 },
+                { produto: 'INHAME', conv: 33.70, org: 0 },
+                { produto: 'JILÓ', conv: 190.00, org: 0 },
+                { produto: 'LARANJA PERA', conv: 600.50, org: 0 },
+                { produto: 'LIMÃO ROSA', conv: 1728.80, org: 0 },
+                { produto: 'LIMÃO TAITI', conv: 2568.60, org: 0 },
+                { produto: 'MAMÃO FORMOSA', conv: 973.50, org: 0 },
+                { produto: 'MAMÃO PAPAIA', conv: 50.00, org: 0 },
+                { produto: 'MANDIOCA', conv: 9977.79, org: 0 },
+                { produto: 'MANGA', conv: 326.00, org: 0 },
+                { produto: 'MARACUJÁ', conv: 158.00, org: 0 },
+                { produto: 'MAXIXE', conv: 170.00, org: 0 },
+                { produto: 'MELANCIA', conv: 7691.60, org: 0 },
+                { produto: 'MELÃO', conv: 100.00, org: 0 },
+                { produto: 'MILHO VERDE', conv: 5881.00, org: 0 },
+                { produto: 'PEPINO', conv: 640.00, org: 0 },
+                { produto: 'PIMENTÃO', conv: 117.00, org: 0 },
+                { produto: 'QUIABO', conv: 996.40, org: 0 },
+                { produto: 'RABANETE', conv: 290.00, org: 0 },
+                { produto: 'RÚCULA', conv: 353.42, org: 50.00 },
+                { produto: 'SALSA', conv: 280.00, org: 35.00 },
+                { produto: 'TANGERINA', conv: 200.00, org: 0 },
+                { produto: 'TOMATE CEREJA', conv: 825.30, org: 0 },
+                { produto: 'TOMATE SALADA', conv: 420.00, org: 0 },
+                { produto: 'VAGEM', conv: 50.00, org: 0 }
+            ]
+        }
+    };
+
+    const cpaMonthlySeries = [
+        { mes: 'Jan', pago: 182249.18, romaneios: 108, nfs: 47 },
+        { mes: 'Fev', pago: 148742.78, romaneios: 104, nfs: 51 },
+        { mes: 'Mar', pago: 147466.67, romaneios: 121, nfs: 52 },
+        { mes: 'Abr', pago: 147568.89, romaneios: 112, nfs: 51 },
+        { mes: 'Mai', pago: 170465.94, romaneios: 125, nfs: 42 },
+        { mes: 'Jun', pago: 89315.90,  romaneios: 85,  nfs: 40 },
+        { mes: 'Jul', pago: 99364.44,  romaneios: 108, nfs: 31 },
+        { mes: 'Ago', pago: 135260.18, romaneios: 128, nfs: 38 },
+        { mes: 'Set', pago: 77122.38,  romaneios: 82,  nfs: 38 },
+        { mes: 'Out', pago: 66514.90,  romaneios: 59,  nfs: 23 },
+        { mes: 'Nov', pago: 35901.69,  romaneios: 21,  nfs: 14 }
+    ];
+
+    let activeCycle = 'all';
+    let productsChartInstance = null;
+
+    function formatBR(val) {
+        return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getCycleQtyTotals(key) {
+        const c = cyclesData[key];
+        const conv = c.produtos.reduce((a, b) => a + b.conv, 0);
+        const org = c.produtos.reduce((a, b) => a + b.org, 0);
+        return { conv, org, total: conv + org };
+    }
+
+    function updateTopKpis() {
+        const keys = activeCycle === 'all' ? ['2024', '2025', '2026'] : [activeCycle];
+        let convSum = 0, orgSum = 0, valSum = 0;
+        keys.forEach(k => {
+            const t = getCycleQtyTotals(k);
+            convSum += t.conv;
+            orgSum += t.org;
+            valSum += cyclesData[k].valorDeclarado;
+        });
+        document.getElementById('kpi-qtd-total').innerText = formatBR(convSum + orgSum);
+        document.getElementById('kpi-qtd-split').innerText = `Conv: ${formatBR(convSum)} | Org: ${formatBR(orgSum)}`;
+        document.getElementById('kpi-valor-info').innerText = 'R$ ' + formatBR(valSum);
+        document.getElementById('kpi-valor-obs').innerText = activeCycle === 'all'
+            ? 'Soma dos valores declarados nos 3 recortes'
+            : cyclesData[activeCycle].valorObs;
+    }
+
+    function initStaticCharts() {
+        // 1. Gênero absoluto
+        new Chart(document.getElementById('evolutionGenderChart'), {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: {
+                labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
+                datasets: [
+                    { label: 'Homens', data: [72, 31, 16], backgroundColor: '#3b82f6', borderRadius: 5 },
+                    { label: 'Mulheres', data: [37, 49, 58], backgroundColor: '#ec4899', borderRadius: 5 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { datalabels: { color: '#fff', font: { weight: 'bold', size: 11 } } },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // 2. Gênero percentual
+        new Chart(document.getElementById('evolutionGenderPctChart'), {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: {
+                labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
+                datasets: [
+                    { label: 'Homens (%)', data: [66.06, 38.75, 21.62], backgroundColor: '#60a5fa' },
+                    { label: 'Mulheres (%)', data: [33.94, 61.25, 78.38], backgroundColor: '#f472b6' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    datalabels: {
+                        color: '#1e293b', font: { weight: 'bold', size: 10 },
+                        formatter: v => v.toFixed(1).replace('.', ',') + '%'
+                    }
+                },
+                scales: {
+                    x: { stacked: true },
+                    y: { stacked: true, max: 100 }
+                }
+            }
+        });
+
+        // 3. Quantidade física calculada
+        const t24 = getCycleQtyTotals('2024');
+        const t25 = getCycleQtyTotals('2025');
+        const t26 = getCycleQtyTotals('2026');
+        new Chart(document.getElementById('evolutionQtyChart'), {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: {
+                labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
+                datasets: [
+                    { label: 'Convencional', data: [t24.conv, t25.conv, t26.conv], backgroundColor: '#2563eb' },
+                    { label: 'Orgânico', data: [t24.org, t25.org, t26.org], backgroundColor: '#10b981' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    datalabels: {
+                        display: ctx => ctx.raw > 0,
+                        color: '#0f172a', font: { weight: 'bold', size: 10 },
+                        formatter: v => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+                    }
+                },
+                scales: { x: { stacked: true }, y: { stacked: true } }
+            }
+        });
+
+        // 4. Valores financeiros
+        new Chart(document.getElementById('evolutionValuesChart'), {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: {
+                labels: ['CPA 2024 (Pago Jan–Nov)', 'PAA 2025 (Declarado)', 'PAA 2026-27 (Declarado)'],
+                datasets: [{
+                    label: 'Valor (R$)',
+                    data: [1299908.95, 505261.51, 499990.76],
+                    backgroundColor: ['#4f46e5', '#0ea5e9', '#14b8a6'],
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                layout: { padding: { top: 24 } },
+                plugins: {
+                    legend: { display: false },
+                    datalabels: {
+                        anchor: 'end', align: 'top', color: '#1e293b',
+                        font: { weight: 'bold', size: 10 },
+                        formatter: v => 'R$ ' + v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
+                    }
+                },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // 5. Principais comunidades
+        const topComms = ['Quilombola', 'Conquista', 'Sucuri', 'Três Corações', 'Assafi Pantanal', 'Estrela CG', 'Nova Era'];
+        new Chart(document.getElementById('communitiesCompareChart'), {
+            type: 'bar',
+            data: {
+                labels: topComms,
+                datasets: [
+                    { label: '2024', data: topComms.map(c => cyclesData['2024'].comunidades[c] || 0), backgroundColor: '#6366f1' },
+                    { label: '2025', data: topComms.map(c => cyclesData['2025'].comunidades[c] || 0), backgroundColor: '#f59e0b' },
+                    { label: '2026-27', data: topComms.map(c => cyclesData['2026'].comunidades[c] || 0), backgroundColor: '#10b981' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // 6. Série mensal CPA 2024
+        new Chart(document.getElementById('cpaMonthlyChart'), {
+            type: 'line',
+            data: {
+                labels: cpaMonthlySeries.map(m => m.mes),
+                datasets: [
+                    { label: 'Romaneios', data: cpaMonthlySeries.map(m => m.romaneios), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y' },
+                    { label: 'NFs / Atend.', data: cpaMonthlySeries.map(m => m.nfs), borderColor: '#ec4899', backgroundColor: '#ec4899', yAxisID: 'y' }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    function renderProductsChart() {
+        const search = document.getElementById('searchInput').value.toLowerCase().trim();
+        const hideZero = document.getElementById('filterZero').checked;
+        const keys = activeCycle === 'all' ? ['2024', '2025', '2026'] : [activeCycle];
+
+        const mapProd = new Map();
+        keys.forEach(k => {
+            cyclesData[k].produtos.forEach(item => {
+                if (!mapProd.has(item.produto)) {
+                    mapProd.set(item.produto, { produto: item.produto, '2024': 0, '2025': 0, '2026': 0 });
+                }
+                mapProd.get(item.produto)[k] += (item.conv + item.org);
+            });
+        });
+
+        let list = Array.from(mapProd.values()).filter(row => {
+            const totalRow = keys.reduce((s, k) => s + row[k], 0);
+            const matchesSearch = row.produto.toLowerCase().includes(search);
+            const matchesZero = hideZero ? totalRow > 0 : true;
+            return matchesSearch && matchesZero;
+        }).sort((a, b) => a.produto.localeCompare(b.produto, 'pt-BR'));
+
+        const container = document.getElementById('productsChartContainer');
+        container.style.height = `${Math.max(420, list.length * 26)}px`;
+
+        const totals = list.map(r => keys.reduce((s, k) => s + r[k], 0));
+        const maxTotal = Math.max(...totals, 10);
+
+        const palette = { '2024': '#6366f1', '2025': '#f59e0b', '2026': '#10b981' };
+        const datasets = keys.map((k, idx) => ({
+            label: cyclesData[k].label,
+            data: list.map(r => r[k]),
+            backgroundColor: palette[k],
+            datalabels: {
+                display: idx === keys.length - 1 ? (ctx) => totals[ctx.dataIndex] > 0 : false,
+                anchor: 'end',
+                align: 'end',
+                offset: 5,
+                color: '#1e293b',
+                font: { size: 10, weight: '700' },
+                formatter: (_, ctx) => formatBR(totals[ctx.dataIndex])
+            }
+        }));
+
+        if (productsChartInstance) productsChartInstance.destroy();
+        productsChartInstance = new Chart(document.getElementById('productsChart'), {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: { labels: list.map(r => r.produto), datasets },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { right: 85 } },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.dataset.label}: ${formatBR(ctx.raw)}`,
+                            afterBody: items => items.length ? `Total: ${formatBR(totals[items[0].dataIndex])}` : ''
+                        }
+                    }
+                },
+                scales: {
+                    x: { stacked: true, beginAtZero: true, suggestedMax: maxTotal * 1.12 },
+                    y: { stacked: true, ticks: { font: { size: 10, weight: '600' } } }
+                }
+            }
+        });
+    }
+
+    function renderSummaryTable() {
+        const t24 = getCycleQtyTotals('2024');
+        const t25 = getCycleQtyTotals('2025');
+        const t26 = getCycleQtyTotals('2026');
+
+        const rows = [
+            ['Total de Produtores', '109', '80', '74', 'Padronizado pelos cartões/bases de cada ciclo'],
+            ['Homens (Qtd / %)', '72 (66,1%)', '31 (38,8%)', '16 (21,6%)', 'Redução gradual de participação masculina'],
+            ['Mulheres (Qtd / %)', '37 (33,9%)', '49 (61,3%)', '58 (78,4%)', 'Crescimento contínuo da presença feminina'],
+            ['Comunidades Mapeadas', '15', '12', '15', 'Corrigido de 79 para 12 no vetor de 2025'],
+            ['Qtd Convencional (Soma)', formatBR(t24.conv), formatBR(t25.conv), formatBR(t26.conv), 'Calculado dinamicamente via array de produtos'],
+            ['Qtd Orgânica (Soma)', formatBR(t24.org), formatBR(t25.org), formatBR(t26.org), 'Presente a partir de 2025 e 2026-27'],
+            ['Qtd Total Física (Soma)', formatBR(t24.total), formatBR(t25.total), formatBR(t26.total), 'Corrigido o 0,00 estático do arquivo 2026-27'],
+            ['Valor Financeiro Informado', 'R$ 1.299.908,95', 'R$ 505.261,51', 'R$ 499.990,76', '2024 = pagos Jan–Nov; 2025 e 2026-27 = soma declarada']
+        ];
+
+        document.getElementById('summaryTableBody').innerHTML = rows.map(r => `
+            <tr class="hover:bg-slate-50">
+                <td class="py-3 px-5 font-semibold text-slate-800">${r[0]}</td>
+                <td class="py-3 px-5 text-right font-mono">${r[1]}</td>
+                <td class="py-3 px-5 text-right font-mono">${r[2]}</td>
+                <td class="py-3 px-5 text-right font-mono">${r[3]}</td>
+                <td class="py-3 px-5 text-xs text-slate-500">${r[4]}</td>
+            </tr>
+        `).join('');
+    }
+
+    function exportProductsChart() {
+        if (!productsChartInstance) return;
+        const link = document.createElement('a');
+        link.download = `TCC-PAA-Evolucao-${activeCycle}.png`;
+        link.href = productsChartInstance.toBase64Image();
+        link.click();
+    }
+
+    document.querySelectorAll('.cycle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            activeCycle = btn.dataset.cycle;
+            document.querySelectorAll('.cycle-btn').forEach(b => {
+                b.className = 'cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+            });
+            btn.className = 'cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+            updateTopKpis();
+            renderProductsChart();
+        });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', renderProductsChart);
+    document.getElementById('filterZero').addEventListener('change', renderProductsChart);
+
+    window.onload = function() {
+        lucide.createIcons();
+        updateTopKpis();
+        initStaticCharts();
+        renderProductsChart();
+        renderSummaryTable();
+    };
+</script>
+
+<script>
+(function () {
+  function sendPortalHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: "gaf-embedded-report-height",
+        height: height
+      }, window.location.origin);
+    }
+  }
+  window.addEventListener("load", function () {
+    sendPortalHeight();
+    setTimeout(sendPortalHeight, 300);
+    setTimeout(sendPortalHeight, 1000);
+  });
+  window.addEventListener("resize", sendPortalHeight);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(sendPortalHeight);
+    observer.observe(document.documentElement);
+    if (document.body) observer.observe(document.body);
+  }
+})();
+</script>
+
+</body>
+</html>
