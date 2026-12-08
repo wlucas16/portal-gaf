@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -43,7 +42,7 @@ content="Portal institucional da Gerência de Agricultura Familiar - GAF">
 
   <div class="menu-label">GESTÃO</div>
 
-  <a href="#modulos" class="nav-link">
+  <a href="#produtores" class="nav-link" data-open-report="produtores">
     <span class="nav-icon">👨‍🌾</span>
     Produtores
   </a>
@@ -58,7 +57,7 @@ content="Portal institucional da Gerência de Agricultura Familiar - GAF">
     Feiras Livres
   </a>
 
- <a href="#relatorio-gradeacao-trator" class="nav-link" data-open-report="relatorio-gradeacao-trator">
+  <a href="#relatorio-gradeacao-trator" class="nav-link" data-open-report="relatorio-gradeacao-trator">
     <span class="nav-icon">🚜</span>
     Serviços de Trator
   </a>
@@ -222,7 +221,7 @@ content="Portal institucional da Gerência de Agricultura Familiar - GAF">
           <span class="stat-icon">👨‍🌾</span>
           <span class="stat-tag">GESTÃO</span>
         </div>
-        <h2>--</h2>
+        <h2 id="statTotalProdutores">47</h2>
         <p>Produtores cadastrados</p>
       </div>
 
@@ -307,7 +306,7 @@ content="Portal institucional da Gerência de Agricultura Familiar - GAF">
 
     <section id="reportView" class="report-view" hidden aria-label="Relatório selecionado">
       <div class="report-toolbar">
-        <div><span class="report-eyebrow">PORTAL GAF / RELATÓRIOS</span><h1 id="embeddedReportTitle">Relatório</h1></div>
+        <div><span class="report-eyebrow">PORTAL GAF / MÓDULOS E RELATÓRIOS</span><h1 id="embeddedReportTitle">Relatório</h1></div>
         <button type="button" class="report-back" id="backToHome">← Voltar aos módulos</button>
       </div>
       <iframe id="tractorReportFrame" title="Relatório do Portal GAF" loading="lazy"></iframe>
@@ -317,8 +316,6 @@ content="Portal institucional da Gerência de Agricultura Familiar - GAF">
 
 </main>
 </div>
-
-
 
 <script src="./script.js" defer></script>
 </body>
