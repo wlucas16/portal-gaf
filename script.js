@@ -69,7 +69,7 @@ const modules = [
     title: "PAA 2025/2026",
     description: "Documentação e acompanhamento do programa.",
     category: "programas",
-    url: "#"
+    url: "https://docs.google.com/spreadsheets/d/16Pt-0w1GIjzuITOgL4zPIH3bWuKS2owwUlW8gvZ4SH0/edit?usp=sharing"
   },
   {
     icon: "📜",
