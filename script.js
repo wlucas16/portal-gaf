@@ -19,9 +19,13 @@ const modules = [
   {
     icon: "🌿",
     title: "Hortas Urbanas",
-    description: "Projetos, implantação e acompanhamento das hortas.",
+    description: "Projetos, implantação e acompanhamento das entregas de mudas e bandejas.",
     category: "gestao",
-    url: "#"
+    url: "#hortas-urbanas",
+    internalReport: true,
+    reportFile: "./hortas-urbanas.html",
+    reportTitle: "Hortas Urbanas – Acompanhamento de Mudas",
+    reportSlug: "hortas-urbanas"
   },
 
   {
