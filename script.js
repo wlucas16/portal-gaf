@@ -48,7 +48,10 @@ const modules = [
     description: "Acompanhamento de atendimentos, horímetro, produtores, serviços e operadores.",
     category: "gestao",
     url: "#relatorio-gradeacao-trator",
-    internalReport: true
+    internalReport: true,
+   reportFile: "./relatorio-gradeacao-trator.html",
+    reportTitle: "Relatório Gradeação Trator",
+    reportSlug: "relatorio-gradeacao-trator",
   },
   {
     icon: "📦",
