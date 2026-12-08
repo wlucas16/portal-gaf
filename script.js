@@ -55,11 +55,8 @@ const modules = [
     title: "PAA Municipal Anteriores 2024-26",
     description: "Relatorio Programa de Aquisição de Alimentos 2024-26",
     category: "programas",
-    url: "#relatorio-paa-2024-26",
-    internalReport: true,
-    reportFile: "./relatorio-paa-2024-26.html",
-    reportTitle: "Relatório Geral PAA Anteriores – Total dos Produtos",
-    reportSlug: "relatorio-paa-2024-26"
+    url: "./relatorio_2024-26.html",
+    
   },
   {
     icon: "🏡",
@@ -73,7 +70,7 @@ const modules = [
     title: "PAA 2025/2026",
     description: "Documentação e acompanhamento do programa.",
     category: "programas",
-    url: "https://docs.google.com/spreadsheets/d/16Pt-0w1GIjzuITOgL4zPIH3bWuKS2owwUlW8gvZ4SH0/edit?usp=sharing"
+    url: "./relatorio-total-produtos-paa.html"
   },
   {
     icon: "📜",
