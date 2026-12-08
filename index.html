@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#283587">
 
-<meta name="description"content="Portal institucional da Gerência de Agricultura Familiar - GAF">
+<meta name="description"
+content="Portal institucional da Gerência de Agricultura Familiar - GAF">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
 
 <title>Portal GAF | Agricultura Familiar</title>
@@ -35,7 +36,7 @@
 
   <div class="menu-label">PRINCIPAL</div>
 
-  <a href="index.html" class="nav-link active">
+  <a href="#inicio" class="nav-link active">
     <span class="nav-icon">▦</span>
     Painel inicial
   </a>
@@ -47,7 +48,7 @@
     Produtores
   </a>
 
-  <a href="./hortas-urbanas.html" class="nav-link">
+  <a href="#modulos" class="nav-link">
     <span class="nav-icon">🌿</span>
     Hortas Urbanas
   </a>
@@ -62,9 +63,9 @@
     Serviços de Trator
   </a>
 
-  <a href="https://docs.google.com/spreadsheets/d/16Pt-0w1GIjzuITOgL4zPIH3bWuKS2owwUlW8gvZ4SH0/edit?usp=sharing" class="nav-link">
+  <a href="#modulos" class="nav-link">
     <span class="nav-icon">📦</span>
-    PAA Municipal 2026-27
+    PAA Municipal
   </a>
 
   <div class="menu-label">INFORMAÇÃO</div>
@@ -212,11 +213,11 @@
 
       <div class="stat-card">
         <div class="stat-top">
-          <a href="./hortas-urbanas.html"><span class="stat-icon">🌱</span>
+          <span class="stat-icon">🌱</span>
           <span class="stat-tag">PROJETOS</span>
         </div>
         <h2>Entrega de Mudas</h2>
-        <p>Projetos em andamento</p></a>
+        <p>Projetos em andamento</p>
       </div>
 
       <div class="stat-card">
@@ -289,14 +290,13 @@
 
     </div><!-- /homeView -->
 
-    <section id="reportView" class="report-view" hidden aria-label="Relatório Geral">
+    <section id="reportView" class="report-view" hidden aria-label="Relatório selecionado">
       <div class="report-toolbar">
-        <div><span class="report-eyebrow">PORTAL GAF / RELATÓRIOS</span><h1>Relatórios Geral:</h1></div>
+        <div><span class="report-eyebrow">PORTAL GAF / RELATÓRIOS</span><h1 id="embeddedReportTitle">Relatório</h1></div>
         <button type="button" class="report-back" id="backToHome">← Voltar aos módulos</button>
       </div>
       <iframe id="tractorReportFrame" title="Painel de controle de serviços com trator" loading="lazy"></iframe>
     </section>
-
 
   </div><!-- /content -->
 
