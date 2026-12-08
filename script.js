@@ -3,6 +3,7 @@
 ===================================== */
 
 const modules = [
+
   {
     icon: "👨‍🌾",
     title: "Produtores Rurais",
@@ -10,13 +11,15 @@ const modules = [
     category: "gestao",
     url: "#"
   },
+
   {
     icon: "🌿",
     title: "Hortas Urbanas",
     description: "Projetos, implantação e acompanhamento das hortas.",
     category: "gestao",
-    url: "./hortas-urbanas.html"
+    url: "#"
   },
+
   {
     icon: "🛒",
     title: "Feiras",
@@ -24,24 +27,15 @@ const modules = [
     category: "gestao",
     url: "#"
   },
+
   {
     icon: "🚜",
     title: "Logística do Agro",
     description: "Transporte, atendimentos e apoio ao produtor.",
     category: "gestao",
-    url: "./relatorio-gradeacao-trator.html"
+    url: "#"
   },
- {
-   icon: "📊",
-    title: "Relatório Geral PAA – Total dos Produtos",
-    description: "Perfil dos produtores, distribuição por comunidade e quantidades de produtos convencionais e orgânicos do PAA 2026-27.",
-    category: "programas",
-    url: "#relatorio-total-produtos-paa",
-    internalReport: true,
-    reportFile: "./relatorio-total-produtos-paa.html",
-    reportTitle: "Relatório Geral PAA – Total dos Produtos",
-    reportSlug: "relatorio-total-produtos-paa"
-  },  
+
   {
     icon: "🚜",
     title: "Relatório de Gradeação – Serviços de Trator",
@@ -53,14 +47,27 @@ const modules = [
     reportTitle: "Relatório de Gradeação – Serviços de Trator",
     reportSlug: "relatorio-gradeacao-trator"
   },
+
+  {
+    icon: "📊",
+    title: "Relatório Geral PAA – Total dos Produtos",
+    description: "Perfil dos produtores, distribuição por comunidade e quantidades de produtos convencionais e orgânicos do PAA 2026-27.",
+    category: "programas",
+    url: "#relatorio-total-produtos-paa",
+    internalReport: true,
+    reportFile: "./relatorio-total-produtos-paa.html",
+    reportTitle: "Relatório Geral PAA – Total dos Produtos",
+    reportSlug: "relatorio-total-produtos-paa"
+  },
+
   {
     icon: "📦",
-    title: "PAA Municipal Anteriores 2024-26",
-    description: "Relatorio Programa de Aquisição de Alimentos 2024-26",
+    title: "PAA Municipal",
+    description: "Programa de Aquisição de Alimentos.",
     category: "programas",
-    url: "./relatorio_paa_2024-26.html",
-    
+    url: "#"
   },
+
   {
     icon: "🏡",
     title: "PAA Quilombola",
@@ -68,13 +75,15 @@ const modules = [
     category: "programas",
     url: "#"
   },
+
   {
     icon: "📋",
     title: "PAA 2025/2026",
     description: "Documentação e acompanhamento do programa.",
     category: "programas",
-    url: "./relatorio-total-produtos-paa.html"
+    url: "#"
   },
+
   {
     icon: "📜",
     title: "Leis e Decretos",
@@ -82,6 +91,7 @@ const modules = [
     category: "documentos",
     url: "#"
   },
+
   {
     icon: "📊",
     title: "Relatórios",
@@ -89,6 +99,7 @@ const modules = [
     category: "documentos",
     url: "#"
   },
+
   {
     icon: "🤝",
     title: "Conselhos Municipais",
@@ -96,6 +107,7 @@ const modules = [
     category: "documentos",
     url: "#"
   },
+
   {
     icon: "📅",
     title: "Calendário de Plantio",
@@ -103,6 +115,7 @@ const modules = [
     category: "planejamento",
     url: "#"
   },
+
   {
     icon: "🎓",
     title: "Projetos e Cursos",
@@ -110,6 +123,7 @@ const modules = [
     category: "planejamento",
     url: "#"
   },
+
   {
     icon: "📰",
     title: "Notícias",
@@ -117,6 +131,7 @@ const modules = [
     category: "planejamento",
     url: "#"
   },
+
   {
     icon: "📝",
     title: "Atividades",
@@ -124,6 +139,7 @@ const modules = [
     category: "gestao",
     url: "#"
   },
+
   {
     icon: "📆",
     title: "Reuniões e Eventos",
@@ -131,6 +147,7 @@ const modules = [
     category: "planejamento",
     url: "#"
   }
+
 ];
 
 /* =====================================
@@ -140,25 +157,32 @@ const modules = [
 const moduleList = document.getElementById("moduleList");
 
 function renderModules(list) {
+
   moduleList.replaceChildren();
 
   if (list.length === 0) {
+
     const message = document.createElement("div");
+
     message.className = "no-results";
     message.textContent = "Nenhum módulo encontrado.";
+
     moduleList.appendChild(message);
+
     return;
   }
 
   list.forEach(module => {
+
     const card = document.createElement("a");
+
     card.className = "module-card";
     card.href = module.url;
-
     if (module.internalReport) {
+      card.dataset.reportSlug = module.reportSlug;
       card.addEventListener("click", event => {
         event.preventDefault();
-        openTractorReport();
+        openEmbeddedReport(findReportBySlug(module.reportSlug));
       });
     }
 
@@ -182,9 +206,13 @@ function renderModules(list) {
     arrow.textContent = "→";
 
     footer.append(label, arrow);
+
     card.append(icon, title, description, footer);
+
     moduleList.appendChild(card);
+
   });
+
 }
 
 renderModules(modules);
@@ -194,27 +222,37 @@ renderModules(modules);
 ===================================== */
 
 let currentFilter = "todos";
+
 const searchInput = document.getElementById("search");
 
-document.querySelectorAll(".filter-btn").forEach(button => {
+document.querySelectorAll(".filter-btn")
+.forEach(button => {
+
   button.addEventListener("click", () => {
+
     document.querySelectorAll(".filter-btn")
       .forEach(item => item.classList.remove("active"));
 
     button.classList.add("active");
+
     currentFilter = button.dataset.filter;
+
     applyFilters();
+
   });
+
 });
 
 searchInput.addEventListener("input", applyFilters);
 
 function applyFilters() {
+
   const query = searchInput.value
     .toLocaleLowerCase("pt-BR")
     .trim();
 
   const filtered = modules.filter(module => {
+
     const categoryMatch =
       currentFilter === "todos" ||
       module.category === currentFilter;
@@ -224,9 +262,11 @@ function applyFilters() {
       module.description.toLocaleLowerCase("pt-BR").includes(query);
 
     return categoryMatch && searchMatch;
+
   });
 
   renderModules(filtered);
+
 }
 
 /* =====================================
@@ -236,14 +276,19 @@ function applyFilters() {
 const themeToggle = document.getElementById("themeToggle");
 
 function updateThemeButton() {
+
   const dark = document.body.classList.contains("dark");
+
   themeToggle.textContent = dark ? "☀️" : "🌙";
+
 }
 
 try {
+
   if (localStorage.getItem("gaf-theme") === "dark") {
     document.body.classList.add("dark");
   }
+
 } catch (error) {
   // O portal continua funcionando sem armazenamento local.
 }
@@ -251,6 +296,7 @@ try {
 updateThemeButton();
 
 themeToggle.addEventListener("click", () => {
+
   document.body.classList.toggle("dark");
 
   const theme = document.body.classList.contains("dark")
@@ -264,6 +310,7 @@ themeToggle.addEventListener("click", () => {
   }
 
   updateThemeButton();
+
 });
 
 /* =====================================
@@ -275,47 +322,64 @@ const overlay = document.getElementById("overlay");
 const menuToggle = document.getElementById("menuToggle");
 
 function openMenu() {
+
   sidebar.classList.add("open");
   overlay.classList.add("show");
+
   menuToggle.setAttribute("aria-expanded", "true");
+
 }
 
 function closeMenu() {
+
   sidebar.classList.remove("open");
   overlay.classList.remove("show");
+
   menuToggle.setAttribute("aria-expanded", "false");
+
 }
 
 menuToggle.addEventListener("click", () => {
+
   if (sidebar.classList.contains("open")) {
     closeMenu();
   } else {
     openMenu();
   }
+
 });
 
 overlay.addEventListener("click", closeMenu);
 
 document.querySelectorAll(".nav-link").forEach(link => {
+
   link.addEventListener("click", () => {
+
     document.querySelectorAll(".nav-link")
       .forEach(item => item.classList.remove("active"));
 
     link.classList.add("active");
+
     closeMenu();
+
   });
+
 });
 
 document.addEventListener("keydown", event => {
+
   if (event.key === "Escape") {
     closeMenu();
   }
+
 });
 
 window.addEventListener("resize", () => {
+
   if (window.innerWidth > 760) {
     closeMenu();
   }
+
 });
 
 /* =====================================
@@ -323,6 +387,7 @@ window.addEventListener("resize", () => {
 ===================================== */
 
 function updateClock() {
+
   const now = new Date();
 
   document.getElementById("date").textContent =
@@ -335,43 +400,50 @@ function updateClock() {
 
   document.getElementById("time").textContent =
     now.toLocaleTimeString("pt-BR");
+
 }
 
 updateClock();
+
 setInterval(updateClock, 1000);
 
 /* =====================================
-   7. NAVEGAÇÃO INTERNA DO RELATÓRIO
+   7. NAVEGAÇÃO INTERNA DOS RELATÓRIOS
 ===================================== */
 
 const homeView = document.getElementById("homeView");
 const reportView = document.getElementById("reportView");
 const reportFrame = document.getElementById("tractorReportFrame");
 const backToHome = document.getElementById("backToHome");
+const embeddedReportTitle = document.getElementById("embeddedReportTitle");
 
-function openTractorReport() {
+function findReportBySlug(slug) {
+  return modules.find(module =>
+    module.internalReport && module.reportSlug === slug
+  );
+}
+
+function openEmbeddedReport(report) {
+  if (!report || !report.reportFile) return;
+
   homeView.hidden = true;
   reportView.hidden = false;
+  embeddedReportTitle.textContent = report.reportTitle;
 
-  if (!reportFrame.getAttribute("src")) {
-    reportFrame.src = "./relatorio-gradeacao-trator.html";
+  if (reportFrame.dataset.reportFile !== report.reportFile) {
+    reportFrame.src = report.reportFile;
+    reportFrame.dataset.reportFile = report.reportFile;
   }
 
   document.querySelectorAll(".nav-link")
     .forEach(item => item.classList.remove("active"));
 
   const reportNav = document.querySelector(
-    '[data-open-report="true"]'
+    `[data-open-report="${report.reportSlug}"]`
   );
-
   if (reportNav) reportNav.classList.add("active");
 
-  history.replaceState(
-    null,
-    "",
-    "#relatorio-gradeacao-trator"
-  );
-
+  history.replaceState(null, "", `#${report.reportSlug}`);
   closeMenu();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -383,10 +455,7 @@ function returnToHome() {
   document.querySelectorAll(".nav-link")
     .forEach(item => item.classList.remove("active"));
 
-  const homeNav = document.querySelector(
-    '.nav-link[href="#inicio"]'
-  );
-
+  const homeNav = document.querySelector('.nav-link[href="#inicio"]');
   if (homeNav) homeNav.classList.add("active");
 
   history.replaceState(null, "", "#inicio");
@@ -397,35 +466,29 @@ if (backToHome) {
   backToHome.addEventListener("click", returnToHome);
 }
 
-document.querySelectorAll('[data-open-report="true"]')
-  .forEach(link => {
-    link.addEventListener("click", event => {
-      event.preventDefault();
-      openTractorReport();
-    });
+document.querySelectorAll('[data-open-report="true"]').forEach(link => {
+  link.addEventListener("click", event => {
+    event.preventDefault();
+    openEmbeddedReport(findReportBySlug("relatorio-gradeacao-trator"));
   });
+});
 
-if (location.hash === "#relatorio-gradeacao-trator") {
-  openTractorReport();
+const initialSlug = location.hash.replace(/^#/, "");
+if (initialSlug && initialSlug !== "inicio") {
+  const initialReport = findReportBySlug(initialSlug);
+  if (initialReport) openEmbeddedReport(initialReport);
 }
 
-/* Ajuste automático da altura do relatório incorporado */
-
+/* Ajuste automático da altura dos relatórios incorporados */
 window.addEventListener("message", event => {
-  if (!reportFrame ||
-      event.source !== reportFrame.contentWindow) {
-    return;
-  }
-
-  if (!event.data ||
-      event.data.type !== "gaf-tractor-report-height") {
-    return;
-  }
+  if (!reportFrame || event.source !== reportFrame.contentWindow) return;
+  if (!event.data || ![
+    "gaf-tractor-report-height",
+    "gaf-embedded-report-height"
+  ].includes(event.data.type)) return;
 
   const height = Number(event.data.height);
-
   if (Number.isFinite(height) && height > 300) {
-    reportFrame.style.height =
-      `${Math.min(height + 24, 20000)}px`;
+    reportFrame.style.height = `${Math.min(height + 24, 24000)}px`;
   }
 });
