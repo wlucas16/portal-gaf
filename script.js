@@ -55,7 +55,7 @@ const modules = [
     title: "PAA Municipal Anteriores",
     description: "Programa de Aquisição de Alimentos.",
     category: "programas",
-    url: "./relatorio_paa_2024-26"
+    url: "./relatorio_paa_2024-26.html"
   },
   {
     icon: "🏡",
