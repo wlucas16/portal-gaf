@@ -49,9 +49,9 @@ const modules = [
     category: "gestao",
     url: "#relatorio-gradeacao-trator",
     internalReport: true,
-   reportFile: "./relatorio-gradeacao-trator.html",
-    reportTitle: "Relatório Gradeação Trator",
-    reportSlug: "relatorio-gradeacao-trator",
+    reportFile: "./relatorio-gradeacao-trator.html",
+    reportTitle: "Relatório de Gradeação – Serviços de Trator",
+    reportSlug: "relatorio-gradeacao-trator"
   },
   {
     icon: "📦",
