@@ -290,6 +290,39 @@
     </div>
 </div>
     <script src="./hortas-urbanas.js" defer></script>
+    <script src="./hortas-urbanas.js" defer></script>
+    <script>
+      (function () {
+        const isEmbedded = window.self !== window.top;
+        if (isEmbedded) {
+          const navBar = document.querySelector(".gaf-subpage-bar");
+          if (navBar) navBar.style.display = "none";
+        }
+
+        function sendHeightToParent() {
+          if (!isEmbedded) return;
+          const height = Math.max(
+            document.body.scrollHeight,
+            document.documentElement.scrollHeight
+          );
+          window.parent.postMessage(
+            { type: "gaf-embedded-report-height", height: height },
+            "*"
+          );
+        }
+
+        window.addEventListener("load", () => {
+          sendHeightToParent();
+          setTimeout(sendHeightToParent, 400);
+          setTimeout(sendHeightToParent, 1200);
+        });
+        window.addEventListener("resize", sendHeightToParent);
+
+        if ("ResizeObserver" in window) {
+          new ResizeObserver(sendHeightToParent).observe(document.body);
+        }
+      })();
+    </script>
 
 </body>
 </html>
