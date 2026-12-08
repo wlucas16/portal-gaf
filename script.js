@@ -31,6 +31,17 @@ const modules = [
     category: "gestao",
     url: "./relatorio-gradeacao-trator.html"
   },
+ {
+    icon: "📊",
+    title: "Relatório Geral PAA – Total dos Produtos",
+    description: "Perfil dos produtores, distribuição por comunidade e quantidades de produtos convencionais e orgânicos do PAA 2026-27.",
+    category: "programas",
+    url: "#relatorio-total-produtos-paa",
+    internalReport: true,
+    reportFile: "./relatorio-total-produtos-paa.html",
+    reportTitle: "Relatório Geral PAA – Total dos Produtos",
+    reportSlug: "relatorio-total-produtos-paa"
+  },  
   {
     icon: "🚜",
     title: "Relatório de Gradeação – Serviços de Trator",
