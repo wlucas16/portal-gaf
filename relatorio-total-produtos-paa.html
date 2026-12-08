@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PAA 2026-27 - Total dos Produtos e Produtores</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-1">
+                <i data-lucide="sprout" class="w-4 h-4"></i>
+                <span>PROGRAMA DE AQUISIÇÃO DE ALIMENTOS (PAA 2026-27)</span>
+            </div>
+            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">RELATÓRIO GERAL E TOTAL DOS PRODUTOS</h1>
+            <p class="text-slate-500 text-sm mt-1">Visão integrada dos produtores cadastrados e balanço de produção por produto (Convencional vs. Orgânico).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+            <button onclick="exportChart()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                Exportar Gráfico
+            </button>
+        </div>
+    </header>
+
+    <!-- PANEL: PRODUCERS DEMOGRAPHICS -->
+    <div class="bg-gradient-to-br from-white to-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-4">
+            <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
+            <span>PERFIL DOS PRODUTORES CADASTRADOS</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+            <!-- Total & Gender Breakdown Cards -->
+            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <!-- Total Card -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-indigo-50 rounded-bl-full flex items-start justify-end p-2 text-indigo-400">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total de Produtores</span>
+                    <div class="text-3xl font-extrabold text-slate-900 mt-2">74</div>
+                    <p class="text-xs text-slate-500 mt-1">100% dos beneficiários PAA</p>
+                </div>
+
+                <!-- Mulheres Card -->
+                <div class="bg-white p-5 rounded-xl border border-pink-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-pink-50 rounded-bl-full flex items-start justify-end p-2 text-pink-400">
+                        <i data-lucide="user-plus" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-pink-500 uppercase tracking-wider">Mulheres</span>
+                    <div class="text-3xl font-extrabold text-pink-600 mt-2">58</div>
+                    <div class="flex items-center gap-1 text-xs text-pink-600 font-medium mt-1">
+                        <span class="bg-pink-100 px-2 py-0.5 rounded-full">78,38%</span>
+                        <span>da força produtiva</span>
+                    </div>
+                </div>
+
+                <!-- Homens Card -->
+                <div class="bg-white p-5 rounded-xl border border-blue-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-16 h-16 bg-blue-50 rounded-bl-full flex items-start justify-end p-2 text-blue-400">
+                        <i data-lucide="user" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-xs font-semibold text-blue-500 uppercase tracking-wider">Homens</span>
+                    <div class="text-3xl font-extrabold text-blue-600 mt-2">16</div>
+                    <div class="flex items-center gap-1 text-xs text-blue-600 font-medium mt-1">
+                        <span class="bg-blue-100 px-2 py-0.5 rounded-full">21,62%</span>
+                        <span>da força produtiva</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gender Distribution Donut Chart -->
+            <div class="md:col-span-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Proporção por Gênero</span>
+                <div class="relative w-36 h-36">
+                    <canvas id="genderChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANEL: COMMUNITIES DISTRIBUTION -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+            <div>
+                <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
+                    <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i>
+                    <span>DISTRIBUIÇÃO DOS PRODUTORES POR COMUNIDADE</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Consolidação do total de produtores agrupados por comunidade (desconsiderando divisão por lotes).</p>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-100 px-3 py-1.5 rounded-lg text-xs font-semibold text-indigo-700 flex items-center gap-1.5">
+                <i data-lucide="building-2" class="w-4 h-4"></i>
+                <span>15 Comunidades Mapeadas</span>
+            </div>
+        </div>
+
+        <div class="relative w-full overflow-x-auto">
+            <div id="communityChartContainer" class="relative min-w-[650px] w-full" style="height: 480px;">
+                <canvas id="communityChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- METRIC SUMMARY CARDS -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quantidade Convencional</span>
+            <div class="text-xl font-bold text-blue-600 mt-1" id="stat-convencional">0,00</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                <span class="text-slate-500 font-medium">Valor Total:</span>
+                <span class="font-bold text-blue-700 bg-blue-50 px-2 py-1 rounded-md border border-blue-100">R$ 492.491,30</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quantidade Orgânica</span>
+            <div class="text-xl font-bold text-emerald-600 mt-1" id="stat-organico">0,00</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                <span class="text-slate-500 font-medium">Valor Total:</span>
+                <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md border border-emerald-100">R$ 7.499,47</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
+            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quantidade Geral (Soma)</span>
+            <div class="text-xl font-bold text-indigo-600 mt-1" id="stat-total-geral">0,00</div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center text-xs">
+                <span class="text-slate-500 font-medium">Valor Total:</span>
+                <span class="font-bold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md border border-indigo-100">R$ 499.990,76</span>
+            </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden flex flex-col justify-between">
+            <div>
+                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Maior Produção</span>
+                <div class="text-xl font-bold text-slate-900 mt-1 truncate" id="stat-max-val">-</div>
+                <div class="text-xs text-indigo-600 mt-1 font-medium truncate" id="stat-max-prod">-</div>
+            </div>
+            <div class="mt-3 pt-2.5 border-t border-slate-100 text-xs text-slate-400">
+                Item de maior volume físico
+            </div>
+        </div>
+    </div>
+
+    <!-- FILTER BAR -->
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+        <div class="relative w-full md:w-96">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="searchInput" placeholder="Buscar produto..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+        </div>
+        <div class="flex items-center gap-6 w-full md:w-auto justify-end">
+            <label for="filterZero" class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
+                <input type="checkbox" id="filterZero" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                Ocultar produtos com quantidade zero (0,00)
+            </label>
+        </div>
+    </div>
+
+    <!-- MAIN CHART CONTAINER -->
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-indigo-600"></i>
+                    QUANTIDADE TOTAL POR PRODUTO (CONVENCIONAL + ORGÂNICO)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">As somas totais de cada item são calculadas e exibidas diretamente na frente das barras.</p>
+            </div>
+            <!-- Legend Badges -->
+            <div class="flex items-center gap-4 text-xs font-semibold">
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-sm bg-blue-500 inline-block"></span>
+                    <span>Convencional</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span>
+                    <span>Orgânico</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="relative w-full overflow-x-auto">
+            <div id="chartContainer" class="relative min-w-[700px] w-full" style="height: 1800px;">
+                <canvas id="productsChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Exact data extracted from PDF document (PAA_2026-27 - Total_produtos.pdf)
+    const pdfProductsData = [
+        { id: 1, produto: "ABACATE", convencional: 1145.45, organico: 0.00 },
+        { id: 2, produto: "ABACAXI, havai, pérola", convencional: 1120.00, organico: 0.00 },
+        { id: 3, produto: "ABÓBORA CABOTIÃ", convencional: 392.30, organico: 0.00 },
+        { id: 4, produto: "ABÓBORA MORANGA", convencional: 541.00, organico: 0.00 },
+        { id: 5, produto: "ABÓBORA PAULISTA", convencional: 1250.00, organico: 0.00 },
+        { id: 6, produto: "ABÓBORA ITALIANA", convencional: 0.00, organico: 0.00 },
+        { id: 7, produto: "ABOBRINHA VERDE BRASILEIRA/MENINA", convencional: 6279.32, organico: 0.00 },
+        { id: 8, produto: "ACELGA", convencional: 316.00, organico: 0.00 },
+        { id: 9, produto: "ACEROLA", convencional: 0.00, organico: 0.00 },
+        { id: 10, produto: "AGRIÃO", convencional: 30.00, organico: 0.00 },
+        { id: 11, produto: "ALFACE AMERICANA/CRESPA/LISA", convencional: 3883.60, organico: 150.00 },
+        { id: 12, produto: "ALMEIRÃO", convencional: 100.00, organico: 15.00 },
+        { id: 13, produto: "BANANA DA TERRA", convencional: 250.00, organico: 0.00 },
+        { id: 14, produto: "BANANA MAÇÃ", convencional: 785.70, organico: 0.00 },
+        { id: 15, produto: "BANANA NANICA", convencional: 778.80, organico: 0.00 },
+        { id: 16, produto: "BANANA PRATA", convencional: 798.00, organico: 0.00 },
+        { id: 17, produto: "BATATA DOCE", convencional: 191.00, organico: 0.00 },
+        { id: 18, produto: "BERINJELA", convencional: 400.20, organico: 0.00 },
+        { id: 19, produto: "BETERRABA", convencional: 73.00, organico: 0.00 },
+        { id: 20, produto: "BRÓCOLIS", convencional: 0.00, organico: 0.00 },
+        { id: 21, produto: "CARÁ", convencional: 0.00, organico: 0.00 },
+        { id: 22, produto: "CAXI", convencional: 200.00, organico: 0.00 },
+        { id: 23, produto: "CEBOLA", convencional: 0.00, organico: 0.00 },
+        { id: 24, produto: "CEBOLINHA VERDE", convencional: 463.80, organico: 14.20 },
+        { id: 25, produto: "CENOURA", convencional: 109.60, organico: 0.00 },
+        { id: 26, produto: "CHICÓRIA", convencional: 0.00, organico: 15.00 },
+        { id: 27, produto: "CHUCHU", convencional: 0.00, organico: 0.00 },
+        { id: 28, produto: "COENTRO", convencional: 120.00, organico: 10.00 },
+        { id: 29, produto: "COUVE-FLOR", convencional: 0.00, organico: 0.00 },
+        { id: 30, produto: "COUVE FOLHA", convencional: 5187.60, organico: 100.00 },
+        { id: 31, produto: "ESPINAFRE", convencional: 20.00, organico: 0.00 },
+        { id: 32, produto: "GOIABA VERMELHA/ BRANCA", convencional: 200.00, organico: 0.00 },
+        { id: 33, produto: "INHAME", convencional: 33.70, organico: 0.00 },
+        { id: 34, produto: "JILÓ", convencional: 190.00, organico: 0.00 },
+        { id: 35, produto: "LARANJA LIMA", convencional: 0.00, organico: 0.00 },
+        { id: 36, produto: "LARANJA PERA", convencional: 600.50, organico: 0.00 },
+        { id: 37, produto: "LIMÃO ROSA", convencional: 1728.80, organico: 0.00 },
+        { id: 38, produto: "LIMÃO TAITI", convencional: 2568.60, organico: 0.00 },
+        { id: 39, produto: "MAMÃO FORMOSA", convencional: 973.50, organico: 0.00 },
+        { id: 40, produto: "MAMÃO PAPAIA", convencional: 50.00, organico: 0.00 },
+        { id: 41, produto: "MANDIOCA RAIZ EM CASCA", convencional: 9977.79, organico: 0.00 },
+        { id: 42, produto: "MANGA HADEN/TOMMY", convencional: 326.00, organico: 0.00 },
+        { id: 43, produto: "MARACUJÁ", convencional: 158.00, organico: 0.00 },
+        { id: 44, produto: "MAXIXE", convencional: 170.00, organico: 0.00 },
+        { id: 45, produto: "MELANCIA", convencional: 7691.60, organico: 0.00 },
+        { id: 46, produto: "MELÃO CAIPIRA/ ESPANHOL", convencional: 100.00, organico: 0.00 },
+        { id: 47, produto: "MILHO VERDE EM ESPIGA COM PALHA", convencional: 5881.00, organico: 0.00 },
+        { id: 48, produto: "PEPINO COMUM/ JAPONÊS", convencional: 640.00, organico: 0.00 },
+        { id: 49, produto: "PIMENTÃO VERDE", convencional: 117.00, organico: 0.00 },
+        { id: 50, produto: "QUIABO", convencional: 996.40, organico: 0.00 },
+        { id: 51, produto: "RABANETE", convencional: 290.00, organico: 0.00 },
+        { id: 52, produto: "REPOLHO ROXO", convencional: 0.00, organico: 0.00 },
+        { id: 53, produto: "REPOLHO VERDE", convencional: 0.00, organico: 0.00 },
+        { id: 54, produto: "RÚCULA", convencional: 353.42, organico: 50.00 },
+        { id: 55, produto: "SALSA", convencional: 280.00, organico: 35.00 },
+        { id: 56, produto: "TANGERINA MORGOTE/ PONKAN", convencional: 200.00, organico: 0.00 },
+        { id: 57, produto: "TOMATE CEREJA", convencional: 825.30, organico: 0.00 },
+        { id: 58, produto: "TOMATE SALADA", convencional: 420.00, organico: 0.00 },
+        { id: 59, produto: "VAGEM", convencional: 50.00, organico: 0.00 },
+        { id: 60, produto: "BEBIDA LÁCTEA", convencional: 0.00, organico: 0.00 },
+        { id: 61, produto: "BOLACHA ENRIQUECIDA", convencional: 0.00, organico: 0.00 },
+        { id: 62, produto: "BOLACHA TIPO ROSQUINHA", convencional: 0.00, organico: 0.00 },
+        { id: 63, produto: "BOLACHA DE POLVILHO", convencional: 0.00, organico: 0.00 },
+        { id: 64, produto: "DOCE DE ABÓBORA", convencional: 0.00, organico: 0.00 },
+        { id: 65, produto: "DOCE DE FRUTAS", convencional: 0.00, organico: 0.00 },
+        { id: 66, produto: "DOCE DE LEITE", convencional: 0.00, organico: 0.00 },
+        { id: 67, produto: "MANDIOCA DESCASCADA", convencional: 0.00, organico: 0.00 },
+        { id: 68, produto: "MEL DE ABELHA", convencional: 0.00, organico: 0.00 },
+        { id: 69, produto: "PÃO DE HOT DOG", convencional: 0.00, organico: 0.00 },
+        { id: 70, produto: "PÃO DE TRIGO", convencional: 0.00, organico: 0.00 },
+        { id: 71, produto: "PÃO ENRIQUECIDO", convencional: 0.00, organico: 0.00 },
+        { id: 72, produto: "PÃO INTEGRAL", convencional: 0.00, organico: 0.00 },
+        { id: 73, produto: "RAPADURA PURA DE CANA", convencional: 0.00, organico: 0.00 }
+    ];
+
+    // Aggregated Communities Data (Total = 74 producers)
+    const pdfCommunityData = [
+        { comunidade: "Quilombola", total: 28 },
+        { comunidade: "Conquista", total: 18 },
+        { comunidade: "Sucuri", total: 8 },
+        { comunidade: "Três Corações", total: 6 },
+        { comunidade: "Estrela", total: 4 },
+        { comunidade: "Chácara das", total: 2 },
+        { comunidade: "São Luiz", total: 1 },
+        { comunidade: "Fazenda Tarumã", total: 1 },
+        { comunidade: "Vale do Sol", total: 1 },
+        { comunidade: "Chácara Mundo", total: 1 },
+        { comunidade: "Rancho Cuchi", total: 1 },
+        { comunidade: "Pólo de Orgânicos", total: 1 },
+        { comunidade: "Nova Era", total: 1 },
+        { comunidade: "Assaf", total: 1 },
+        { comunidade: "LOCAL", total: 1 }
+    ];
+
+    let mainChartInstance = null;
+    let genderChartInstance = null;
+    let communityChartInstance = null;
+
+    // Helper: Formats number to Brazilian standard (ex: 1.234,56)
+    function formatBR(val) {
+        return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function initGenderChart() {
+        const ctx = document.getElementById('genderChart').getContext('2d');
+        genderChartInstance = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Mulheres (78,38%)', 'Homens (21,62%)'],
+                datasets: [{
+                    data: [58, 16],
+                    backgroundColor: ['#ec4899', '#3b82f6'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    datalabels: { display: false },
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const total = 74;
+                                const val = context.raw;
+                                const pct = ((val / total) * 100).toFixed(2).replace('.', ',');
+                                return ` ${context.label.split(' ')[0]}: ${val} produtores (${pct}%)`;
+                            }
+                        }
+                    }
+                },
+                cutout: '68%'
+            }
+        });
+    }
+
+    function initCommunityChart() {
+        const ctx = document.getElementById('communityChart').getContext('2d');
+        const labels = pdfCommunityData.map(d => d.comunidade);
+        const dataValues = pdfCommunityData.map(d => d.total);
+        const totalProducers = 74;
+
+        communityChartInstance = new Chart(ctx, {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Quantidade de Produtores',
+                    data: dataValues,
+                    backgroundColor: '#6366f1', // Indigo 500
+                    hoverBackgroundColor: '#4f46e5', // Indigo 600
+                    borderRadius: 6,
+                    barThickness: 20,
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'end',
+                        offset: 4,
+                        color: '#1e293b',
+                        font: {
+                            family: 'Inter',
+                            size: 11,
+                            weight: '600'
+                        },
+                        formatter: function(value) {
+                            const pct = ((value / totalProducers) * 100).toFixed(1).replace('.', ',');
+                            return `${value} (${pct}%)`;
+                        }
+                    }
+                }]
+            },
+            options: {
+                indexAxis: 'y', // Horizontal bars for clear community names
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        right: 80
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                        bodyFont: { family: 'Inter', size: 11 },
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                const val = context.raw;
+                                const pct = ((val / totalProducers) * 100).toFixed(2).replace('.', ',');
+                                return ` Produtores: ${val} (${pct}% do total)`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        suggestedMax: 32,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            font: { family: 'Inter', size: 11 },
+                            color: '#64748b',
+                            stepSize: 5
+                        }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: 'Inter', size: 11, weight: '600' },
+                            color: '#334155'
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function updateMetrics(data) {
+        let totalConv = 0;
+        let totalOrg = 0;
+        let maxObj = { produto: '-', total: 0 };
+
+        data.forEach(item => {
+            const sum = item.convencional + item.organico;
+            totalConv += item.convencional;
+            totalOrg += item.organico;
+
+            if (sum > maxObj.total) {
+                maxObj = { produto: item.produto, total: sum };
+            }
+        });
+
+        const totalGeral = totalConv + totalOrg;
+
+        document.getElementById('stat-convencional').innerText = formatBR(totalConv);
+        document.getElementById('stat-organico').innerText = formatBR(totalOrg);
+        document.getElementById('stat-total-geral').innerText = formatBR(totalGeral);
+        document.getElementById('stat-max-val').innerText = formatBR(maxObj.total);
+        document.getElementById('stat-max-prod').innerText = maxObj.produto;
+    }
+
+    function renderMainChart(filteredData) {
+        const ctx = document.getElementById('productsChart').getContext('2d');
+        
+        // Dynamic container height adjustment for legible line spacing
+        const container = document.getElementById('chartContainer');
+        const calculatedHeight = Math.max(450, filteredData.length * 28);
+        container.style.height = `${calculatedHeight}px`;
+
+        const labels = filteredData.map(d => d.produto);
+        const dataConvencional = filteredData.map(d => d.convencional);
+        const dataOrganico = filteredData.map(d => d.organico);
+        
+        // Calculate total for each item to find maximum scale bounds
+        const totals = filteredData.map(d => d.convencional + d.organico);
+        const maxTotal = Math.max(...totals, 10);
+
+        if (mainChartInstance) {
+            mainChartInstance.destroy();
+        }
+
+        mainChartInstance = new Chart(ctx, {
+            type: 'bar',
+            plugins: [ChartDataLabels],
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Convencional',
+                        data: dataConvencional,
+                        backgroundColor: '#3b82f6', // Blue
+                        hoverBackgroundColor: '#2563eb',
+                        borderRadius: 0,
+                        // Turn off datalabels for individual datasets so we only print the combined total at the top/end
+                        datalabels: {
+                            display: false
+                        }
+                    },
+                    {
+                        label: 'Orgânico',
+                        data: dataOrganico,
+                        backgroundColor: '#10b981', // Emerald Green
+                        hoverBackgroundColor: '#059669',
+                        borderRadius: { topRight: 3, bottomRight: 3 },
+                        // Render total sum on the second dataset (stacked top)
+                        datalabels: {
+                            display: function(context) {
+                                const idx = context.dataIndex;
+                                const total = totals[idx];
+                                return total > 0; // Hide label if total is zero
+                            },
+                            anchor: 'end',
+                            align: 'end',
+                            offset: 6,
+                            color: '#1e293b',
+                            font: {
+                                family: 'Inter',
+                                size: 11,
+                                weight: '600'
+                            },
+                            formatter: function(value, context) {
+                                const idx = context.dataIndex;
+                                return formatBR(totals[idx]);
+                            }
+                        }
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y', // Horizontal bars
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: {
+                        right: 90 // Right padding prevents total numbers from clipping
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: '#0f172a',
+                        titleFont: { family: 'Inter', size: 12, weight: 'bold' },
+                        bodyFont: { family: 'Inter', size: 11 },
+                        padding: 10,
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.dataset.label}: ${formatBR(context.raw)}`;
+                            },
+                            afterBody: function(tooltipItems) {
+                                if (tooltipItems.length > 0) {
+                                    const idx = tooltipItems[0].dataIndex;
+                                    return `-------------------\n Soma Total: ${formatBR(totals[idx])}`;
+                                }
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        stacked: true,
+                        beginAtZero: true,
+                        suggestedMax: maxTotal * 1.12,
+                        grid: { color: '#f1f5f9' },
+                        ticks: {
+                            font: { family: 'Inter', size: 11 },
+                            color: '#64748b',
+                            callback: function(value) {
+                                return value.toLocaleString('pt-BR');
+                            }
+                        }
+                    },
+                    y: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: {
+                            font: { family: 'Inter', size: 11, weight: '500' },
+                            color: '#334155'
+                        }
+                    }
+                }
+            }
+        });
+
+        updateMetrics(filteredData);
+    }
+
+    // Filter Logic
+    function applyFilters() {
+        const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+        const hideZero = document.getElementById('filterZero').checked;
+
+        const filtered = pdfProductsData.filter(item => {
+            const sum = item.convencional + item.organico;
+            const matchesSearch = item.produto.toLowerCase().includes(searchTerm);
+            const matchesZero = hideZero ? sum > 0 : true;
+            return matchesSearch && matchesZero;
+        });
+
+        renderMainChart(filtered);
+    }
+
+    // Export Chart Image function
+    function exportChart() {
+        if (!mainChartInstance) return;
+        const imageURI = mainChartInstance.toBase64Image();
+        const link = document.createElement('a');
+        link.download = 'PAA-Total-Produtos-Relatorio.png';
+        link.href = imageURI;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Event Listeners
+    document.getElementById('searchInput').addEventListener('input', applyFilters);
+    document.getElementById('filterZero').addEventListener('change', applyFilters);
+
+    // Initial load
+    window.onload = function() {
+        lucide.createIcons();
+        initGenderChart();
+        initCommunityChart();
+        renderMainChart(pdfProductsData);
+    };
+</script>
+
+
+<script>
+(function () {
+  function reportHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: "gaf-embedded-report-height",
+        report: "paa-total-produtos",
+        height: height
+      }, window.location.origin);
+    }
+  }
+  window.addEventListener("load", function () {
+    reportHeight();
+    setTimeout(reportHeight, 250);
+    setTimeout(reportHeight, 900);
+  });
+  window.addEventListener("resize", reportHeight);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(reportHeight);
+    observer.observe(document.documentElement);
+    if (document.body) observer.observe(document.body);
+  }
+})();
+</script>
+
+</body>
+</html>
