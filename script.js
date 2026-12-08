@@ -7,9 +7,13 @@ const modules = [
   {
     icon: "👨‍🌾",
     title: "Produtores Rurais",
-    description: "Cadastro e acompanhamento dos agricultores familiares.",
+    description: "Cadastro, gráficos de perfil e edição dos agricultores familiares.",
     category: "gestao",
-    url: "#"
+    url: "#produtores",
+    internalReport: true,
+    reportFile: "./produtores.html",
+    reportTitle: "Cadastro de Produtores Rurais",
+    reportSlug: "produtores"
   },
 
   {
@@ -393,6 +397,13 @@ document.querySelectorAll(".nav-link").forEach(link => {
       return;
     }
 
+    if (link.getAttribute("href") === "#inicio" && !reportView.hidden) {
+      event.preventDefault();
+      returnToHome();
+      closeMenu();
+      return;
+    }
+
     document.querySelectorAll(".nav-link")
       .forEach(item => item.classList.remove("active"));
 
@@ -546,9 +557,25 @@ if (initialSlug && initialSlug !== "inicio") {
 
 
 /* =====================================
-   9. AJUSTE AUTOMÁTICO DA ALTURA
-      DOS RELATÓRIOS INCORPORADOS
+   9. AJUSTE AUTOMÁTICO DA ALTURA E
+      ATUALIZAÇÃO DE INDICADORES
 ===================================== */
+
+function syncProducersStatFromStorage() {
+  const statEl = document.getElementById("statTotalProdutores");
+  if (!statEl) return;
+  try {
+    const saved = localStorage.getItem("gaf_produtores_rurais_v1");
+    if (saved) {
+      const list = JSON.parse(saved);
+      if (Array.isArray(list)) {
+        statEl.textContent = list.length;
+      }
+    }
+  } catch (e) {}
+}
+
+syncProducersStatFromStorage();
 
 window.addEventListener("message", event => {
 
@@ -556,19 +583,29 @@ window.addEventListener("message", event => {
     return;
   }
 
-  if (!event.data || ![
-    "gaf-tractor-report-height",
-    "gaf-embedded-report-height"
-  ].includes(event.data.type)) {
+  if (!event.data) return;
+
+  if (event.data.type === "gaf-producers-count") {
+    const statEl = document.getElementById("statTotalProdutores");
+    if (statEl && Number.isFinite(Number(event.data.total))) {
+      statEl.textContent = event.data.total;
+    }
     return;
   }
 
-  const height = Number(event.data.height);
+  if ([
+    "gaf-tractor-report-height",
+    "gaf-embedded-report-height"
+  ].includes(event.data.type)) {
 
-  if (Number.isFinite(height) && height > 300) {
+    const height = Number(event.data.height);
 
-    reportFrame.style.height =
-      `${Math.min(height + 24, 24000)}px`;
+    if (Number.isFinite(height) && height > 300) {
+
+      reportFrame.style.height =
+        `${Math.min(height + 24, 24000)}px`;
+
+    }
 
   }
 
