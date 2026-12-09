@@ -1,9 +1,9 @@
 /* =====================================================================
    CONFIGURAÇÃO DE ATIVIDADES (ATÉ 12 CARDS, 4 POR FILA)
-   Para cada atividade você pode configurar:
-   - mainPhoto: foto principal do card (URL/caminho ou vazia para upload/edição)
-   - miniPhotos: array de até 4 fotos menores (links/caminhos ou via upload)
-   - date: data da atividade (ex: "09/12/2026")
+   Todas as fotos são inseridas por link / URL:
+   - mainPhoto: link/URL da foto principal do card
+   - miniPhotos: array de até 4 links/URLs de fotos menores
+   - date: data da atividade (ex: "04/12/2026")
    - location / team: local e equipe responsável
    - details: informações relevantes exibidas na janela menor de visualização
    - externalNews: { title, sourceName, url } quando publicada em outra fonte
@@ -37,16 +37,16 @@ const ACTIVITIES_CATALOG = [
     date: "02/12/2026",
     location: "Base Operacional GAF / SEMADES",
     team: "Logística e Gestão PAA",
-    mainPhoto: "https://drive.google.com/file/d/1vy7sN1ntkvxKRIqRFHq4uDvwBkFB6Ifv/view?usp=drive_link",
-    miniPhotos: ["https://drive.google.com/file/d/1AgqlIGy0eGrb5DlSru9eBUS8moNKF7S0/view?usp=drive_link", "https://drive.google.com/file/d/18nxruiYrKAy3BKCpNS6MQvEdEvfUfbTT/view?usp=drive_link", "https://drive.google.com/file/d/1QYpb5S9Lw8WF6bNoZvKN6LJHgjTW_afC/view?usp=drive_link", "https://drive.google.com/file/d/1xpGEWwhCBmdJa401V9oxHerjfPBhV21E/view?usp=drive_link"],
+    mainPhoto: "",
+    miniPhotos: ["", "", "", ""],
     summary: "Consolidação de planilhas, cronograma de entregas e acompanhamento de agricultores.",
     details: "Revisão do cronograma de entregas do Programa de Aquisição de Alimentos, conferência de quantidades por produtor e organização das rotas de abastecimento das unidades socioassistenciais.",
     externalNews: {
       title: "",
       sourceName: "",
-      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/"
+      url: ""
     },
-    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/",
+    accessUrl: "",
     fileUrl: "",
     downloadName: "atividade-02-rotas-paa.txt"
   },
@@ -99,8 +99,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -115,8 +115,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -131,8 +131,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -147,8 +147,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -163,8 +163,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -179,8 +179,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -195,8 +195,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -211,8 +211,8 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
     fileUrl: "",
@@ -225,7 +225,6 @@ const GRID_ACTIVITIES = ACTIVITIES_CATALOG.slice(0, 12);
 const cardsGridEl = document.getElementById("activitiesCardsGrid");
 const titleListEl = document.getElementById("activitiesTitleList");
 const searchInputEl = document.getElementById("titleSearchInput");
-const photoUploadInputEl = document.getElementById("photoUploadInput");
 
 /* VISUALIZADOR MENOR SOBREPOSTO */
 const viewerModalEl = document.getElementById("activityViewerModal");
@@ -243,14 +242,23 @@ const viewerGalleryGridEl = document.getElementById("viewerGalleryGrid");
 const viewerDownloadBtn = document.getElementById("viewerDownloadBtn");
 const viewerCloseBtn = document.getElementById("viewerCloseBtn");
 
+/* MODAL MENOR PARA INSERIR / EDITAR URL DE FOTO */
+const photoUrlModalEl = document.getElementById("photoUrlModal");
+const photoUrlModalTitleEl = document.getElementById("photoUrlModalTitle");
+const photoUrlModalSubtitleEl = document.getElementById("photoUrlModalSubtitle");
+const photoUrlInputEl = document.getElementById("photoUrlInput");
+const photoUrlSaveBtn = document.getElementById("photoUrlSaveBtn");
+const photoUrlClearBtn = document.getElementById("photoUrlClearBtn");
+const photoUrlCloseBtn = document.getElementById("photoUrlCloseBtn");
+
 let currentViewerActivity = null;
-let uploadTarget = null; // { activityId, slotIndex } ("main" ou 0..3)
+let urlEditTarget = null; // { activityId, slot } ("main" ou 0..3)
 
 function escapeCssUrl(url) {
   return String(url || "").replace(/"/g, "%22");
 }
 
-function positionViewerInViewport() {
+function positionModalInViewport(modalElement) {
   let offsetTop = 24;
   try {
     if (window.self !== window.top && window.frameElement) {
@@ -263,8 +271,63 @@ function positionViewerInViewport() {
   } catch (e) {
     offsetTop = 24;
   }
-  viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
+  modalElement.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
 }
+
+function openPhotoUrlModal(activityId, slot) {
+  const act = ACTIVITIES_CATALOG.find(item => item.id === activityId);
+  if (!act) return;
+
+  urlEditTarget = { activityId, slot };
+  const currentUrl = slot === "main"
+    ? (act.mainPhoto || "")
+    : ((act.miniPhotos && act.miniPhotos[slot]) || "");
+
+  photoUrlModalTitleEl.textContent = slot === "main"
+    ? "Link da Foto Principal"
+    : `Link da Foto Menor #${slot + 1}`;
+  photoUrlModalSubtitleEl.textContent = act.title;
+  photoUrlInputEl.value = currentUrl;
+
+  positionModalInViewport(photoUrlModalEl);
+  photoUrlModalEl.classList.add("open");
+  photoUrlModalEl.scrollTop = 0;
+  photoUrlInputEl.focus();
+}
+
+function closePhotoUrlModal() {
+  photoUrlModalEl.classList.remove("open");
+  photoUrlInputEl.value = "";
+  urlEditTarget = null;
+}
+
+photoUrlSaveBtn.addEventListener("click", () => {
+  if (!urlEditTarget) return;
+  const act = ACTIVITIES_CATALOG.find(item => item.id === urlEditTarget.activityId);
+  if (!act) return;
+
+  const newUrl = photoUrlInputEl.value.trim();
+  if (urlEditTarget.slot === "main") {
+    act.mainPhoto = newUrl;
+  } else {
+    if (!Array.isArray(act.miniPhotos)) act.miniPhotos = ["", "", "", ""];
+    act.miniPhotos[urlEditTarget.slot] = newUrl;
+  }
+
+  closePhotoUrlModal();
+  renderCards();
+  notifyParentHeight();
+});
+
+photoUrlClearBtn.addEventListener("click", () => {
+  photoUrlInputEl.value = "";
+  photoUrlInputEl.focus();
+});
+
+photoUrlCloseBtn.addEventListener("click", closePhotoUrlModal);
+photoUrlModalEl.addEventListener("click", event => {
+  if (event.target === photoUrlModalEl) closePhotoUrlModal();
+});
 
 function openActivityViewer(activity) {
   if (!activity || !viewerModalEl) return;
@@ -295,7 +358,6 @@ function openActivityViewer(activity) {
     viewerTopNewsLinkEl.hidden = true;
   }
 
-  // Galeria de fotos na janela menor
   viewerGalleryGridEl.innerHTML = "";
   const photosToShow = [];
   if (activity.mainPhoto && activity.mainPhoto.trim()) {
@@ -311,7 +373,7 @@ function openActivityViewer(activity) {
     for (let i = 0; i < 4; i++) {
       const box = document.createElement("div");
       box.className = "viewer-gallery-thumb";
-      box.textContent = `Foto ${i + 1}`;
+      box.textContent = `Link Foto ${i + 1}`;
       viewerGalleryGridEl.appendChild(box);
     }
   } else {
@@ -324,7 +386,7 @@ function openActivityViewer(activity) {
     });
   }
 
-  positionViewerInViewport();
+  positionModalInViewport(viewerModalEl);
   viewerModalEl.classList.add("open");
   viewerModalEl.scrollTop = 0;
 }
@@ -385,39 +447,13 @@ viewerModalEl.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && viewerModalEl.classList.contains("open")) {
-    closeActivityViewer();
-  }
-});
-
-/* UPLOAD / ESCOLHA DE FOTO NO CARD */
-function requestPhotoUpload(activityId, slot) {
-  uploadTarget = { activityId, slot };
-  photoUploadInputEl.value = "";
-  photoUploadInputEl.click();
-}
-
-photoUploadInputEl.addEventListener("change", event => {
-  const file = event.target.files && event.target.files[0];
-  if (!file || !uploadTarget) return;
-
-  const reader = new FileReader();
-  reader.onload = () => {
-    const dataUrl = String(reader.result || "");
-    const act = ACTIVITIES_CATALOG.find(item => item.id === uploadTarget.activityId);
-    if (act) {
-      if (uploadTarget.slot === "main") {
-        act.mainPhoto = dataUrl;
-      } else {
-        if (!Array.isArray(act.miniPhotos)) act.miniPhotos = ["", "", "", ""];
-        act.miniPhotos[uploadTarget.slot] = dataUrl;
-      }
-      renderCards();
-      notifyParentHeight();
+  if (event.key === "Escape") {
+    if (photoUrlModalEl.classList.contains("open")) {
+      closePhotoUrlModal();
+    } else if (viewerModalEl.classList.contains("open")) {
+      closeActivityViewer();
     }
-    uploadTarget = null;
-  };
-  reader.readAsDataURL(file);
+  }
 });
 
 /* RENDERIZAR OS CARDS (ATÉ 12 CARDS, 4 POR FILA) */
@@ -437,9 +473,9 @@ function renderCards() {
     const miniSlots = Array.from({ length: 4 }, (_, idx) => {
       const photoUrl = (item.miniPhotos && item.miniPhotos[idx]) ? item.miniPhotos[idx].trim() : "";
       if (photoUrl) {
-        return `<button type="button" class="mini-photo-slot has-img" data-act-id="${item.id}" data-slot="${idx}" style="background-image: url(&quot;${escapeCssUrl(photoUrl)}&quot;);" title="Trocar ou visualizar foto ${idx + 1}"></button>`;
+        return `<button type="button" class="mini-photo-slot has-img" data-act-id="${item.id}" data-slot="${idx}" style="background-image: url(&quot;${escapeCssUrl(photoUrl)}&quot;);" title="Alterar link da foto ${idx + 1}"></button>`;
       }
-      return `<button type="button" class="mini-photo-slot" data-act-id="${item.id}" data-slot="${idx}" title="Subir foto ${idx + 1}">+ Foto</button>`;
+      return `<button type="button" class="mini-photo-slot" data-act-id="${item.id}" data-slot="${idx}" title="Inserir link da foto ${idx + 1}">+ Link</button>`;
     }).join("");
 
     const accessControl = item.accessUrl
@@ -447,7 +483,7 @@ function renderCards() {
       : `<button type="button" class="btn-action primary" disabled title="Configure accessUrl para habilitar">Acessar</button>`;
 
     card.innerHTML = `
-      <div class="${heroClass}"${heroStyle} data-main-upload="${item.id}" title="Clique para subir/alterar a foto principal">
+      <div class="${heroClass}"${heroStyle} data-main-url="${item.id}" title="Clique para inserir/alterar o link da foto principal">
         <span class="card-date-badge">📅 ${item.date || "--/--/2026"}</span>
         <span class="card-tag-badge">${item.tag || "ATIVIDADE"}</span>
       </div>
@@ -460,8 +496,8 @@ function renderCards() {
 
         <div class="mini-photos-section">
           <div class="mini-photos-header">
-            <span>GALERIA DE FOTOS</span>
-            <button type="button" class="btn-upload-mini" data-main-upload="${item.id}">+ Foto capa</button>
+            <span>GALERIA (POR LINK)</span>
+            <button type="button" class="btn-link-mini" data-main-url="${item.id}">🔗 Link capa</button>
           </div>
           <div class="mini-photos-grid">
             ${miniSlots}
@@ -478,18 +514,18 @@ function renderCards() {
     cardsGridEl.appendChild(card);
   });
 
-  cardsGridEl.querySelectorAll("[data-main-upload]").forEach(el => {
+  cardsGridEl.querySelectorAll("[data-main-url]").forEach(el => {
     el.addEventListener("click", event => {
       if (event.target.closest(".card-date-badge") || event.target.closest(".card-tag-badge")) {
         return;
       }
-      requestPhotoUpload(Number(el.dataset.mainUpload), "main");
+      openPhotoUrlModal(Number(el.dataset.mainUrl), "main");
     });
   });
 
   cardsGridEl.querySelectorAll(".mini-photo-slot").forEach(slotBtn => {
     slotBtn.addEventListener("click", () => {
-      requestPhotoUpload(Number(slotBtn.dataset.actId), Number(slotBtn.dataset.slot));
+      openPhotoUrlModal(Number(slotBtn.dataset.actId), Number(slotBtn.dataset.slot));
     });
   });
 
