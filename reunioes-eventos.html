@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reuniões e Eventos – Portal GAF / SEMADES</title>
+  <link rel="stylesheet" href="reunioes-eventos.css">
+  <!-- Biblioteca para exportação em PDF ao clicar em Baixar no visualizador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+</head>
+<body>
+  <main class="events-page-shell">
+    <!-- Cabeçalho da Seção -->
+    <header class="events-header">
+      <div class="events-header-text">
+        <span class="events-eyebrow">SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</span>
+        <h1>Reuniões e Eventos</h1>
+        <p>Registros institucionais, ações itinerantes do Agro Social, encontros técnicos e galeria de fotos.</p>
+      </div>
+      <div class="events-search-box">
+        <label for="eventSearchInput" class="sr-only">Buscar reunião ou evento</label>
+        <input
+          type="search"
+          id="eventSearchInput"
+          placeholder="🔍 Buscar evento (ex: Agro Social, Quilombola, Rochedinho)..."
+          autocomplete="off"
+        >
+      </div>
+    </header>
+
+    <!-- Lista de Cards Largos (1 por linha) -->
+    <section id="eventsCardsList" class="events-cards-list" aria-label="Lista de Reuniões e Eventos"></section>
+
+    <!-- Índice Rápido de Títulos -->
+    <section class="events-index-section" aria-label="Índice de Reuniões e Eventos">
+      <div class="events-index-header">
+        <h2>Índice Rápido de Reuniões e Eventos</h2>
+        <span id="eventsCountBadge" class="events-count-badge">0 registros</span>
+      </div>
+      <ul id="eventsTitleList" class="events-title-list"></ul>
+    </section>
+  </main>
+
+  <!-- Modal Visualizador Sobreposto -->
+  <div id="eventViewerModal" class="viewer-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewerEventTitle">
+    <div class="viewer-dialog">
+      <div class="viewer-topbar">
+        <div>
+          <span id="viewerEventBadge" class="viewer-badge">EVENTO</span>
+          <h2 id="viewerEventTitle">Título do Evento</h2>
+          <p id="viewerEventSubtitle" class="viewer-subtitle">Data • Local</p>
+        </div>
+        <div class="viewer-top-actions">
+          <a id="viewerTopNewsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-viewer secondary" hidden>Matéria Externa ↗</a>
+          <button type="button" id="viewerDownloadBtn" class="btn-viewer primary">⬇ Baixar PDF</button>
+          <button type="button" id="viewerCloseBtn" class="btn-viewer close" aria-label="Fechar janela">✕</button>
+        </div>
+      </div>
+
+      <div class="viewer-body">
+        <div class="viewer-meta-grid">
+          <div class="viewer-meta-card">
+            <span class="meta-label">Data</span>
+            <strong id="viewerDate">--/--/2026</strong>
+          </div>
+          <div class="viewer-meta-card">
+            <span class="meta-label">Local / Comunidade</span>
+            <strong id="viewerLocation">Campo Grande/MS</strong>
+          </div>
+          <div class="viewer-meta-card">
+            <span class="meta-label">Organização / Equipe</span>
+            <strong id="viewerTeam">GAF / SEMADES</strong>
+          </div>
+        </div>
+
+        <div id="viewerNewsBanner" class="viewer-news-banner" hidden>
+          <div>
+            <strong>Publicação Oficial / Imprensa:</strong>
+            <span id="viewerNewsText"></span>
+          </div>
+          <a id="viewerNewsLink" href="#" target="_blank" rel="noopener noreferrer">Abrir link ↗</a>
+        </div>
+
+        <div class="viewer-details-box">
+          <h3>Sobre a Reunião / Evento</h3>
+          <p id="viewerDetails"></p>
+        </div>
+
+        <div class="viewer-gallery-box">
+          <div class="viewer-gallery-header">
+            <h3>Galeria Completa de Fotos</h3>
+            <span id="viewerPhotoCount" class="photo-count-pill">0 fotos</span>
+          </div>
+          <div id="viewerGalleryGrid" class="viewer-gallery-grid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="reunioes-eventos.js"></script>
+</body>
+</html>
