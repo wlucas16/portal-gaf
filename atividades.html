@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atividades | Portal GAF - Campo Grande/MS</title>
+<link rel="stylesheet" href="./style_atividades.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- CABEÇALHO -->
+  <header class="header-banner">
+    <div>
+      <small>SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</small>
+      <h1>Registro de Atividades</h1>
+      <p>Acompanhe as atividades da equipe com foto principal, data, grid de fotos menores, visualização detalhada com link de notícia externa e busca por título.</p>
+    </div>
+    <div class="header-meta">
+      Grade: até 12 cards (4 por linha)
+    </div>
+  </header>
+
+  <!-- GRADE DE CARDS (MÁXIMO 12 CARDS, 4 POR FILA) -->
+  <div class="section-heading">
+    <h2>Atividades em Cards</h2>
+    <span>4 cards por linha • Máximo de 12 cards</span>
+  </div>
+
+  <section class="cards-grid" id="activitiesCardsGrid" aria-label="Grade de atividades"></section>
+
+  <!-- LISTA DE TÍTULOS COM BUSCA -->
+  <section class="list-panel" aria-label="Lista de títulos e busca">
+    <div class="list-header">
+      <h2>Lista de Títulos</h2>
+      <div class="search-wrapper">
+        <span class="search-icon">⌕</span>
+        <input type="search" id="titleSearchInput" placeholder="Buscar por título da atividade..." aria-label="Buscar por título da atividade">
+      </div>
+    </div>
+
+    <ul class="title-list" id="activitiesTitleList"></ul>
+  </section>
+
+</div>
+
+<!-- INPUT OCULTO PARA SUBIR FOTOS NOS CARDS -->
+<input type="file" id="photoUploadInput" accept="image/*" hidden>
+
+<!-- JANELA MENOR SOBREPOSTA PARA VISUALIZAR DETALHES E NOTÍCIA EXTERNA -->
+<div class="viewer-backdrop" id="activityViewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerActivityTitle">
+  <div class="viewer-window">
+    <div class="viewer-topbar">
+      <div class="viewer-title-wrap">
+        <h3 id="viewerActivityTitle">Detalhes da Atividade</h3>
+        <span id="viewerActivitySubtitle">Portal GAF</span>
+      </div>
+      <div class="viewer-controls">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-news-link" id="viewerTopNewsLink" hidden>🔗 Link da Notícia</a>
+        <button type="button" class="btn-download" id="viewerDownloadBtn">⬇ Baixar</button>
+        <button type="button" class="btn-close-viewer" id="viewerCloseBtn">✕ Fechar</button>
+      </div>
+    </div>
+
+    <div class="viewer-details-body">
+      <div class="viewer-meta-grid">
+        <div class="viewer-meta-box">
+          <small>Data da Atividade</small>
+          <strong id="viewerDate">--/--/2026</strong>
+        </div>
+        <div class="viewer-meta-box">
+          <small>Local / Região</small>
+          <strong id="viewerLocation">--</strong>
+        </div>
+        <div class="viewer-meta-box">
+          <small>Equipe Responsável</small>
+          <strong id="viewerTeam">--</strong>
+        </div>
+      </div>
+
+      <div class="viewer-info-card">
+        <h4>Informações Relevantes</h4>
+        <p id="viewerDetails"></p>
+      </div>
+
+      <div class="viewer-source-banner" id="viewerNewsBanner" hidden>
+        <div>
+          <strong>Publicada em outra fonte:</strong>
+          <span id="viewerNewsText"></span>
+        </div>
+        <a href="#" target="_blank" rel="noopener noreferrer" class="btn-news-link" id="viewerNewsLink">Abrir notícia →</a>
+      </div>
+
+      <div class="viewer-info-card">
+        <h4>Fotos da Atividade</h4>
+        <div class="viewer-gallery-grid" id="viewerGalleryGrid"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="./script_atividades.js" defer></script>
+</body>
+</html>
