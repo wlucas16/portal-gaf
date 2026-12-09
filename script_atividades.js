@@ -265,50 +265,89 @@ function positionViewerInViewport() {
   viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
 }
 
-/* Converte imagem por URL para DataURL (via fetch/blob ou canvas) para garantir que entre no PDF sem bloqueio CORS/canvas em branco */
-function resolveImageToDataUrl(src) {
-  return new Promise(resolve => {
-    if (!src || !String(src).trim()) {
-      resolve("");
-      return;
-    }
-    const cleanSrc = String(src).trim();
-    if (cleanSrc.startsWith("data:image/")) {
-      resolve(cleanSrc);
-      return;
-    }
+/* =====================================================================
+   CONVERSÃO DE IMAGEM PARA DATA URL (COM FALLBACK DE PROXY CORS)
+   Quando o servidor da imagem externa (ex: cdn.campogrande.ms.gov.br)
+   não envia Access-Control-Allow-Origin, o fetch/canvas direto falha
+   e o html2canvas deixa a foto em branco no PDF.
+   Esta função tenta:
+   1) fetch direto (CORS)
+   2) proxy público de leitura de imagem (weserv.nl / corsproxy)
+   3) canvas com crossOrigin="anonymous"
+   Retorna DataURL em base64 para embutir direto no PDF, ou null se falhar.
+===================================================================== */
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof reader.result === "string" && reader.result.startsWith("data:image/")) {
+        resolve(reader.result);
+      } else {
+        reject(new Error("Invalid DataURL"));
+      }
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
 
-    const absUrl = new URL(cleanSrc, window.location.href).href;
+async function fetchImageAsDataUrl(url) {
+  const response = await fetch(url, { mode: "cors", cache: "force-cache" });
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const blob = await response.blob();
+  if (!blob.type.startsWith("image/") && blob.size === 0) {
+    throw new Error("Not an image");
+  }
+  return await blobToDataUrl(blob);
+}
 
-    fetch(absUrl, { mode: "cors" })
-      .then(res => {
-        if (!res.ok) throw new Error("fetch failed");
-        return res.blob();
-      })
-      .then(blob => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : absUrl);
-        reader.onerror = () => resolve(absUrl);
-        reader.readAsDataURL(blob);
-      })
-      .catch(() => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          try {
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth || img.width || 400;
-            canvas.height = img.naturalHeight || img.height || 300;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/jpeg", 0.92));
-          } catch (e) {
-            resolve(absUrl);
-          }
-        };
-        img.onerror = () => resolve(absUrl);
-        img.src = absUrl;
-      });
+async function resolveImageToDataUrl(src) {
+  if (!src || !String(src).trim()) return "";
+  const cleanSrc = String(src).trim();
+  if (cleanSrc.startsWith("data:image/")) return cleanSrc;
+
+  let absUrl = cleanSrc;
+  try {
+    absUrl = new URL(cleanSrc, window.location.href).href;
+  } catch (e) {
+    absUrl = cleanSrc;
+  }
+
+  // Lista de tentativas (direto + proxies CORS seguros para imagens públicas)
+  const encodedNoProtocol = absUrl.replace(/^https?:\/\//i, "");
+  const candidates = [
+    absUrl,
+    `https://images.weserv.nl/?url=${encodeURIComponent(encodedNoProtocol)}&output=jpg&q=90`,
+    `https://corsproxy.io/?${encodeURIComponent(absUrl)}`
+  ];
+
+  for (const candidateUrl of candidates) {
+    try {
+      const dataUrl = await fetchImageAsDataUrl(candidateUrl);
+      if (dataUrl) return dataUrl;
+    } catch (e) {
+      // tenta o próximo candidato
+    }
+  }
+
+  // Última tentativa via Image + Canvas
+  return await new Promise(resolve => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth || img.width || 400;
+        canvas.height = img.naturalHeight || img.height || 300;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL("image/jpeg", 0.92));
+      } catch (e) {
+        resolve("");
+      }
+    };
+    img.onerror = () => resolve("");
+    img.src = absUrl;
   });
 }
 
@@ -363,7 +402,7 @@ function openActivityViewer(activity) {
     photosToShow.forEach(ph => {
       const box = document.createElement("div");
       box.className = "viewer-gallery-thumb";
-      box.innerHTML = `<img src="${escapeHtmlAttr(ph.src)}" alt="${escapeHtmlAttr(ph.alt)}" loading="lazy">`;
+      box.innerHTML = `<img src="${escapeHtmlAttr(ph.src)}" alt="${escapeHtmlAttr(ph.alt)}" referrerpolicy="no-referrer" loading="lazy">`;
       viewerGalleryGridEl.appendChild(box);
     });
   }
@@ -379,13 +418,9 @@ function closeActivityViewer() {
   currentViewerActivity = null;
 }
 
-/* BAIXAR FICHA AJUSTADA À PÁGINA DO PDF ([nome-da-noticia].pdf) COM FOTOS */
-
 /* ============================================================
-   GERAR PDF A4 — CONTEÚDO AJUSTADO À PÁGINA
-   Margens de 6 mm, largura controlada e quebras seguras.
+   GERAR PDF A4 — COM FOTOS EMBUTIDAS EM BASE64 E AJUSTE DE PÁGINA
 ============================================================ */
-
 async function triggerActivityDownload(activity) {
   if (!activity) return;
 
@@ -393,20 +428,18 @@ async function triggerActivityDownload(activity) {
   const originalBtnText = viewerDownloadBtn.textContent;
 
   viewerDownloadBtn.disabled = true;
-  viewerDownloadBtn.textContent = "⏳ Gerando PDF...";
+  viewerDownloadBtn.textContent = "⏳ Carregando fotos e PDF...";
 
   const newsUrl = activity.externalNews?.url?.trim() || "";
   const newsTitle = activity.externalNews?.title?.trim() || "";
   const newsSource = activity.externalNews?.sourceName?.trim() || "";
 
   try {
-    // 1. Preparar fotografias
+    // 1. Coletar URLs das fotos e converter todas para DataURL (Base64)
     const rawPhotos = [];
-
     if (activity.mainPhoto?.trim()) {
       rawPhotos.push(activity.mainPhoto.trim());
     }
-
     (activity.miniPhotos || []).forEach(photo => {
       if (photo?.trim()) rawPhotos.push(photo.trim());
     });
@@ -415,11 +448,13 @@ async function triggerActivityDownload(activity) {
       rawPhotos.map(src => resolveImageToDataUrl(src))
     );
 
-    // 2. Montar galeria
-    const galleryHtml = resolvedPhotos.length
-      ? resolvedPhotos.map((src, i) => `
+    const validPhotos = resolvedPhotos.filter(Boolean);
+
+    // 2. Montar galeria (2 colunas quando houver fotos, para ficarem nítidas no A4)
+    const galleryHtml = validPhotos.length
+      ? validPhotos.map((dataUrl, i) => `
           <div class="pdf-photo">
-            <img src="${escapeHtmlAttr(src)}" alt="Foto ${i + 1}">
+            <img src="${dataUrl}" alt="Foto ${i + 1}">
           </div>
         `).join("")
       : [1, 2, 3, 4].map(n => `
@@ -428,24 +463,19 @@ async function triggerActivityDownload(activity) {
           </div>
         `).join("");
 
-    // 3. Informações de notícia externa
-    const newsSectionHtml =
-      (newsUrl || newsTitle || newsSource)
-        ? `
-          <section class="pdf-news">
-            <strong>Publicada em outra fonte:</strong>
-            ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
-            ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
-            ${newsUrl
-              ? `<div class="pdf-url">Link: ${escapeHtmlAttr(newsUrl)}</div>`
-              : ""}
-          </section>
-        `
-        : "";
+    // 3. Notícia externa
+    const newsSectionHtml = (newsUrl || newsTitle || newsSource)
+      ? `
+        <section class="pdf-news">
+          <strong>Publicada em outra fonte:</strong>
+          ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
+          ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
+          ${newsUrl ? `<div class="pdf-url">Link: ${escapeHtmlAttr(newsUrl)}</div>` : ""}
+        </section>
+      `
+      : "";
 
-    // 4. Criar documento com largura física A4
-    // A4 = 210 mm. Margens de 6 mm = 198 mm úteis.
-
+    // 4. Criar documento dimensionado exatamente para A4 (190mm úteis com margens de 10mm)
     const pdfWrapper = document.createElement("div");
     pdfWrapper.className = "pdf-document";
 
@@ -457,142 +487,121 @@ async function triggerActivityDownload(activity) {
         }
 
         .pdf-document {
-          width: 198mm;
-          max-width: 198mm;
+          width: 718px;
+          max-width: 718px;
           margin: 0;
           padding: 0;
           background: #ffffff;
           color: #252b40;
           font-family: Arial, Helvetica, sans-serif;
-          font-size: 10pt;
-          line-height: 1.4;
-          overflow-wrap: anywhere;
-          word-break: normal;
-        }
-
-        .pdf-document img {
-          max-width: 100%;
+          font-size: 13px;
+          line-height: 1.45;
         }
 
         .pdf-header {
           border: 1px solid #e3e5ed;
           border-top: 4px solid #283587;
-          border-radius: 8px;
-          padding: 5mm;
-          margin-bottom: 4mm;
-          break-inside: avoid;
-          page-break-inside: avoid;
+          border-radius: 10px;
+          padding: 14px 16px;
+          margin-bottom: 12px;
         }
 
         .pdf-brand {
-          font-size: 8pt;
+          font-size: 10px;
           font-weight: bold;
           color: #747b8c;
-          margin-bottom: 2mm;
+          letter-spacing: 0.5px;
+          margin-bottom: 4px;
         }
 
         .pdf-header h1 {
-          font-size: 16pt;
-          line-height: 1.2;
+          font-size: 18px;
+          line-height: 1.25;
           color: #283587;
-          margin: 0 0 2mm;
-          overflow-wrap: anywhere;
+          margin: 0 0 4px;
         }
 
         .pdf-subtitle {
-          font-size: 9pt;
+          font-size: 11px;
           color: #747b8c;
         }
 
         .pdf-meta-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 3mm;
-          margin-bottom: 4mm;
-          break-inside: avoid;
-          page-break-inside: avoid;
+          gap: 10px;
+          margin-bottom: 12px;
         }
 
         .pdf-meta-item {
-          min-width: 0;
-          padding: 3mm;
+          padding: 10px 12px;
           border: 1px solid #e3e5ed;
-          border-radius: 6px;
+          border-radius: 8px;
           background: #f8fafc;
-          overflow-wrap: anywhere;
-          break-inside: avoid;
-          page-break-inside: avoid;
         }
 
         .pdf-meta-label {
-          font-size: 7pt;
+          font-size: 9px;
           font-weight: bold;
           color: #747b8c;
           text-transform: uppercase;
-          margin-bottom: 1mm;
+          margin-bottom: 3px;
         }
 
         .pdf-meta-value {
-          font-size: 9pt;
+          font-size: 12px;
           font-weight: bold;
-          overflow-wrap: anywhere;
+          color: #252b40;
         }
 
         .pdf-section {
           border: 1px solid #e3e5ed;
-          border-radius: 6px;
-          padding: 4mm;
-          margin-bottom: 4mm;
-          min-width: 0;
-          max-width: 100%;
+          border-radius: 8px;
+          padding: 12px 14px;
+          margin-bottom: 12px;
+          background: #ffffff;
         }
 
         .pdf-section h2 {
           color: #283587;
-          font-size: 10pt;
-          margin: 0 0 2mm;
+          font-size: 13px;
+          margin: 0 0 6px;
         }
 
         .pdf-details {
-          font-size: 9pt;
+          font-size: 12px;
           line-height: 1.5;
           white-space: pre-wrap;
-          overflow-wrap: anywhere;
-          word-break: normal;
         }
 
         .pdf-news {
           background: #e9ecf9;
           border: 1px solid #c7d2fe;
-          border-radius: 6px;
-          padding: 3mm 4mm;
-          margin-bottom: 4mm;
+          border-radius: 8px;
+          padding: 10px 12px;
+          margin-bottom: 12px;
           color: #1c2869;
-          font-size: 8.5pt;
-          overflow-wrap: anywhere;
+          font-size: 11.5px;
         }
 
         .pdf-url {
-          margin-top: 1.5mm;
-          overflow-wrap: anywhere;
-          word-break: break-word;
+          margin-top: 4px;
+          word-break: break-all;
+          color: #283587;
         }
 
         .pdf-photo-grid {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 3mm;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
         }
 
         .pdf-photo {
-          min-width: 0;
-          height: 32mm;
+          height: 165px;
           border: 1px solid #e3e5ed;
-          border-radius: 5px;
+          border-radius: 8px;
           overflow: hidden;
           background: #f8fafc;
-          break-inside: avoid;
-          page-break-inside: avoid;
         }
 
         .pdf-photo img {
@@ -603,18 +612,12 @@ async function triggerActivityDownload(activity) {
         }
 
         .pdf-photo-empty {
+          height: 90px;
           display: flex;
           align-items: center;
           justify-content: center;
           color: #747b8c;
-          font-size: 8pt;
-        }
-
-        @media print {
-          .pdf-document {
-            width: 198mm;
-            max-width: 198mm;
-          }
+          font-size: 11px;
         }
       </style>
 
@@ -622,44 +625,31 @@ async function triggerActivityDownload(activity) {
         <div class="pdf-brand">
           SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR (PORTAL GAF)
         </div>
-
         <h1>${escapeHtmlAttr(activity.title)}</h1>
-
         <div class="pdf-subtitle">
-          Data: ${escapeHtmlAttr(activity.date || "--/--/2026")}
-          • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}
+          Data: ${escapeHtmlAttr(activity.date || "--/--/2026")} • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}
         </div>
       </header>
 
       <section class="pdf-meta-grid">
         <div class="pdf-meta-item">
           <div class="pdf-meta-label">Data da Atividade</div>
-          <div class="pdf-meta-value">
-            ${escapeHtmlAttr(activity.date || "--/--/2026")}
-          </div>
+          <div class="pdf-meta-value">${escapeHtmlAttr(activity.date || "--/--/2026")}</div>
         </div>
-
         <div class="pdf-meta-item">
           <div class="pdf-meta-label">Local / Região</div>
-          <div class="pdf-meta-value">
-            ${escapeHtmlAttr(activity.location || "Não informado")}
-          </div>
+          <div class="pdf-meta-value">${escapeHtmlAttr(activity.location || "Não informado")}</div>
         </div>
-
         <div class="pdf-meta-item">
           <div class="pdf-meta-label">Equipe Responsável</div>
-          <div class="pdf-meta-value">
-            ${escapeHtmlAttr(activity.team || "GAF / SEMADES")}
-          </div>
+          <div class="pdf-meta-value">${escapeHtmlAttr(activity.team || "GAF / SEMADES")}</div>
         </div>
       </section>
 
       <section class="pdf-section">
         <h2>Informações Relevantes</h2>
         <div class="pdf-details">${escapeHtmlAttr(
-          activity.details ||
-          activity.summary ||
-          "Sem informações adicionais cadastradas."
+          activity.details || activity.summary || "Sem informações adicionais cadastradas."
         )}</div>
       </section>
 
@@ -673,40 +663,32 @@ async function triggerActivityDownload(activity) {
       </section>
     `;
 
-    // 5. Hospedar temporariamente para renderização
+    // 5. Hospedar visível no viewport (atrás do modal) para o html2canvas capturar 100% sem corte
     const offscreenHost = document.createElement("div");
-
     offscreenHost.style.cssText = [
       "position:fixed",
       "left:0",
       "top:0",
-      "width:198mm",
+      "width:718px",
       "padding:0",
       "margin:0",
       "background:#ffffff",
-      "z-index:-1",
-      "pointer-events:none",
-      "opacity:1",
-      "transform:translateX(-200vw)"
+      "z-index:1",
+      "pointer-events:none"
     ].join(";");
 
     offscreenHost.appendChild(pdfWrapper);
     document.body.appendChild(offscreenHost);
 
     try {
-      // 6. Esperar fontes e fotografias carregarem
       if (document.fonts?.ready) {
         await document.fonts.ready;
       }
 
-      const pdfImages = Array.from(
-        pdfWrapper.querySelectorAll("img")
-      );
-
+      const pdfImages = Array.from(pdfWrapper.querySelectorAll("img"));
       await Promise.all(
         pdfImages.map(img => {
-          if (img.complete) return Promise.resolve();
-
+          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
           return new Promise(resolve => {
             img.onload = resolve;
             img.onerror = resolve;
@@ -714,74 +696,52 @@ async function triggerActivityDownload(activity) {
         })
       );
 
-      // 7. Gerar PDF A4
+      // Pequena pausa para garantir pintura do DOM antes da captura
+      await new Promise(r => setTimeout(r, 120));
+
       if (typeof window.html2pdf !== "function") {
         throw new Error("Biblioteca html2pdf não carregada.");
       }
 
       await window.html2pdf()
         .set({
-          margin: [6, 6, 6, 6],
-
+          margin: [10, 10, 10, 10],
           filename: pdfFileName,
-
-          image: {
-            type: "jpeg",
-            quality: 0.96
-          },
-
+          image: { type: "jpeg", quality: 0.95 },
           html2canvas: {
             scale: 2,
             useCORS: true,
             allowTaint: false,
             backgroundColor: "#ffffff",
-            logging: false,
             scrollX: 0,
             scrollY: 0,
-            windowWidth: Math.max(
-              document.documentElement.clientWidth,
-              900
-            )
+            width: 718,
+            windowWidth: 718
           },
-
           jsPDF: {
             unit: "mm",
             format: "a4",
             orientation: "portrait",
             compress: true
           },
-
           pagebreak: {
             mode: ["css", "legacy"],
-            avoid: [
-              ".pdf-header",
-              ".pdf-meta-grid",
-              ".pdf-meta-item",
-              ".pdf-photo"
-            ]
+            avoid: [".pdf-header", ".pdf-meta-grid", ".pdf-section", ".pdf-news", ".pdf-photo"]
           }
         })
         .from(pdfWrapper)
         .save();
-
     } finally {
       offscreenHost.remove();
     }
-
   } catch (error) {
     console.error("Erro ao gerar PDF:", error);
-
-    alert(
-      "Não foi possível gerar o PDF. " +
-      "Verifique se a biblioteca html2pdf está carregada."
-    );
-
+    alert("Não foi possível gerar o PDF. Verifique se a biblioteca html2pdf está carregada.");
   } finally {
     viewerDownloadBtn.disabled = false;
     viewerDownloadBtn.textContent = originalBtnText;
   }
 }
-
 
 viewerDownloadBtn.addEventListener("click", () => {
   triggerActivityDownload(currentViewerActivity);
@@ -811,13 +771,13 @@ function renderCards() {
 
     const hasMainPhoto = Boolean(item.mainPhoto && item.mainPhoto.trim());
     const heroMediaHtml = hasMainPhoto
-      ? `<img src="${escapeHtmlAttr(item.mainPhoto.trim())}" alt="${escapeHtmlAttr(item.title)}" class="card-hero-img" loading="lazy">`
+      ? `<img src="${escapeHtmlAttr(item.mainPhoto.trim())}" alt="${escapeHtmlAttr(item.title)}" class="card-hero-img" referrerpolicy="no-referrer" loading="lazy">`
       : `<span class="card-hero-placeholder">📷 Foto da Atividade</span>`;
 
     const miniSlots = Array.from({ length: 4 }, (_, idx) => {
       const photoUrl = (item.miniPhotos && item.miniPhotos[idx]) ? item.miniPhotos[idx].trim() : "";
       if (photoUrl) {
-        return `<div class="mini-photo-slot has-img"><img src="${escapeHtmlAttr(photoUrl)}" alt="Foto ${idx + 1} - ${escapeHtmlAttr(item.title)}" loading="lazy"></div>`;
+        return `<div class="mini-photo-slot has-img"><img src="${escapeHtmlAttr(photoUrl)}" alt="Foto ${idx + 1} - ${escapeHtmlAttr(item.title)}" referrerpolicy="no-referrer" loading="lazy"></div>`;
       }
       return `<div class="mini-photo-slot">Foto ${idx + 1}</div>`;
     }).join("");
