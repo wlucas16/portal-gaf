@@ -1,0 +1,412 @@
+/* =====================================================================
+   CONFIGURAÇÃO DE LEIS E DECRETOS (MÁXIMO 12 CARDS NA GRADE)
+   - bgImage: opcional. Coloque o caminho da imagem (ex: "./img/lei.jpg")
+     para aparecer atrás do ícone no plano de fundo do card.
+===================================================================== */
+const LAWS_CATALOG = [
+  {
+    id: 1,
+    icon: "📜",
+    bgImage: "",
+    tag: "LEI MUNICIPAL",
+    title: "Lei Municipal – Agricultura Familiar",
+    description: "Normas e diretrizes de fomento à agricultura familiar no município.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "lei-agricultura-familiar.pdf"
+  },
+  {
+    id: 2,
+    icon: "⚖️",
+    bgImage: "",
+    tag: "DECRETO",
+    title: "Decreto – Programa de Aquisição de Alimentos (PAA)",
+    description: "Regulamentação operacional e execução do PAA municipal.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "decreto-paa.pdf"
+  },
+  {
+    id: 3,
+    icon: "🚜",
+    bgImage: "",
+    tag: "DECRETO",
+    title: "Decreto – Patrulha Agrícola Mecanizada",
+    description: "Critérios de atendimento, uso de máquinas e serviços ao produtor.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "decreto-patrulha-agricola.pdf"
+  },
+  {
+    id: 4,
+    icon: "🛒",
+    bgImage: "",
+    tag: "LEGISLAÇÃO",
+    title: "Legislação – Feiras Livres e Hortas Urbanas",
+    description: "Regras de funcionamento, espaços públicos e comércio local.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "legislacao-feiras-hortas.pdf"
+  },
+  {
+    id: 5,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 05",
+    title: "Lei / Decreto 05 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-05.pdf"
+  },
+  {
+    id: 6,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 06",
+    title: "Lei / Decreto 06 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-06.pdf"
+  },
+  {
+    id: 7,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 07",
+    title: "Lei / Decreto 07 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-07.pdf"
+  },
+  {
+    id: 8,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 08",
+    title: "Lei / Decreto 08 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-08.pdf"
+  },
+  {
+    id: 9,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 09",
+    title: "Lei / Decreto 09 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-09.pdf"
+  },
+  {
+    id: 10,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 10",
+    title: "Lei / Decreto 10 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-10.pdf"
+  },
+  {
+    id: 11,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 11",
+    title: "Lei / Decreto 11 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-11.pdf"
+  },
+  {
+    id: 12,
+    icon: "📄",
+    bgImage: "",
+    tag: "CARD 12",
+    title: "Lei / Decreto 12 – Em branco / Editar",
+    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
+    accessUrl: "",
+    fileUrl: "",
+    downloadName: "norma-12.pdf"
+  }
+];
+
+const GRID_CARDS = LAWS_CATALOG.slice(0, 12);
+
+const cardsGridEl = document.getElementById("lawsCardsGrid");
+const titleListEl = document.getElementById("lawsTitleList");
+const searchInputEl = document.getElementById("titleSearchInput");
+
+/* VISUALIZADOR MENOR SOBREPOSTO */
+const viewerModalEl = document.getElementById("docViewerModal");
+const viewerIframeEl = document.getElementById("viewerIframe");
+const viewerTitleEl = document.getElementById("viewerDocTitle");
+const viewerSubtitleEl = document.getElementById("viewerDocSubtitle");
+const viewerDownloadBtn = document.getElementById("viewerDownloadBtn");
+const viewerCloseBtn = document.getElementById("viewerCloseBtn");
+
+let currentViewerItem = null;
+
+function buildPlaceholderPreviewHtml(item) {
+  const safeTitle = String(item.title || "Documento").replace(/</g, "&lt;");
+  const safeDesc = String(item.description || "Conteúdo disponível para edição futura.").replace(/</g, "&lt;");
+  return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><style>
+    body{font-family:Arial,Helvetica,sans-serif;background:#f8fafc;color:#1e293b;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:24px;text-align:center;}
+    .box{max-width:460px;background:#fff;border:1px solid #e2e8f0;border-top:4px solid #283587;border-radius:12px;padding:28px;}
+    h2{color:#283587;font-size:18px;margin-bottom:8px;}
+    p{color:#64748b;font-size:13px;line-height:1.5;}
+  </style></head><body><div class="box"><h2>${safeTitle}</h2><p>${safeDesc}</p></div></body></html>`;
+}
+
+function positionViewerInViewport() {
+  let offsetTop = 24;
+  try {
+    if (window.self !== window.top && window.frameElement) {
+      const parentWin = window.parent;
+      const frameRect = window.frameElement.getBoundingClientRect();
+      const visibleTopInFrame = Math.max(0, -frameRect.top);
+      const viewportHeight = parentWin.innerHeight || window.innerHeight || 700;
+      offsetTop = Math.max(16, visibleTopInFrame + Math.min(40, viewportHeight * 0.06));
+    }
+  } catch (e) {
+    offsetTop = 24;
+  }
+  viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
+}
+
+function loadFrameWithFallback(url, fallbackItem) {
+  viewerIframeEl.removeAttribute("srcdoc");
+  viewerIframeEl.src = url;
+
+  if (window.location.protocol !== "file:") {
+    fetch(url)
+      .then(res => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(html => {
+        if (currentViewerItem && currentViewerItem.fileUrl === url && html) {
+          const baseTag = `<base href="${new URL(url, window.location.href).href}">`;
+          const injectedHtml = html.includes("<head>")
+            ? html.replace("<head>", `<head>${baseTag}`)
+            : `${baseTag}${html}`;
+          viewerIframeEl.removeAttribute("src");
+          viewerIframeEl.srcdoc = injectedHtml;
+        }
+      })
+      .catch(() => {});
+  } else {
+    viewerIframeEl.onerror = () => {
+      viewerIframeEl.removeAttribute("src");
+      viewerIframeEl.srcdoc = buildPlaceholderPreviewHtml(fallbackItem);
+    };
+  }
+}
+
+function openDocumentViewer(item) {
+  if (!item || !viewerModalEl) return;
+
+  currentViewerItem = item;
+  viewerTitleEl.textContent = item.title || "Visualização do Documento";
+  viewerSubtitleEl.textContent = item.fileUrl
+    ? `Arquivo: ${item.fileUrl}`
+    : "Pré-visualização reservada para edição";
+
+  positionViewerInViewport();
+
+  if (item.fileUrl) {
+    loadFrameWithFallback(item.fileUrl, item);
+  } else {
+    viewerIframeEl.removeAttribute("src");
+    viewerIframeEl.srcdoc = buildPlaceholderPreviewHtml(item);
+  }
+
+  viewerModalEl.classList.add("open");
+  viewerModalEl.scrollTop = 0;
+}
+
+function closeDocumentViewer() {
+  if (!viewerModalEl) return;
+  viewerModalEl.classList.remove("open");
+  viewerIframeEl.removeAttribute("srcdoc");
+  viewerIframeEl.src = "about:blank";
+  currentViewerItem = null;
+}
+
+function triggerDownload(item) {
+  if (!item) return;
+
+  if (item.fileUrl) {
+    const link = document.createElement("a");
+    link.href = item.fileUrl;
+    link.download = item.downloadName || item.fileUrl.split("/").pop() || "documento.pdf";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    return;
+  }
+
+  const content = `${item.title}\n\n${item.description}\n`;
+  const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${item.downloadName || "documento"}.txt`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+viewerDownloadBtn.addEventListener("click", () => {
+  triggerDownload(currentViewerItem);
+});
+
+viewerCloseBtn.addEventListener("click", closeDocumentViewer);
+
+viewerModalEl.addEventListener("click", event => {
+  if (event.target === viewerModalEl) {
+    closeDocumentViewer();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && viewerModalEl.classList.contains("open")) {
+    closeDocumentViewer();
+  }
+});
+
+function escapeCssUrl(url) {
+  return String(url).replace(/"/g, "%22");
+}
+
+/* RENDERIZAR OS 12 CARDS (4 POR FILA) */
+function renderCards() {
+  cardsGridEl.innerHTML = "";
+
+  GRID_CARDS.forEach(item => {
+    const isEmptySlot = !item.accessUrl && !item.fileUrl;
+    const hasBg = Boolean(item.bgImage && item.bgImage.trim());
+    const card = document.createElement("article");
+    card.className = "law-card";
+
+    const previewClasses = ["card-preview"];
+    if (isEmptySlot && !hasBg) previewClasses.push("placeholder");
+    if (hasBg) previewClasses.push("has-bg-image");
+
+    const previewStyle = hasBg
+      ? ` style="background-image: url(&quot;${escapeCssUrl(item.bgImage.trim())}&quot;);"`
+      : "";
+
+    const accessControl = item.accessUrl
+      ? `<a href="${item.accessUrl}" target="_blank" rel="noopener noreferrer" class="btn-action primary">Acessar</a>`
+      : `<button type="button" class="btn-action primary" disabled title="Configure accessUrl para habilitar">Acessar</button>`;
+
+    card.innerHTML = `
+      <div class="${previewClasses.join(" ")}"${previewStyle}>
+        <span class="card-tag">${item.tag || "NORMA"}</span>
+        <div class="card-icon" aria-hidden="true">${item.icon || "📜"}</div>
+      </div>
+      <div class="card-body">
+        <div class="card-title-area">
+          <h3>${item.title}</h3>
+          <p>${item.description || ""}</p>
+        </div>
+        <div class="card-actions">
+          ${accessControl}
+          <button type="button" class="btn-action btn-open-viewer" data-id="${item.id}">Visualizar</button>
+        </div>
+      </div>
+    `;
+
+    cardsGridEl.appendChild(card);
+  });
+
+  cardsGridEl.querySelectorAll(".btn-open-viewer").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const found = GRID_CARDS.find(r => r.id === Number(btn.dataset.id));
+      if (found) openDocumentViewer(found);
+    });
+  });
+}
+
+/* RENDERIZAR LISTA DE TÍTULOS COM BUSCA */
+function renderTitleList(filterText = "") {
+  const query = filterText.trim().toLocaleLowerCase("pt-BR");
+  const matches = LAWS_CATALOG.filter(item =>
+    item.title.toLocaleLowerCase("pt-BR").includes(query)
+  );
+
+  titleListEl.innerHTML = "";
+
+  if (matches.length === 0) {
+    titleListEl.innerHTML = `<li class="empty-list">Nenhum título encontrado para "${filterText}".</li>`;
+    notifyParentHeight();
+    return;
+  }
+
+  matches.forEach(item => {
+    const li = document.createElement("li");
+    li.className = "title-list-item";
+
+    const accessBtn = item.accessUrl
+      ? `<a href="${item.accessUrl}" target="_blank" rel="noopener noreferrer" class="mini-btn">Acessar</a>`
+      : "";
+
+    li.innerHTML = `
+      <div class="item-info">
+        <span class="item-title">${item.icon || "📜"} ${item.title}</span>
+        <span class="item-sub">${item.tag || "Norma"}</span>
+      </div>
+      <div class="item-btns">
+        ${accessBtn}
+        <button type="button" class="mini-btn list-view-btn" data-id="${item.id}">Visualizar</button>
+      </div>
+    `;
+
+    titleListEl.appendChild(li);
+  });
+
+  titleListEl.querySelectorAll(".list-view-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const found = LAWS_CATALOG.find(r => r.id === Number(btn.dataset.id));
+      if (found) openDocumentViewer(found);
+    });
+  });
+
+  notifyParentHeight();
+}
+
+searchInputEl.addEventListener("input", e => {
+  renderTitleList(e.target.value);
+});
+
+/* COMUNICAÇÃO COM O INDEX.HTML PARA AJUSTAR ALTURA DO IFRAME */
+function notifyParentHeight() {
+  if (window.parent && window.parent !== window) {
+    const height = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight
+    );
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: height
+    }, "*");
+  }
+}
+
+renderCards();
+renderTitleList("");
+
+window.addEventListener("load", () => {
+  notifyParentHeight();
+  setTimeout(notifyParentHeight, 300);
+});
+window.addEventListener("resize", notifyParentHeight);

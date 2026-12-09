@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leis e Decretos | Portal GAF - Campo Grande/MS</title>
+<link rel="stylesheet" href="./style_leis_decretos.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- CABEÇALHO -->
+  <header class="header-banner">
+    <div>
+      <small>SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</small>
+      <h1>Leis e Decretos</h1>
+      <p>Consulte ou visualize leis, decretos e normas institucionais em janela compacta com opção de download, e use a busca abaixo para encontrar por título.</p>
+    </div>
+    <div class="header-meta">
+      Grade: até 12 cards (4 por linha)
+    </div>
+  </header>
+
+  <!-- GRADE DE CARDS (MÁXIMO 12 CARDS, 4 POR FILA) -->
+  <div class="section-heading">
+    <h2>Leis e Decretos em Cards</h2>
+    <span>4 cards por linha • Máximo de 12 cards</span>
+  </div>
+
+  <section class="cards-grid" id="lawsCardsGrid" aria-label="Grade de leis e decretos"></section>
+
+  <!-- LISTA DE TÍTULOS COM BUSCA -->
+  <section class="list-panel" aria-label="Lista de títulos e busca">
+    <div class="list-header">
+      <h2>Lista de Títulos</h2>
+      <div class="search-wrapper">
+        <span class="search-icon">⌕</span>
+        <input type="search" id="titleSearchInput" placeholder="Buscar por título da lei ou decreto..." aria-label="Buscar por título da lei ou decreto">
+      </div>
+    </div>
+
+    <ul class="title-list" id="lawsTitleList"></ul>
+  </section>
+
+</div>
+
+<!-- JANELA MENOR SOBREPOSTA PARA VISUALIZAR E BAIXAR -->
+<div class="viewer-backdrop" id="docViewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerDocTitle">
+  <div class="viewer-window">
+    <div class="viewer-topbar">
+      <div class="viewer-title-wrap">
+        <h3 id="viewerDocTitle">Visualização do Documento</h3>
+        <span id="viewerDocSubtitle">Documento do Portal GAF</span>
+      </div>
+      <div class="viewer-controls">
+        <button type="button" class="btn-download" id="viewerDownloadBtn">⬇ Baixar</button>
+        <button type="button" class="btn-close-viewer" id="viewerCloseBtn">✕ Fechar</button>
+      </div>
+    </div>
+    <div class="viewer-stage">
+      <iframe id="viewerIframe" class="viewer-frame" title="Visualizador de documento"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="./script_leis_decretos.js" defer></script>
+</body>
+</html>
