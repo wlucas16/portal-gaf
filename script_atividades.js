@@ -1,13 +1,14 @@
+
 /* =====================================================================
    CONFIGURAÇÃO DE ATIVIDADES (ATÉ 12 CARDS, 4 POR FILA)
    As fotos são inseridas diretamente via <img src="...">:
    - mainPhoto: URL/caminho da foto principal do card
    - miniPhotos: array de até 4 URLs/caminhos de fotos menores
-   - date: data da atividade (ex: "04/12/2026")
+   - date: data da atividade
    - location / team: local e equipe responsável
-   - details: informações relevantes exibidas na janela menor e no download
-   - externalNews: { title, sourceName, url } quando publicada em outra fonte
-   - accessUrl / downloadName: link de acesso e nome do arquivo ao baixar
+   - details: informações exibidas na janela e no download
+   - externalNews: { title, sourceName, url }
+   - accessUrl / downloadName: link e nome do arquivo ao baixar
 ===================================================================== */
 const ACTIVITIES_CATALOG = [
   {
@@ -37,7 +38,12 @@ const ACTIVITIES_CATALOG = [
     location: "Base Operacional GAF / SEMADES",
     team: "Logística e Gestão PAA",
     mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-4.jpeg",
-    miniPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-2-1024x768.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Josefa-Pinto-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Tatiane-Rodrigues-dos-Santos-1024x682.jpeg", ""],
+    miniPhotos: [
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-2-1024x768.jpeg",
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Josefa-Pinto-1024x682.jpeg",
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Tatiane-Rodrigues-dos-Santos-1024x682.jpeg",
+      ""
+    ],
     summary: "Consolidação de planilhas, cronograma de entregas e acompanhamento de agricultores.",
     details: "Revisão do cronograma de entregas do Programa de Aquisição de Alimentos, conferência de quantidades por produtor e organização das rotas de abastecimento das unidades socioassistenciais.",
     externalNews: {
@@ -78,18 +84,14 @@ const ACTIVITIES_CATALOG = [
     miniPhotos: ["", "", "", ""],
     summary: "Programação de horas-máquina, horímetro e atendimentos aos produtores.",
     details: "Alinhamento da escala de serviços de gradeação com operadores, validação de horímetros e priorização de atendimentos conforme ordem e viabilidade técnica.",
-    externalNews: {
-      title: "",
-      sourceName: "",
-      url: ""
-    },
+    externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "./relatorio-gradeacao-trator.html",
     downloadName: "atividade-04-gradeacao-trator.pdf"
   },
-  {
-    id: 5,
-    tag: "ATIVIDADE 05",
-    title: "Atividade 05 – Em branco / Editar",
+  ...Array.from({ length: 8 }, (_, i) => ({
+    id: i + 5,
+    tag: `ATIVIDADE ${String(i + 5).padStart(2, "0")}`,
+    title: `Atividade ${String(i + 5).padStart(2, "0")} – Em branco / Editar`,
     date: "--/--/2026",
     location: "A definir",
     team: "GAF / SEMADES",
@@ -99,113 +101,8 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-05.pdf"
-  },
-  {
-    id: 6,
-    tag: "ATIVIDADE 06",
-    title: "Atividade 06 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-06.pdf"
-  },
-  {
-    id: 7,
-    tag: "ATIVIDADE 07",
-    title: "Atividade 07 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-07.pdf"
-  },
-  {
-    id: 8,
-    tag: "ATIVIDADE 08",
-    title: "Atividade 08 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-08.pdf"
-  },
-  {
-    id: 9,
-    tag: "ATIVIDADE 09",
-    title: "Atividade 09 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-09.pdf"
-  },
-  {
-    id: 10,
-    tag: "ATIVIDADE 10",
-    title: "Atividade 10 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-10.pdf"
-  },
-  {
-    id: 11,
-    tag: "ATIVIDADE 11",
-    title: "Atividade 11 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-11.pdf"
-  },
-  {
-    id: 12,
-    tag: "ATIVIDADE 12",
-    title: "Atividade 12 – Em branco / Editar",
-    date: "--/--/2026",
-    location: "A definir",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: "atividade-12.pdf"
-  }
+    downloadName: `atividade-${String(i + 5).padStart(2, "0")}.pdf`
+  }))
 ];
 
 const GRID_ACTIVITIES = ACTIVITIES_CATALOG.slice(0, 12);
@@ -251,6 +148,47 @@ function slugifyFileName(text) {
 
 function positionViewerInViewport() {
   let offsetTop = 24;
+
+  try {
+    if (window.self !== window.top && window.frameElement) {
+      const parentWin = window.parent;
+      const frameRect = window.frameElement.getBoundingClientRect();
+      const visibleTopInFrame = Math.max(0, -frameRect.top);
+      const viewportHeight = parentWin.innerHeight || window.innerHeight || 700;
+
+      offsetTop = Math.max(
+        16,
+        visibleTopInFrame + Math.min(40, viewportHeight * 0.06)
+      );
+    }
+  } catch (error) {
+    console.warn("Não foi possível calcular a posição do visualizador.", error);
+  }
+
+  if (viewerModalEl) {
+    viewerModalEl.style.setProperty("--viewer-offset-top", `${offsetTop}px`);
+  }
+}
+
+function escapeHtmlAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function slugifyFileName(text) {
+  return String(text || "noticia-atividade")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "noticia-atividade";
+}
+
+function positionViewerInViewport() {
+  let offsetTop = 24;
   try {
     if (window.self !== window.top && window.frameElement) {
       const parentWin = window.parent;
@@ -265,90 +203,94 @@ function positionViewerInViewport() {
   viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
 }
 
-/* =====================================================================
-   CONVERSÃO DE IMAGEM PARA DATA URL (COM FALLBACK DE PROXY CORS)
-   Quando o servidor da imagem externa (ex: cdn.campogrande.ms.gov.br)
-   não envia Access-Control-Allow-Origin, o fetch/canvas direto falha
-   e o html2canvas deixa a foto em branco no PDF.
-   Esta função tenta:
-   1) fetch direto (CORS)
-   2) proxy público de leitura de imagem (weserv.nl / corsproxy)
-   3) canvas com crossOrigin="anonymous"
-   Retorna DataURL em base64 para embutir direto no PDF, ou null se falhar.
-===================================================================== */
-function blobToDataUrl(blob) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      if (typeof reader.result === "string" && reader.result.startsWith("data:image/")) {
-        resolve(reader.result);
-      } else {
-        reject(new Error("Invalid DataURL"));
-      }
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
-}
-
-async function fetchImageAsDataUrl(url) {
-  const response = await fetch(url, { mode: "cors", cache: "force-cache" });
-  if (!response.ok) throw new Error("HTTP " + response.status);
-  const blob = await response.blob();
-  if (!blob.type.startsWith("image/") && blob.size === 0) {
-    throw new Error("Not an image");
-  }
-  return await blobToDataUrl(blob);
-}
-
+/* Carrega a imagem e converte para DataURL antes de enviar ao html2canvas.
+   Imagens externas precisam permitir CORS no servidor de origem. */
 async function resolveImageToDataUrl(src) {
   if (!src || !String(src).trim()) return "";
+
   const cleanSrc = String(src).trim();
   if (cleanSrc.startsWith("data:image/")) return cleanSrc;
 
-  let absUrl = cleanSrc;
+  const absUrl = new URL(cleanSrc, window.location.href).href;
+
+  // Primeiro tenta buscar como Blob.
   try {
-    absUrl = new URL(cleanSrc, window.location.href).href;
-  } catch (e) {
-    absUrl = cleanSrc;
-  }
+    const response = await fetch(absUrl, {
+      mode: "cors",
+      credentials: "omit",
+      cache: "force-cache"
+    });
 
-  // Lista de tentativas (direto + proxies CORS seguros para imagens públicas)
-  const encodedNoProtocol = absUrl.replace(/^https?:\/\//i, "");
-  const candidates = [
-    absUrl,
-    `https://images.weserv.nl/?url=${encodeURIComponent(encodedNoProtocol)}&output=jpg&q=90`,
-    `https://corsproxy.io/?${encodeURIComponent(absUrl)}`
-  ];
+    if (!response.ok || response.type === "opaque") {
+      throw new Error(`Resposta de imagem inválida: ${response.status}`);
+    }
 
-  for (const candidateUrl of candidates) {
+    const blob = await response.blob();
+    if (!blob.type.startsWith("image/")) {
+      throw new Error("O endereço não retornou um arquivo de imagem.");
+    }
+
+    const dataUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
+      reader.onerror = () => reject(new Error("Falha ao converter imagem."));
+      reader.readAsDataURL(blob);
+    });
+
+    if (!dataUrl) throw new Error("Imagem convertida vazia.");
+    return dataUrl;
+  } catch (fetchError) {
+    // Segunda tentativa: Image + canvas, também exigindo CORS.
     try {
-      const dataUrl = await fetchImageAsDataUrl(candidateUrl);
-      if (dataUrl) return dataUrl;
-    } catch (e) {
-      // tenta o próximo candidato
+      const dataUrl = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            if (!img.naturalWidth || !img.naturalHeight) {
+              throw new Error("Imagem sem dimensões válidas.");
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) throw new Error("Não foi possível criar o canvas.");
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/jpeg", 0.92));
+          } catch (error) {
+            reject(error);
+          }
+        };
+        img.onerror = () => reject(new Error("Não foi possível carregar a imagem."));
+        img.src = absUrl;
+      });
+      return dataUrl;
+    } catch (imageError) {
+      console.error("Imagem não pôde ser incorporada ao PDF:", absUrl, imageError);
+      return "";
     }
   }
+}
 
-  // Última tentativa via Image + Canvas
-  return await new Promise(resolve => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth || img.width || 400;
-        canvas.height = img.naturalHeight || img.height || 300;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL("image/jpeg", 0.92));
-      } catch (e) {
-        resolve("");
-      }
-    };
-    img.onerror = () => resolve("");
-    img.src = absUrl;
-  });
+/* Confirma que o navegador decodificou a imagem antes da captura. */
+async function waitForPdfImage(img) {
+  img.loading = "eager";
+  img.decoding = "sync";
+
+  if (typeof img.decode === "function") {
+    try {
+      await img.decode();
+    } catch (error) {
+      // A validação abaixo identifica imagens realmente inválidas.
+    }
+  } else if (!img.complete) {
+    await new Promise(resolve => {
+      img.onload = resolve;
+      img.onerror = resolve;
+    });
+  }
+
+  return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
 }
 
 function openActivityViewer(activity) {
@@ -382,12 +324,20 @@ function openActivityViewer(activity) {
 
   viewerGalleryGridEl.innerHTML = "";
   const photosToShow = [];
+
   if (activity.mainPhoto && activity.mainPhoto.trim()) {
-    photosToShow.push({ src: activity.mainPhoto.trim(), alt: `Foto principal - ${activity.title}` });
+    photosToShow.push({
+      src: activity.mainPhoto.trim(),
+      alt: `Foto principal - ${activity.title}`
+    });
   }
+
   (activity.miniPhotos || []).forEach((p, idx) => {
     if (p && p.trim()) {
-      photosToShow.push({ src: p.trim(), alt: `Foto ${idx + 1} - ${activity.title}` });
+      photosToShow.push({
+        src: p.trim(),
+        alt: `Foto ${idx + 1} - ${activity.title}`
+      });
     }
   });
 
@@ -402,7 +352,7 @@ function openActivityViewer(activity) {
     photosToShow.forEach(ph => {
       const box = document.createElement("div");
       box.className = "viewer-gallery-thumb";
-      box.innerHTML = `<img src="${escapeHtmlAttr(ph.src)}" alt="${escapeHtmlAttr(ph.alt)}" referrerpolicy="no-referrer" loading="lazy">`;
+      box.innerHTML = `<img src="${escapeHtmlAttr(ph.src)}" alt="${escapeHtmlAttr(ph.alt)}" loading="lazy">`;
       viewerGalleryGridEl.appendChild(box);
     });
   }
@@ -418,9 +368,8 @@ function closeActivityViewer() {
   currentViewerActivity = null;
 }
 
-/* ============================================================
-   GERAR PDF A4 — COM FOTOS EMBUTIDAS EM BASE64 E AJUSTE DE PÁGINA
-============================================================ */
+/* BAIXAR FICHA AJUSTADA À PÁGINA DO PDF COM FOTOS */
+
 async function triggerActivityDownload(activity) {
   if (!activity) return;
 
@@ -428,54 +377,69 @@ async function triggerActivityDownload(activity) {
   const originalBtnText = viewerDownloadBtn.textContent;
 
   viewerDownloadBtn.disabled = true;
-  viewerDownloadBtn.textContent = "⏳ Carregando fotos e PDF...";
+  viewerDownloadBtn.textContent = "⏳ Gerando PDF...";
 
   const newsUrl = activity.externalNews?.url?.trim() || "";
   const newsTitle = activity.externalNews?.title?.trim() || "";
   const newsSource = activity.externalNews?.sourceName?.trim() || "";
 
   try {
-    // 1. Coletar URLs das fotos e converter todas para DataURL (Base64)
+    // 1. Preparar fotografias
     const rawPhotos = [];
+
     if (activity.mainPhoto?.trim()) {
       rawPhotos.push(activity.mainPhoto.trim());
     }
+
     (activity.miniPhotos || []).forEach(photo => {
       if (photo?.trim()) rawPhotos.push(photo.trim());
     });
 
-    const resolvedPhotos = await Promise.all(
-      rawPhotos.map(src => resolveImageToDataUrl(src))
+    const photoResults = await Promise.all(
+      rawPhotos.map(async (src, index) => ({
+        index,
+        original: src,
+        dataUrl: await resolveImageToDataUrl(src)
+      }))
     );
 
-    const validPhotos = resolvedPhotos.filter(Boolean);
+    const resolvedPhotos = photoResults.filter(photo => photo.dataUrl);
+    const failedPhotos = photoResults.length - resolvedPhotos.length;
 
-    // 2. Montar galeria (2 colunas quando houver fotos, para ficarem nítidas no A4)
-    const galleryHtml = validPhotos.length
-      ? validPhotos.map((dataUrl, i) => `
+    // 2. Montar galeria apenas com imagens efetivamente incorporadas.
+    const galleryHtml = resolvedPhotos.length
+      ? resolvedPhotos.map((photo, i) => `
           <div class="pdf-photo">
-            <img src="${dataUrl}" alt="Foto ${i + 1}">
+            <img src="${escapeHtmlAttr(photo.dataUrl)}" alt="Foto ${i + 1}" crossorigin="anonymous">
           </div>
-        `).join("")
+        `).join("") + (failedPhotos ? `
+          <div class="pdf-photo pdf-photo-empty">
+            ${failedPhotos} foto(s) não puderam ser carregadas
+          </div>
+        ` : "")
       : [1, 2, 3, 4].map(n => `
           <div class="pdf-photo pdf-photo-empty">
-            Foto ${n}
+            Foto ${n} não disponível
           </div>
         `).join("");
 
-    // 3. Notícia externa
-    const newsSectionHtml = (newsUrl || newsTitle || newsSource)
-      ? `
-        <section class="pdf-news">
-          <strong>Publicada em outra fonte:</strong>
-          ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
-          ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
-          ${newsUrl ? `<div class="pdf-url">Link: ${escapeHtmlAttr(newsUrl)}</div>` : ""}
-        </section>
-      `
-      : "";
+    // 3. Informações de notícia externa
+    const newsSectionHtml =
+      (newsUrl || newsTitle || newsSource)
+        ? `
+          <section class="pdf-news">
+            <strong>Publicada em outra fonte:</strong>
+            ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
+            ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
+            ${newsUrl
+              ? `<div class="pdf-url">Link: ${escapeHtmlAttr(newsUrl)}</div>`
+              : ""}
+          </section>
+        `
+        : "";
 
-    // 4. Criar documento dimensionado exatamente para A4 (190mm úteis com margens de 10mm)
+    // A4 = 210 mm. Margens de 6 mm = 198 mm úteis.
+
     const pdfWrapper = document.createElement("div");
     pdfWrapper.className = "pdf-document";
 
@@ -487,121 +451,142 @@ async function triggerActivityDownload(activity) {
         }
 
         .pdf-document {
-          width: 718px;
-          max-width: 718px;
+          width: 198mm;
+          max-width: 198mm;
           margin: 0;
           padding: 0;
           background: #ffffff;
           color: #252b40;
           font-family: Arial, Helvetica, sans-serif;
-          font-size: 13px;
-          line-height: 1.45;
+          font-size: 10pt;
+          line-height: 1.4;
+          overflow-wrap: anywhere;
+          word-break: normal;
+        }
+
+        .pdf-document img {
+          max-width: 100%;
         }
 
         .pdf-header {
           border: 1px solid #e3e5ed;
           border-top: 4px solid #283587;
-          border-radius: 10px;
-          padding: 14px 16px;
-          margin-bottom: 12px;
+          border-radius: 8px;
+          padding: 5mm;
+          margin-bottom: 4mm;
+          break-inside: avoid;
+          page-break-inside: avoid;
         }
 
         .pdf-brand {
-          font-size: 10px;
+          font-size: 8pt;
           font-weight: bold;
           color: #747b8c;
-          letter-spacing: 0.5px;
-          margin-bottom: 4px;
+          margin-bottom: 2mm;
         }
 
         .pdf-header h1 {
-          font-size: 18px;
-          line-height: 1.25;
+          font-size: 16pt;
+          line-height: 1.2;
           color: #283587;
-          margin: 0 0 4px;
+          margin: 0 0 2mm;
+          overflow-wrap: anywhere;
         }
 
         .pdf-subtitle {
-          font-size: 11px;
+          font-size: 9pt;
           color: #747b8c;
         }
 
         .pdf-meta-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 10px;
-          margin-bottom: 12px;
+          gap: 3mm;
+          margin-bottom: 4mm;
+          break-inside: avoid;
+          page-break-inside: avoid;
         }
 
         .pdf-meta-item {
-          padding: 10px 12px;
+          min-width: 0;
+          padding: 3mm;
           border: 1px solid #e3e5ed;
-          border-radius: 8px;
+          border-radius: 6px;
           background: #f8fafc;
+          overflow-wrap: anywhere;
+          break-inside: avoid;
+          page-break-inside: avoid;
         }
 
         .pdf-meta-label {
-          font-size: 9px;
+          font-size: 7pt;
           font-weight: bold;
           color: #747b8c;
           text-transform: uppercase;
-          margin-bottom: 3px;
+          margin-bottom: 1mm;
         }
 
         .pdf-meta-value {
-          font-size: 12px;
+          font-size: 9pt;
           font-weight: bold;
-          color: #252b40;
+          overflow-wrap: anywhere;
         }
 
         .pdf-section {
           border: 1px solid #e3e5ed;
-          border-radius: 8px;
-          padding: 12px 14px;
-          margin-bottom: 12px;
-          background: #ffffff;
+          border-radius: 6px;
+          padding: 4mm;
+          margin-bottom: 4mm;
+          min-width: 0;
+          max-width: 100%;
         }
 
         .pdf-section h2 {
           color: #283587;
-          font-size: 13px;
-          margin: 0 0 6px;
+          font-size: 10pt;
+          margin: 0 0 2mm;
         }
 
         .pdf-details {
-          font-size: 12px;
+          font-size: 9pt;
           line-height: 1.5;
           white-space: pre-wrap;
+          overflow-wrap: anywhere;
+          word-break: normal;
         }
 
         .pdf-news {
           background: #e9ecf9;
           border: 1px solid #c7d2fe;
-          border-radius: 8px;
-          padding: 10px 12px;
-          margin-bottom: 12px;
+          border-radius: 6px;
+          padding: 3mm 4mm;
+          margin-bottom: 4mm;
           color: #1c2869;
-          font-size: 11.5px;
+          font-size: 8.5pt;
+          overflow-wrap: anywhere;
         }
 
         .pdf-url {
-          margin-top: 4px;
-          word-break: break-all;
-          color: #283587;
+          margin-top: 1.5mm;
+          overflow-wrap: anywhere;
+          word-break: break-word;
         }
 
         .pdf-photo-grid {
           display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 10px;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 3mm;
         }
 
         .pdf-photo {
-          height: 165px;
+          min-width: 0;
+          height: 32mm;
           border: 1px solid #e3e5ed;
-          border-radius: 8px;
+          border-radius: 5px;
           overflow: hidden;
           background: #f8fafc;
+          break-inside: avoid;
+          page-break-inside: avoid;
         }
 
         .pdf-photo img {
@@ -612,12 +597,18 @@ async function triggerActivityDownload(activity) {
         }
 
         .pdf-photo-empty {
-          height: 90px;
           display: flex;
           align-items: center;
           justify-content: center;
           color: #747b8c;
-          font-size: 11px;
+          font-size: 8pt;
+        }
+
+        @media print {
+          .pdf-document {
+            width: 198mm;
+            max-width: 198mm;
+          }
         }
       </style>
 
@@ -625,31 +616,44 @@ async function triggerActivityDownload(activity) {
         <div class="pdf-brand">
           SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR (PORTAL GAF)
         </div>
+
         <h1>${escapeHtmlAttr(activity.title)}</h1>
+
         <div class="pdf-subtitle">
-          Data: ${escapeHtmlAttr(activity.date || "--/--/2026")} • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}
+          Data: ${escapeHtmlAttr(activity.date || "--/--/2026")}
+          • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}
         </div>
       </header>
 
       <section class="pdf-meta-grid">
         <div class="pdf-meta-item">
           <div class="pdf-meta-label">Data da Atividade</div>
-          <div class="pdf-meta-value">${escapeHtmlAttr(activity.date || "--/--/2026")}</div>
+          <div class="pdf-meta-value">
+            ${escapeHtmlAttr(activity.date || "--/--/2026")}
+          </div>
         </div>
+
         <div class="pdf-meta-item">
           <div class="pdf-meta-label">Local / Região</div>
-          <div class="pdf-meta-value">${escapeHtmlAttr(activity.location || "Não informado")}</div>
+          <div class="pdf-meta-value">
+            ${escapeHtmlAttr(activity.location || "Não informado")}
+          </div>
         </div>
+
         <div class="pdf-meta-item">
           <div class="pdf-meta-label">Equipe Responsável</div>
-          <div class="pdf-meta-value">${escapeHtmlAttr(activity.team || "GAF / SEMADES")}</div>
+          <div class="pdf-meta-value">
+            ${escapeHtmlAttr(activity.team || "GAF / SEMADES")}
+          </div>
         </div>
       </section>
 
       <section class="pdf-section">
         <h2>Informações Relevantes</h2>
         <div class="pdf-details">${escapeHtmlAttr(
-          activity.details || activity.summary || "Sem informações adicionais cadastradas."
+          activity.details ||
+          activity.summary ||
+          "Sem informações adicionais cadastradas."
         )}</div>
       </section>
 
@@ -663,17 +667,18 @@ async function triggerActivityDownload(activity) {
       </section>
     `;
 
-    // 5. Hospedar visível no viewport (atrás do modal) para o html2canvas capturar 100% sem corte
+    // 5. Hospedar temporariamente para renderização
     const offscreenHost = document.createElement("div");
+
     offscreenHost.style.cssText = [
-      "position:fixed",
-      "left:0",
+      "position:absolute",
+      "left:-10000px",
       "top:0",
-      "width:718px",
+      "width:198mm",
       "padding:0",
       "margin:0",
       "background:#ffffff",
-      "z-index:1",
+      "z-index:-1",
       "pointer-events:none"
     ].join(";");
 
@@ -681,42 +686,45 @@ async function triggerActivityDownload(activity) {
     document.body.appendChild(offscreenHost);
 
     try {
+      // 6. Esperar fontes e fotografias carregarem
       if (document.fonts?.ready) {
         await document.fonts.ready;
       }
 
       const pdfImages = Array.from(pdfWrapper.querySelectorAll("img"));
-      await Promise.all(
-        pdfImages.map(img => {
-          if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-          return new Promise(resolve => {
-            img.onload = resolve;
-            img.onerror = resolve;
-          });
-        })
-      );
+      const imageChecks = await Promise.all(pdfImages.map(waitForPdfImage));
+      const failedRenderImages = imageChecks.filter(ok => !ok).length;
 
-      // Pequena pausa para garantir pintura do DOM antes da captura
-      await new Promise(r => setTimeout(r, 120));
+      if (failedRenderImages) {
+        console.warn(`${failedRenderImages} imagem(ns) não foram decodificadas para o PDF.`);
+      }
 
+      // 7. Gerar PDF A4
       if (typeof window.html2pdf !== "function") {
         throw new Error("Biblioteca html2pdf não carregada.");
       }
 
       await window.html2pdf()
         .set({
-          margin: [10, 10, 10, 10],
+          margin: [6, 6, 6, 6],
           filename: pdfFileName,
-          image: { type: "jpeg", quality: 0.95 },
+          image: {
+            type: "jpeg",
+            quality: 0.96
+          },
           html2canvas: {
             scale: 2,
             useCORS: true,
             allowTaint: false,
+            imageTimeout: 30000,
             backgroundColor: "#ffffff",
+            logging: false,
             scrollX: 0,
             scrollY: 0,
-            width: 718,
-            windowWidth: 718
+            windowWidth: Math.max(
+              document.documentElement.clientWidth,
+              900
+            )
           },
           jsPDF: {
             unit: "mm",
@@ -726,17 +734,29 @@ async function triggerActivityDownload(activity) {
           },
           pagebreak: {
             mode: ["css", "legacy"],
-            avoid: [".pdf-header", ".pdf-meta-grid", ".pdf-section", ".pdf-news", ".pdf-photo"]
+            avoid: [
+              ".pdf-header",
+              ".pdf-meta-grid",
+              ".pdf-meta-item",
+              ".pdf-photo"
+            ]
           }
         })
         .from(pdfWrapper)
         .save();
+
     } finally {
       offscreenHost.remove();
     }
+
   } catch (error) {
     console.error("Erro ao gerar PDF:", error);
-    alert("Não foi possível gerar o PDF. Verifique se a biblioteca html2pdf está carregada.");
+
+    alert(
+      "Não foi possível gerar o PDF. " +
+      "Verifique se a biblioteca html2pdf está carregada."
+    );
+
   } finally {
     viewerDownloadBtn.disabled = false;
     viewerDownloadBtn.textContent = originalBtnText;
@@ -771,13 +791,13 @@ function renderCards() {
 
     const hasMainPhoto = Boolean(item.mainPhoto && item.mainPhoto.trim());
     const heroMediaHtml = hasMainPhoto
-      ? `<img src="${escapeHtmlAttr(item.mainPhoto.trim())}" alt="${escapeHtmlAttr(item.title)}" class="card-hero-img" referrerpolicy="no-referrer" loading="lazy">`
+      ? `<img src="${escapeHtmlAttr(item.mainPhoto.trim())}" alt="${escapeHtmlAttr(item.title)}" class="card-hero-img" loading="lazy">`
       : `<span class="card-hero-placeholder">📷 Foto da Atividade</span>`;
 
     const miniSlots = Array.from({ length: 4 }, (_, idx) => {
       const photoUrl = (item.miniPhotos && item.miniPhotos[idx]) ? item.miniPhotos[idx].trim() : "";
       if (photoUrl) {
-        return `<div class="mini-photo-slot has-img"><img src="${escapeHtmlAttr(photoUrl)}" alt="Foto ${idx + 1} - ${escapeHtmlAttr(item.title)}" referrerpolicy="no-referrer" loading="lazy"></div>`;
+        return `<div class="mini-photo-slot has-img"><img src="${escapeHtmlAttr(photoUrl)}" alt="Foto ${idx + 1} - ${escapeHtmlAttr(item.title)}" loading="lazy"></div>`;
       }
       return `<div class="mini-photo-slot">Foto ${idx + 1}</div>`;
     }).join("");
