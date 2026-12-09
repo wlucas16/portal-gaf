@@ -27,7 +27,7 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "",
-    downloadName: "atividade-01-anhanduizinho.txt"
+    downloadName: "atividade-01-anhanduizinho.pdf"
   },
   {
     id: 2,
@@ -46,7 +46,7 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "",
-    downloadName: "atividade-02-rotas-paa.txt"
+    downloadName: "atividade-02-rotas-paa.pdf"
   },
   {
     id: 3,
@@ -65,7 +65,7 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "./relatorio-feiras-livres.html",
-    downloadName: "atividade-03-feiras-livres.txt"
+    downloadName: "atividade-03-feiras-livres.pdf"
   },
   {
     id: 4,
@@ -84,7 +84,7 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "./relatorio-gradeacao-trator.html",
-    downloadName: "atividade-04-gradeacao-trator.txt"
+    downloadName: "atividade-04-gradeacao-trator.pdf"
   },
   {
     id: 5,
@@ -99,7 +99,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-05.txt"
+    downloadName: "atividade-05.pdf"
   },
   {
     id: 6,
@@ -114,7 +114,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-06.txt"
+    downloadName: "atividade-06.pdf"
   },
   {
     id: 7,
@@ -129,7 +129,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-07.txt"
+    downloadName: "atividade-07.pdf"
   },
   {
     id: 8,
@@ -144,7 +144,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-08.txt"
+    downloadName: "atividade-08.pdf"
   },
   {
     id: 9,
@@ -159,7 +159,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-09.txt"
+    downloadName: "atividade-09.pdf"
   },
   {
     id: 10,
@@ -174,7 +174,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-10.txt"
+    downloadName: "atividade-10.pdf"
   },
   {
     id: 11,
@@ -189,7 +189,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-11.txt"
+    downloadName: "atividade-11.pdf"
   },
   {
     id: 12,
@@ -204,7 +204,7 @@ const ACTIVITIES_CATALOG = [
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    downloadName: "atividade-12.txt"
+    downloadName: "atividade-12.pdf"
   }
 ];
 
@@ -238,6 +238,15 @@ function escapeHtmlAttr(str) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
+}
+
+function slugifyFileName(text) {
+  return String(text || "noticia-atividade")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "noticia-atividade";
 }
 
 function positionViewerInViewport() {
@@ -317,13 +326,10 @@ function openActivityViewer(activity) {
   viewerModalEl.scrollTop = 0;
 }
 
-function slugifyFileName(text) {
-  return String(text || "noticia-atividade")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "noticia-atividade";
+function closeActivityViewer() {
+  if (!viewerModalEl) return;
+  viewerModalEl.classList.remove("open");
+  currentViewerActivity = null;
 }
 
 /* BAIXAR FICHA COMPLETA EM PDF ([nome-da-noticia].pdf) */
@@ -433,6 +439,24 @@ async function triggerActivityDownload(activity) {
     viewerDownloadBtn.textContent = originalBtnText;
   }
 }
+
+viewerDownloadBtn.addEventListener("click", () => {
+  triggerActivityDownload(currentViewerActivity);
+});
+
+viewerCloseBtn.addEventListener("click", closeActivityViewer);
+
+viewerModalEl.addEventListener("click", event => {
+  if (event.target === viewerModalEl) {
+    closeActivityViewer();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && viewerModalEl.classList.contains("open")) {
+    closeActivityViewer();
+  }
+});
 
 /* RENDERIZAR OS CARDS (ATÉ 12 CARDS, 4 POR FILA) */
 function renderCards() {
