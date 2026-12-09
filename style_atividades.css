@@ -116,22 +116,26 @@ body {
   box-shadow: 0 10px 24px rgba(40, 53, 135, 0.11);
 }
 
-/* FOTO PRINCIPAL DO CARD */
+/* FOTO PRINCIPAL DO CARD VIA <img src="..."> */
 .card-hero-photo {
   height: 150px;
   background-color: var(--blue-light);
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
   border-bottom: 1px solid var(--border);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
 }
 
-.card-hero-photo.no-photo::after {
-  content: "🔗 Foto por Link / URL";
+.card-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-hero-placeholder {
   font-size: 12px;
   font-weight: bold;
   color: var(--blue);
@@ -210,30 +214,10 @@ body {
 }
 
 .mini-photos-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 6px;
   font-size: 10px;
   font-weight: bold;
   color: var(--muted);
-}
-
-.btn-link-mini {
-  background: var(--surface);
-  color: var(--blue);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 7px;
-  font-size: 10px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.btn-link-mini:hover {
-  background: var(--blue-light);
-  border-color: var(--blue);
+  margin-bottom: 6px;
 }
 
 .mini-photos-grid {
@@ -247,16 +231,12 @@ body {
   border-radius: 7px;
   border: 1px dashed #cbd5e1;
   background: var(--surface);
-  background-size: cover;
-  background-position: center;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 10px;
   color: var(--muted);
-  cursor: pointer;
   overflow: hidden;
-  padding: 0;
 }
 
 .mini-photo-slot.has-img {
@@ -264,9 +244,11 @@ body {
   border-color: var(--border);
 }
 
-.mini-photo-slot.has-img:hover {
-  border-color: var(--blue);
-  transform: scale(1.03);
+.mini-photo-slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 /* AÇÕES DO CARD */
@@ -449,7 +431,7 @@ body {
   border-radius: 10px;
 }
 
-/* JANELAS MENORES SOBREPOSTAS */
+/* JANELA MENOR SOBREPOSTA (VISUALIZADOR DA ATIVIDADE) */
 .viewer-backdrop {
   position: fixed;
   inset: 0;
@@ -481,47 +463,6 @@ body {
   overflow: hidden;
   position: relative;
   z-index: 10000;
-}
-
-.url-modal-window {
-  width: min(520px, 94vw);
-  max-height: none;
-}
-
-.url-modal-body {
-  padding: 18px 22px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.url-label {
-  font-size: 12px;
-  font-weight: bold;
-  color: var(--text);
-}
-
-.url-input {
-  width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 13px;
-  color: var(--text);
-  background: var(--bg);
-  outline: none;
-}
-
-.url-input:focus {
-  border-color: var(--blue);
-}
-
-.url-modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
 }
 
 .viewer-topbar {
@@ -682,13 +623,19 @@ body {
   border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface);
-  background-size: cover;
-  background-position: center;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 11px;
   color: var(--muted);
+  overflow: hidden;
+}
+
+.viewer-gallery-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 @media (max-width: 1180px) {
