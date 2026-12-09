@@ -12,61 +12,61 @@ const EVENTS_CATALOG = [
     id: 1,
     tag: "AGRO SOCIAL",
     title: "Agro Social – Comunidade Quilombola",
-    date: "14/11/2026",
+    date: "09/05/2026",
     location: "Comunidade Quilombola – Campo Grande/MS",
     team: "Equipe GAF / SEMADES e Parceiros",
-    mainPhoto: "",
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.27.36-1024x682.jpeg",
     galleryPhotos: [
-      "", "", "", "", "", ""
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.14.08-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.27.36-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.14.08-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.27.36-1-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.15.44-1-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/05/WhatsApp-Image-2026-05-30-at-14.17.36-1024x682.jpeg"
     ],
     summary: "Atendimento itinerante na Comunidade Quilombola com orientações técnicas, cadastro da agricultura familiar, regularização e fomento produtivo.",
     details: "Ação integrada do programa Agro Social realizada na Comunidade Quilombola levando serviços da Gerência de Agricultura Familiar (GAF/SEMADES) diretamente aos produtores locais, com atualização de cadastros, levantamento de demandas da Patrulha Agrícola Mecanizada e orientações de acesso a políticas públicas.",
     externalNews: {
       title: "Agro Social leva atendimento técnico e cidadania à Comunidade Quilombola",
       sourceName: "Portal Institucional / SEMADES",
-      url: ""
+      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/agro-social-leva-servicos-gratuitos-a-comunidade-quilombola/"
     },
-    accessUrl: ""
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/agro-social-leva-servicos-gratuitos-a-comunidade-quilombola/"
   },
   {
     id: 2,
     tag: "AGRO SOCIAL",
     title: "Agro Social – Distrito de Rochedinho",
-    date: "21/11/2026",
+    date: "29/08/2026",
     location: "Distrito de Rochedinho – Campo Grande/MS",
     team: "Equipe GAF / Patrulha Agrícola / SEMADES",
-    mainPhoto: "",
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/IMG_0148-1536x1021.jpeg",
     galleryPhotos: [
-      "", "", "", "", "", ""
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/IMG_0148-1536x1021.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/image-19-1024x681.png", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/image-7-1024x681.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/image-8-1024x681.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/image-17-1024x768.png", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/08/image-18-1024x681.png"
     ],
     summary: "Encontro com produtores rurais de Rochedinho para atendimento técnico, inscrição no PAA, emissão de documentos e planejamento de mecanização.",
     details: "Edição do Agro Social no Distrito de Rochedinho reunindo agricultores familiares da região para atendimento presencial, triagem de pedidos de gradeação, orientações sobre o Programa de Aquisição de Alimentos (PAA) e comercialização em feiras.",
     externalNews: {
       title: "Produtores de Rochedinho recebem serviços do Agro Social",
       sourceName: "Portal Institucional / SEMADES",
-      url: ""
+      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/acao-agro-social-leva-servicos-e-apoio-ao-campo/"
     },
-    accessUrl: ""
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/acao-agro-social-leva-servicos-e-apoio-ao-campo/"
   },
   {
     id: 3,
     tag: "AGRO SOCIAL",
     title: "Agro Social – Comunidade Três Corações",
-    date: "28/11/2026",
+    date: "11/04/2026",
     location: "Comunidade Três Corações – Campo Grande/MS",
     team: "Equipe GAF / SEMADES",
-    mainPhoto: "",
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.34.jpeg",
     galleryPhotos: [
-      "", "", "", "", "", ""
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.35-2-1024x768.jpeg", "", "", "", "", ""
     ],
     summary: "Mobilização comunitária na região Três Corações com escuta de demandas, assistência técnica e fortalecimento da produção rural.",
     details: "Reunião e atendimento itinerante do Agro Social na Comunidade Três Corações, promovendo aproximação entre a equipe técnica da SEMADES e os agricultores familiares para mapeamento produtivo, apoio à infraestrutura rural e inclusão em programas municipais.",
     externalNews: {
       title: "Agro Social fortalece agricultura familiar na região Três Corações",
       sourceName: "Portal Institucional / SEMADES",
-      url: ""
+      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/familias-do-tres-coracoes-recebem-atendimentos-sem-sair-da-comunidade/"
     },
-    accessUrl: ""
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/familias-do-tres-coracoes-recebem-atendimentos-sem-sair-da-comunidade/"
   },
   {
     id: 4,
