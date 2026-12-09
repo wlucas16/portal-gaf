@@ -12,30 +12,30 @@
 const ACTIVITIES_CATALOG = [
   {
     id: 1,
-    tag: "PAA",
-    title: "Organização de Rotas e Conferência de Entregas – PAA",
-    date: "02/12/2026",
-    location: "Base Operacional GAF / SEMADES",
-    team: "Logística e Gestão PAA",
-    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-4.jpeg",
-    miniPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-2-1024x768.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Josefa-Pinto-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Tatiane-Rodrigues-dos-Santos-1024x682.jpeg", ""],
-    summary: "Consolidação de planilhas, cronograma de entregas e acompanhamento de agricultores.",
-    details: "Revisão do cronograma de entregas do Programa de Aquisição de Alimentos, conferência de quantidades por produtor e organização das rotas de abastecimento das unidades socioassistenciais.",
-    externalNews: {
-      title: "Prefeitura amplia apoio técnico à agricultura familiar em Campo Grande",
-      sourceName: "Portal Institucional / Imprensa Oficial",
-      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/"
-    },
-    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/",
-    downloadName: "atividade-01-anhanduizinho.pdf"
-  },
-  {
-    id: 2,
     tag: "CAMPO",
     title: "Vistoria Técnica e Entrega de Insumos – Região Anhanduizinho",
     date: "04/12/2026",
     location: "Região do Anhanduizinho – Campo Grande/MS",
     team: "Equipe GAF / Patrulha Agrícola",
+    mainPhoto: "",
+    miniPhotos: ["", "", "", ""],
+    summary: "Acompanhamento de produtores familiares, verificação de áreas e alinhamento de serviços.",
+    details: "Equipe técnica da Gerência de Agricultura Familiar realizou visitas em propriedades rurais da região do Anhanduizinho para levantamento de demandas de gradeação, acompanhamento de cadastros e orientação técnica aos agricultores familiares.",
+    externalNews: {
+      title: "Prefeitura amplia apoio técnico à agricultura familiar em Campo Grande",
+      sourceName: "Portal Institucional / Imprensa Oficial",
+      url: ""
+    },
+    accessUrl: "",
+    downloadName: "atividade-01-anhanduizinho.pdf"
+  },
+  {
+    id: 2,
+    tag: "PAA",
+    title: "Organização de Rotas e Conferência de Entregas – PAA",
+    date: "02/12/2026",
+    location: "Base Operacional GAF / SEMADES",
+    team: "Logística e Gestão PAA",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
     summary: "Consolidação de planilhas, cronograma de entregas e acompanhamento de agricultores.",
@@ -265,6 +265,53 @@ function positionViewerInViewport() {
   viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
 }
 
+/* Converte imagem por URL para DataURL (via fetch/blob ou canvas) para garantir que entre no PDF sem bloqueio CORS/canvas em branco */
+function resolveImageToDataUrl(src) {
+  return new Promise(resolve => {
+    if (!src || !String(src).trim()) {
+      resolve("");
+      return;
+    }
+    const cleanSrc = String(src).trim();
+    if (cleanSrc.startsWith("data:image/")) {
+      resolve(cleanSrc);
+      return;
+    }
+
+    const absUrl = new URL(cleanSrc, window.location.href).href;
+
+    fetch(absUrl, { mode: "cors" })
+      .then(res => {
+        if (!res.ok) throw new Error("fetch failed");
+        return res.blob();
+      })
+      .then(blob => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : absUrl);
+        reader.onerror = () => resolve(absUrl);
+        reader.readAsDataURL(blob);
+      })
+      .catch(() => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const canvas = document.createElement("canvas");
+            canvas.width = img.naturalWidth || img.width || 400;
+            canvas.height = img.naturalHeight || img.height || 300;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0);
+            resolve(canvas.toDataURL("image/jpeg", 0.92));
+          } catch (e) {
+            resolve(absUrl);
+          }
+        };
+        img.onerror = () => resolve(absUrl);
+        img.src = absUrl;
+      });
+  });
+}
+
 function openActivityViewer(activity) {
   if (!activity || !viewerModalEl) return;
   currentViewerActivity = activity;
@@ -332,7 +379,7 @@ function closeActivityViewer() {
   currentViewerActivity = null;
 }
 
-/* BAIXAR FICHA COMPLETA EM PDF ([nome-da-noticia].pdf) */
+/* BAIXAR FICHA AJUSTADA À PÁGINA DO PDF ([nome-da-noticia].pdf) COM FOTOS */
 async function triggerActivityDownload(activity) {
   if (!activity) return;
 
@@ -345,89 +392,105 @@ async function triggerActivityDownload(activity) {
   const newsTitle = activity.externalNews && activity.externalNews.title ? activity.externalNews.title.trim() : "";
   const newsSource = activity.externalNews && activity.externalNews.sourceName ? activity.externalNews.sourceName.trim() : "";
 
-  const photos = [];
+  const rawPhotos = [];
   if (activity.mainPhoto && activity.mainPhoto.trim()) {
-    photos.push(activity.mainPhoto.trim());
+    rawPhotos.push(activity.mainPhoto.trim());
   }
   (activity.miniPhotos || []).forEach(p => {
-    if (p && p.trim()) photos.push(p.trim());
+    if (p && p.trim()) rawPhotos.push(p.trim());
   });
 
-  const galleryHtml = photos.length > 0
-    ? photos.map((src, i) => `
-        <div style="border:1px solid #e3e5ed;border-radius:8px;overflow:hidden;height:125px;background:#fff;">
-          <img src="${escapeHtmlAttr(src)}" alt="Foto ${i + 1}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;">
+  const resolvedPhotos = await Promise.all(rawPhotos.map(src => resolveImageToDataUrl(src)));
+
+  const galleryHtml = resolvedPhotos.length > 0
+    ? resolvedPhotos.map((dataSrc, i) => `
+        <div style="border:1px solid #e3e5ed;border-radius:8px;overflow:hidden;height:112px;background:#f8fafc;break-inside:avoid;page-break-inside:avoid;">
+          <img src="${escapeHtmlAttr(dataSrc)}" alt="Foto ${i + 1}" style="width:100%;height:100%;object-fit:cover;display:block;">
         </div>
       `).join("")
     : [1, 2, 3, 4].map(n => `
-        <div style="border:1px solid #e3e5ed;border-radius:8px;height:110px;background:#fff;display:flex;align-items:center;justify-content:center;color:#747b8c;font-size:11px;">
+        <div style="border:1px solid #e3e5ed;border-radius:8px;height:96px;background:#f8fafc;display:flex;align-items:center;justify-content:center;color:#747b8c;font-size:11px;break-inside:avoid;page-break-inside:avoid;">
           Foto ${n}
         </div>
       `).join("");
 
   const newsSectionHtml = (newsUrl || newsTitle || newsSource)
     ? `
-      <div style="background:#e9ecf9;border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1c2869;">
+      <div style="background:#e9ecf9;border:1px solid #c7d2fe;border-radius:9px;padding:10px 12px;margin-bottom:12px;font-size:11.5px;color:#1c2869;break-inside:avoid;page-break-inside:avoid;">
         <strong>Publicada em outra fonte:</strong>
         ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
         ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
-        ${newsUrl ? `<div style="margin-top:4px;word-break:break-all;color:#283587;">Link: ${escapeHtmlAttr(newsUrl)}</div>` : ""}
+        ${newsUrl ? `<div style="margin-top:3px;word-break:break-all;color:#283587;">Link: ${escapeHtmlAttr(newsUrl)}</div>` : ""}
       </div>
     `
     : "";
 
+  /* Largura dimensionada para caber exatamente na área útil A4 (210mm - margens) com ajuste de página */
   const pdfWrapper = document.createElement("div");
-  pdfWrapper.style.cssText = "width:790px;padding:24px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#252b40;box-sizing:border-box;";
+  pdfWrapper.style.cssText = "width:740px;padding:10px;background:#ffffff;font-family:Arial,Helvetica,sans-serif;color:#252b40;box-sizing:border-box;";
   pdfWrapper.innerHTML = `
-    <div style="background:#ffffff;border:1px solid #e3e5ed;border-top:5px solid #283587;border-radius:14px;padding:20px 22px;">
-      <div style="border-bottom:1px solid #e3e5ed;padding-bottom:12px;margin-bottom:16px;">
-        <div style="font-size:10px;font-weight:bold;color:#747b8c;letter-spacing:0.6px;margin-bottom:4px;">
+    <div style="background:#ffffff;border:1px solid #e3e5ed;border-top:4px solid #283587;border-radius:12px;padding:16px 18px;break-inside:avoid;page-break-inside:avoid;">
+      <div style="border-bottom:1px solid #e3e5ed;padding-bottom:10px;margin-bottom:12px;break-inside:avoid;page-break-inside:avoid;">
+        <div style="font-size:9.5px;font-weight:bold;color:#747b8c;letter-spacing:0.6px;margin-bottom:3px;">
           SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR (PORTAL GAF)
         </div>
-        <h1 style="font-size:19px;color:#283587;margin:0 0 4px;">${escapeHtmlAttr(activity.title)}</h1>
-        <div style="font-size:11px;color:#747b8c;">Data: ${escapeHtmlAttr(activity.date || "--/--/2026")} • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}</div>
+        <h1 style="font-size:17px;color:#283587;margin:0 0 3px;line-height:1.25;">${escapeHtmlAttr(activity.title)}</h1>
+        <div style="font-size:10.5px;color:#747b8c;">Data: ${escapeHtmlAttr(activity.date || "--/--/2026")} • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}</div>
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
-        <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:10px 12px;">
-          <div style="font-size:9px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:3px;">Data da Atividade</div>
-          <div style="font-size:13px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.date || "--/--/2026")}</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;break-inside:avoid;page-break-inside:avoid;">
+        <div style="background:#f8fafc;border:1px solid #e3e5ed;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:8.5px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:2px;">Data da Atividade</div>
+          <div style="font-size:12px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.date || "--/--/2026")}</div>
         </div>
-        <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:10px 12px;">
-          <div style="font-size:9px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:3px;">Local / Região</div>
-          <div style="font-size:13px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.location || "Não informado")}</div>
+        <div style="background:#f8fafc;border:1px solid #e3e5ed;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:8.5px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:2px;">Local / Região</div>
+          <div style="font-size:12px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.location || "Não informado")}</div>
         </div>
-        <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:10px 12px;">
-          <div style="font-size:9px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:3px;">Equipe Responsável</div>
-          <div style="font-size:13px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.team || "GAF / SEMADES")}</div>
+        <div style="background:#f8fafc;border:1px solid #e3e5ed;border-radius:8px;padding:8px 10px;">
+          <div style="font-size:8.5px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:2px;">Equipe Responsável</div>
+          <div style="font-size:12px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.team || "GAF / SEMADES")}</div>
         </div>
       </div>
 
-      <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
-        <div style="font-size:13px;font-weight:bold;color:#283587;margin-bottom:6px;">Informações Relevantes</div>
-        <div style="font-size:12.5px;line-height:1.55;color:#252b40;white-space:pre-line;">${escapeHtmlAttr(activity.details || activity.summary || "")}</div>
+      <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:9px;padding:11px 13px;margin-bottom:12px;break-inside:avoid;page-break-inside:avoid;">
+        <div style="font-size:12px;font-weight:bold;color:#283587;margin-bottom:4px;">Informações Relevantes</div>
+        <div style="font-size:11.5px;line-height:1.45;color:#252b40;white-space:pre-line;">${escapeHtmlAttr(activity.details || activity.summary || "")}</div>
       </div>
 
       ${newsSectionHtml}
 
-      <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:14px 16px;">
-        <div style="font-size:13px;font-weight:bold;color:#283587;margin-bottom:10px;">Fotos da Atividade</div>
-        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+      <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:9px;padding:11px 13px;break-inside:avoid;page-break-inside:avoid;">
+        <div style="font-size:12px;font-weight:bold;color:#283587;margin-bottom:8px;">Fotos da Atividade</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
           ${galleryHtml}
         </div>
       </div>
     </div>
   `;
 
+  /* Posiciona fora da tela visível sem cortar o render do html2canvas */
+  const offscreenHost = document.createElement("div");
+  offscreenHost.style.cssText = "position:fixed;left:-10000px;top:0;width:760px;background:#ffffff;z-index:-1;";
+  offscreenHost.appendChild(pdfWrapper);
+  document.body.appendChild(offscreenHost);
+
   try {
     if (typeof window.html2pdf === "function") {
       await window.html2pdf()
         .set({
-          margin: [8, 8, 8, 8],
+          margin: [10, 10, 10, 10],
           filename: pdfFileName,
           image: { type: "jpeg", quality: 0.96 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#f8fafc" },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            allowTaint: true,
+            backgroundColor: "#ffffff",
+            windowWidth: 760
+          },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"], avoid: [".viewer-info-card", "div"] }
         })
         .from(pdfWrapper)
         .save();
@@ -435,6 +498,7 @@ async function triggerActivityDownload(activity) {
       window.print();
     }
   } finally {
+    offscreenHost.remove();
     viewerDownloadBtn.disabled = false;
     viewerDownloadBtn.textContent = originalBtnText;
   }
