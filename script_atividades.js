@@ -17,16 +17,16 @@ const ACTIVITIES_CATALOG = [
     date: "04/12/2026",
     location: "Região do Anhanduizinho – Campo Grande/MS",
     team: "Equipe GAF / Patrulha Agrícola",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-4.jpeg",
+    miniPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Assinatura-PAA-22-10-26-2-1024x768.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Josefa-Pinto-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/10/Tatiane-Rodrigues-dos-Santos-1024x682.jpeg", ""],
     summary: "Acompanhamento de produtores familiares, verificação de áreas e alinhamento de serviços.",
     details: "Equipe técnica da Gerência de Agricultura Familiar realizou visitas em propriedades rurais da região do Anhanduizinho para levantamento de demandas de gradeação, acompanhamento de cadastros e orientação técnica aos agricultores familiares.",
     externalNews: {
       title: "Prefeitura amplia apoio técnico à agricultura familiar em Campo Grande",
       sourceName: "Portal Institucional / Imprensa Oficial",
-      url: ""
+      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/"
     },
-    accessUrl: "",
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/",
     downloadName: "atividade-01-anhanduizinho.pdf"
   },
   {
