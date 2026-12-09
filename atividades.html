@@ -15,7 +15,7 @@
     <div>
       <small>SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</small>
       <h1>Registro de Atividades</h1>
-      <p>Acompanhe as atividades da equipe com foto por link/URL, data, grid de fotos menores por link, visualização detalhada com link de notícia externa e busca por título.</p>
+      <p>Acompanhe as atividades da equipe com foto, título, data, grid de fotos menores, visualização detalhada com link de notícia externa e busca por título.</p>
     </div>
     <div class="header-meta">
       Grade: até 12 cards (4 por linha)
@@ -43,30 +43,6 @@
     <ul class="title-list" id="activitiesTitleList"></ul>
   </section>
 
-</div>
-
-<!-- JANELA MENOR PARA INSERIR / ALTERAR LINK (URL) DE FOTO -->
-<div class="viewer-backdrop" id="photoUrlModal" role="dialog" aria-modal="true" aria-labelledby="photoUrlModalTitle">
-  <div class="viewer-window url-modal-window">
-    <div class="viewer-topbar">
-      <div class="viewer-title-wrap">
-        <h3 id="photoUrlModalTitle">Link da Foto (URL)</h3>
-        <span id="photoUrlModalSubtitle">Cole a URL externa ou o caminho da imagem</span>
-      </div>
-      <div class="viewer-controls">
-        <button type="button" class="btn-close-viewer" id="photoUrlCloseBtn">✕ Fechar</button>
-      </div>
-    </div>
-
-    <div class="url-modal-body">
-      <label for="photoUrlInput" class="url-label">URL / Link da imagem</label>
-      <input type="url" id="photoUrlInput" class="url-input" placeholder="https://exemplo.com/imagem.jpg ou ./img/foto.jpg">
-      <div class="url-modal-actions">
-        <button type="button" class="btn-close-viewer" id="photoUrlClearBtn">Limpar link</button>
-        <button type="button" class="btn-download" id="photoUrlSaveBtn">Salvar URL</button>
-      </div>
-    </div>
-  </div>
 </div>
 
 <!-- JANELA MENOR SOBREPOSTA PARA VISUALIZAR DETALHES E NOTÍCIA EXTERNA -->
@@ -114,7 +90,7 @@
       </div>
 
       <div class="viewer-info-card">
-        <h4>Fotos da Atividade (por URL)</h4>
+        <h4>Fotos da Atividade</h4>
         <div class="viewer-gallery-grid" id="viewerGalleryGrid"></div>
       </div>
     </div>
