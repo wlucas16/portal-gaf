@@ -317,80 +317,122 @@ function openActivityViewer(activity) {
   viewerModalEl.scrollTop = 0;
 }
 
-function closeActivityViewer() {
-  if (!viewerModalEl) return;
-  viewerModalEl.classList.remove("open");
-  currentViewerActivity = null;
+function slugifyFileName(text) {
+  return String(text || "noticia-atividade")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "noticia-atividade";
 }
 
-/* BAIXAR TODAS AS INFORMAÇÕES DA ATIVIDADE */
-function triggerActivityDownload(activity) {
+/* BAIXAR FICHA COMPLETA EM PDF ([nome-da-noticia].pdf) */
+async function triggerActivityDownload(activity) {
   if (!activity) return;
 
-  const miniList = (activity.miniPhotos || [])
-    .map((url, i) => url && url.trim() ? `  - Foto ${i + 1}: ${url.trim()}` : null)
-    .filter(Boolean)
-    .join("\n");
+  const pdfFileName = `${slugifyFileName(activity.title)}.pdf`;
+  const originalBtnText = viewerDownloadBtn.textContent;
+  viewerDownloadBtn.disabled = true;
+  viewerDownloadBtn.textContent = "⏳ Gerando PDF...";
 
-  const newsBlock = [
-    `Título da Notícia: ${(activity.externalNews && activity.externalNews.title) || "-"}`,
-    `Fonte Externa: ${(activity.externalNews && activity.externalNews.sourceName) || "-"}`,
-    `Link da Notícia: ${(activity.externalNews && activity.externalNews.url) || "-"}`
-  ].join("\n");
+  const newsUrl = activity.externalNews && activity.externalNews.url ? activity.externalNews.url.trim() : "";
+  const newsTitle = activity.externalNews && activity.externalNews.title ? activity.externalNews.title.trim() : "";
+  const newsSource = activity.externalNews && activity.externalNews.sourceName ? activity.externalNews.sourceName.trim() : "";
 
-  const fullContent = [
-    "==================================================",
-    "PORTAL GAF - REGISTRO COMPLETO DA ATIVIDADE",
-    "==================================================",
-    `ID / Categoria: ${activity.id} • ${activity.tag || "Atividade"}`,
-    `Título: ${activity.title}`,
-    `Data: ${activity.date || "--/--/2026"}`,
-    `Local / Região: ${activity.location || "Não informado"}`,
-    `Equipe Responsável: ${activity.team || "GAF / SEMADES"}`,
-    `Link de Acesso: ${activity.accessUrl || "-"}`,
-    "",
-    "--- RESUMO ---",
-    activity.summary || "-",
-    "",
-    "--- INFORMAÇÕES RELEVANTES ---",
-    activity.details || "-",
-    "",
-    "--- NOTÍCIA EM OUTRA FONTE ---",
-    newsBlock,
-    "",
-    "--- FOTOS (IMG SRC) ---",
-    `Foto Principal: ${(activity.mainPhoto && activity.mainPhoto.trim()) || "-"}`,
-    miniList || "  - Nenhuma foto menor informada"
-  ].join("\n");
+  const photos = [];
+  if (activity.mainPhoto && activity.mainPhoto.trim()) {
+    photos.push(activity.mainPhoto.trim());
+  }
+  (activity.miniPhotos || []).forEach(p => {
+    if (p && p.trim()) photos.push(p.trim());
+  });
 
-  const blob = new Blob(["\uFEFF" + fullContent], { type: "text/plain;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = activity.downloadName || `atividade-${activity.id}.txt`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  const galleryHtml = photos.length > 0
+    ? photos.map((src, i) => `
+        <div style="border:1px solid #e3e5ed;border-radius:8px;overflow:hidden;height:125px;background:#fff;">
+          <img src="${escapeHtmlAttr(src)}" alt="Foto ${i + 1}" crossorigin="anonymous" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+      `).join("")
+    : [1, 2, 3, 4].map(n => `
+        <div style="border:1px solid #e3e5ed;border-radius:8px;height:110px;background:#fff;display:flex;align-items:center;justify-content:center;color:#747b8c;font-size:11px;">
+          Foto ${n}
+        </div>
+      `).join("");
+
+  const newsSectionHtml = (newsUrl || newsTitle || newsSource)
+    ? `
+      <div style="background:#e9ecf9;border:1px solid #c7d2fe;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px;color:#1c2869;">
+        <strong>Publicada em outra fonte:</strong>
+        ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
+        ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
+        ${newsUrl ? `<div style="margin-top:4px;word-break:break-all;color:#283587;">Link: ${escapeHtmlAttr(newsUrl)}</div>` : ""}
+      </div>
+    `
+    : "";
+
+  const pdfWrapper = document.createElement("div");
+  pdfWrapper.style.cssText = "width:790px;padding:24px;background:#f8fafc;font-family:Arial,Helvetica,sans-serif;color:#252b40;box-sizing:border-box;";
+  pdfWrapper.innerHTML = `
+    <div style="background:#ffffff;border:1px solid #e3e5ed;border-top:5px solid #283587;border-radius:14px;padding:20px 22px;">
+      <div style="border-bottom:1px solid #e3e5ed;padding-bottom:12px;margin-bottom:16px;">
+        <div style="font-size:10px;font-weight:bold;color:#747b8c;letter-spacing:0.6px;margin-bottom:4px;">
+          SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR (PORTAL GAF)
+        </div>
+        <h1 style="font-size:19px;color:#283587;margin:0 0 4px;">${escapeHtmlAttr(activity.title)}</h1>
+        <div style="font-size:11px;color:#747b8c;">Data: ${escapeHtmlAttr(activity.date || "--/--/2026")} • ${escapeHtmlAttr(activity.tag || "ATIVIDADE")}</div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+        <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:3px;">Data da Atividade</div>
+          <div style="font-size:13px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.date || "--/--/2026")}</div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:3px;">Local / Região</div>
+          <div style="font-size:13px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.location || "Não informado")}</div>
+        </div>
+        <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:9px;font-weight:bold;color:#747b8c;text-transform:uppercase;margin-bottom:3px;">Equipe Responsável</div>
+          <div style="font-size:13px;font-weight:bold;color:#252b40;">${escapeHtmlAttr(activity.team || "GAF / SEMADES")}</div>
+        </div>
+      </div>
+
+      <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:14px 16px;margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:bold;color:#283587;margin-bottom:6px;">Informações Relevantes</div>
+        <div style="font-size:12.5px;line-height:1.55;color:#252b40;white-space:pre-line;">${escapeHtmlAttr(activity.details || activity.summary || "")}</div>
+      </div>
+
+      ${newsSectionHtml}
+
+      <div style="background:#ffffff;border:1px solid #e3e5ed;border-radius:10px;padding:14px 16px;">
+        <div style="font-size:13px;font-weight:bold;color:#283587;margin-bottom:10px;">Fotos da Atividade</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+          ${galleryHtml}
+        </div>
+      </div>
+    </div>
+  `;
+
+  try {
+    if (typeof window.html2pdf === "function") {
+      await window.html2pdf()
+        .set({
+          margin: [8, 8, 8, 8],
+          filename: pdfFileName,
+          image: { type: "jpeg", quality: 0.96 },
+          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#f8fafc" },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+        })
+        .from(pdfWrapper)
+        .save();
+    } else {
+      window.print();
+    }
+  } finally {
+    viewerDownloadBtn.disabled = false;
+    viewerDownloadBtn.textContent = originalBtnText;
+  }
 }
-
-viewerDownloadBtn.addEventListener("click", () => {
-  triggerActivityDownload(currentViewerActivity);
-});
-
-viewerCloseBtn.addEventListener("click", closeActivityViewer);
-
-viewerModalEl.addEventListener("click", event => {
-  if (event.target === viewerModalEl) {
-    closeActivityViewer();
-  }
-});
-
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && viewerModalEl.classList.contains("open")) {
-    closeActivityViewer();
-  }
-});
 
 /* RENDERIZAR OS CARDS (ATÉ 12 CARDS, 4 POR FILA) */
 function renderCards() {
