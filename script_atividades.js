@@ -37,16 +37,16 @@ const ACTIVITIES_CATALOG = [
     date: "02/12/2026",
     location: "Base Operacional GAF / SEMADES",
     team: "Logística e Gestão PAA",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
+    mainPhoto: "https://drive.google.com/file/d/1vy7sN1ntkvxKRIqRFHq4uDvwBkFB6Ifv/view?usp=drive_link",
+    miniPhotos: ["https://drive.google.com/file/d/1AgqlIGy0eGrb5DlSru9eBUS8moNKF7S0/view?usp=drive_link", "https://drive.google.com/file/d/18nxruiYrKAy3BKCpNS6MQvEdEvfUfbTT/view?usp=drive_link", "https://drive.google.com/file/d/1QYpb5S9Lw8WF6bNoZvKN6LJHgjTW_afC/view?usp=drive_link", "https://drive.google.com/file/d/1xpGEWwhCBmdJa401V9oxHerjfPBhV21E/view?usp=drive_link"],
     summary: "Consolidação de planilhas, cronograma de entregas e acompanhamento de agricultores.",
     details: "Revisão do cronograma de entregas do Programa de Aquisição de Alimentos, conferência de quantidades por produtor e organização das rotas de abastecimento das unidades socioassistenciais.",
     externalNews: {
       title: "",
       sourceName: "",
-      url: ""
+      url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/"
     },
-    accessUrl: "",
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/",
     fileUrl: "",
     downloadName: "atividade-02-rotas-paa.txt"
   },
