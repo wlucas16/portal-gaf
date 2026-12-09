@@ -127,9 +127,13 @@ const modules = [
   {
     icon: "📊",
     title: "Relatórios",
-    description: "Indicadores, resultados e relatórios de atividades.",
+    description: "Central de relatórios em cards, visualização compacta com download e busca por título.",
     category: "documentos",
-    url: "#"
+    url: "#relatorios",
+    internalReport: true,
+    reportFile: "./relatorios.html",
+    reportTitle: "Central de Relatórios",
+    reportSlug: "relatorios"
   },
 
   {
