@@ -479,7 +479,7 @@ async function triggerActivityDownload(activity) {
     if (typeof window.html2pdf === "function") {
       await window.html2pdf()
         .set({
-          margin: [10, 10, 10, 10],
+          margin: [2, 2, 2, 2],
           filename: pdfFileName,
           image: { type: "jpeg", quality: 0.96 },
           html2canvas: {
