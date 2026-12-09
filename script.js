@@ -187,10 +187,14 @@ const modules = [
   {
     icon: "📆",
     title: "Reuniões e Eventos",
-    description: "Agenda de reuniões e eventos institucionais.",
-    category: "planejamento",
-    url: "#"
-  }
+    description: "Registros institucionais, ações do Agro Social, encontros técnicos e galeria de fotos.",
+    category: "gestao",
+    url: "#reunioes-eventos",
+    internalReport: true,
+    reportFile: "./reunioes-eventos.html",
+    reportTitle: "Reuniões e Eventos",
+    reportSlug: "reunioes-eventos"
+  },
 
 ];
 
