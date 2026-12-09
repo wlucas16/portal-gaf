@@ -131,11 +131,11 @@ body {
 }
 
 .card-hero-photo.no-photo::after {
-  content: "📷 Foto da Atividade";
+  content: "🔗 Foto por Link / URL";
   font-size: 12px;
   font-weight: bold;
   color: var(--blue);
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--border);
@@ -220,7 +220,7 @@ body {
   color: var(--muted);
 }
 
-.btn-upload-mini {
+.btn-link-mini {
   background: var(--surface);
   color: var(--blue);
   border: 1px solid var(--border);
@@ -231,7 +231,7 @@ body {
   cursor: pointer;
 }
 
-.btn-upload-mini:hover {
+.btn-link-mini:hover {
   background: var(--blue-light);
   border-color: var(--blue);
 }
@@ -449,7 +449,7 @@ body {
   border-radius: 10px;
 }
 
-/* PÁGINA MENOR SOBREPOSTA (VISUALIZADOR DA ATIVIDADE) */
+/* JANELAS MENORES SOBREPOSTAS */
 .viewer-backdrop {
   position: fixed;
   inset: 0;
@@ -481,6 +481,47 @@ body {
   overflow: hidden;
   position: relative;
   z-index: 10000;
+}
+
+.url-modal-window {
+  width: min(520px, 94vw);
+  max-height: none;
+}
+
+.url-modal-body {
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.url-label {
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--text);
+}
+
+.url-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+}
+
+.url-input:focus {
+  border-color: var(--blue);
+}
+
+.url-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .viewer-topbar {
