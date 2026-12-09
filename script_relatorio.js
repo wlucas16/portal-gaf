@@ -165,28 +165,80 @@ function buildPlaceholderPreviewHtml(item) {
   </style></head><body><div class="box"><h2>${safeTitle}</h2><p>${safeDesc}</p></div></body></html>`;
 }
 
+function positionViewerInViewport() {
+  let offsetTop = 24;
+  try {
+    if (window.self !== window.top && window.frameElement) {
+      const parentWin = window.parent;
+      const frameRect = window.frameElement.getBoundingClientRect();
+      const visibleTopInFrame = Math.max(0, -frameRect.top);
+      const viewportHeight = parentWin.innerHeight || window.innerHeight || 700;
+      offsetTop = Math.max(16, visibleTopInFrame + Math.min(40, viewportHeight * 0.06));
+    }
+  } catch (e) {
+    offsetTop = 24;
+  }
+  viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
+}
+
+function loadFrameWithFallback(url, fallbackItem) {
+  viewerIframeEl.removeAttribute("srcdoc");
+  viewerIframeEl.src = url;
+
+  if (window.location.protocol !== "file:") {
+    fetch(url)
+      .then(res => {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      })
+      .then(html => {
+        if (currentViewerItem && currentViewerItem.fileUrl === url && html) {
+          const baseTag = `<base href="${new URL(url, window.location.href).href}">`;
+          const injectedHtml = html.includes("<head>")
+            ? html.replace("<head>", `<head>${baseTag}`)
+            : `${baseTag}${html}`;
+          viewerIframeEl.removeAttribute("src");
+          viewerIframeEl.srcdoc = injectedHtml;
+        }
+      })
+      .catch(() => {
+        // Mantém o src direto do iframe se o fetch não for necessário ou falhar
+      });
+  } else {
+    viewerIframeEl.onerror = () => {
+      viewerIframeEl.removeAttribute("src");
+      viewerIframeEl.srcdoc = buildPlaceholderPreviewHtml(fallbackItem);
+    };
+  }
+}
+
 function openDocumentViewer(item) {
+  if (!item || !viewerModalEl) return;
+
   currentViewerItem = item;
-  viewerTitleEl.textContent = item.title;
+  viewerTitleEl.textContent = item.title || "Visualização do Documento";
   viewerSubtitleEl.textContent = item.fileUrl
     ? `Arquivo: ${item.fileUrl}`
     : "Pré-visualização reservada para edição";
 
+  positionViewerInViewport();
+
   if (item.fileUrl) {
-    viewerIframeEl.removeAttribute("srcdoc");
-    viewerIframeEl.src = item.fileUrl;
+    loadFrameWithFallback(item.fileUrl, item);
   } else {
     viewerIframeEl.removeAttribute("src");
     viewerIframeEl.srcdoc = buildPlaceholderPreviewHtml(item);
   }
 
   viewerModalEl.classList.add("open");
+  viewerModalEl.scrollTop = 0;
 }
 
 function closeDocumentViewer() {
+  if (!viewerModalEl) return;
   viewerModalEl.classList.remove("open");
-  viewerIframeEl.src = "about:blank";
   viewerIframeEl.removeAttribute("srcdoc");
+  viewerIframeEl.src = "about:blank";
   currentViewerItem = null;
 }
 
