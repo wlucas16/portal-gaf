@@ -175,9 +175,13 @@ const modules = [
   {
     icon: "📝",
     title: "Atividades",
-    description: "Registro e acompanhamento das atividades da equipe.",
+    description: "Registro e acompanhamento das atividades da equipe com fotos, data, notícia externa e busca.",
     category: "gestao",
-    url: "#"
+    url: "#atividades",
+    internalReport: true,
+    reportFile: "./atividades.html",
+    reportTitle: "Registro de Atividades",
+    reportSlug: "atividades"
   },
 
   {
