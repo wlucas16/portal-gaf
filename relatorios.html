@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Relatórios | Portal GAF - Campo Grande/MS</title>
+<link rel="stylesheet" href="./style_relatorio.css">
+</head>
+<body>
+
+<div class="container">
+
+  <!-- CABEÇALHO -->
+  <header class="header-banner">
+    <div>
+      <small>SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</small>
+      <h1>Central de Relatórios</h1>
+      <p>Acesse ou visualize os documentos e relatórios em janela compacta com opção de download, e utilize a busca abaixo para localizar títulos.</p>
+    </div>
+    <div class="header-meta" id="cardsCounterBadge">
+      Grade: até 12 cards (4 por linha)
+    </div>
+  </header>
+
+  <!-- GRADE DE CARDS (MÁXIMO 12 CARDS, 4 POR FILA) -->
+  <div class="section-heading">
+    <h2>Relatórios em Cards</h2>
+    <span>4 cards por linha • Máximo de 12 cards</span>
+  </div>
+
+  <section class="cards-grid" id="reportsCardsGrid" aria-label="Grade de relatórios"></section>
+
+  <!-- LISTA DE TÍTULOS COM BUSCA -->
+  <section class="list-panel" aria-label="Lista de títulos e busca">
+    <div class="list-header">
+      <h2>Lista de Títulos</h2>
+      <div class="search-wrapper">
+        <span class="search-icon">⌕</span>
+        <input type="search" id="titleSearchInput" placeholder="Buscar por título do relatório..." aria-label="Buscar por título do relatório">
+      </div>
+    </div>
+
+    <ul class="title-list" id="reportsTitleList"></ul>
+  </section>
+
+</div>
+
+<!-- JANELA MENOR SOBREPOSTA PARA VISUALIZAR E BAIXAR -->
+<div class="viewer-backdrop" id="docViewerModal" role="dialog" aria-modal="true" aria-labelledby="viewerDocTitle">
+  <div class="viewer-window">
+    <div class="viewer-topbar">
+      <div class="viewer-title-wrap">
+        <h3 id="viewerDocTitle">Visualização do Documento</h3>
+        <span id="viewerDocSubtitle">Documento do Portal GAF</span>
+      </div>
+      <div class="viewer-controls">
+        <button type="button" class="btn-download" id="viewerDownloadBtn">⬇ Baixar</button>
+        <button type="button" class="btn-close-viewer" id="viewerCloseBtn">✕ Fechar</button>
+      </div>
+    </div>
+    <div class="viewer-stage">
+      <iframe id="viewerIframe" class="viewer-frame" title="Visualizador de documento"></iframe>
+    </div>
+  </div>
+</div>
+
+<script src="./script_relatorio.js" defer></script>
+</body>
+</html>
