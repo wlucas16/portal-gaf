@@ -119,9 +119,13 @@ const modules = [
   {
     icon: "📜",
     title: "Leis e Decretos",
-    description: "Legislação e documentos institucionais.",
+    description: "Legislação, decretos e normas institucionais em cards, visualização compacta e busca por título.",
     category: "documentos",
-    url: "#"
+    url: "#leis-decretos",
+    internalReport: true,
+    reportFile: "./leis-decretos.html",
+    reportTitle: "Leis e Decretos",
+    reportSlug: "leis-decretos"
   },
 
   {
