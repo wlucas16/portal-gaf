@@ -1,13 +1,13 @@
 /* =====================================================================
    CONFIGURAÇÃO DE ATIVIDADES (ATÉ 12 CARDS, 4 POR FILA)
-   Todas as fotos são inseridas por link / URL:
-   - mainPhoto: link/URL da foto principal do card
-   - miniPhotos: array de até 4 links/URLs de fotos menores
+   As fotos são inseridas diretamente via <img src="...">:
+   - mainPhoto: URL/caminho da foto principal do card
+   - miniPhotos: array de até 4 URLs/caminhos de fotos menores
    - date: data da atividade (ex: "04/12/2026")
    - location / team: local e equipe responsável
-   - details: informações relevantes exibidas na janela menor de visualização
+   - details: informações relevantes exibidas na janela menor e no download
    - externalNews: { title, sourceName, url } quando publicada em outra fonte
-   - accessUrl / fileUrl / downloadName: para acessar ou baixar documento
+   - accessUrl / downloadName: link de acesso e nome do arquivo ao baixar
 ===================================================================== */
 const ACTIVITIES_CATALOG = [
   {
@@ -27,7 +27,6 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-01-anhanduizinho.txt"
   },
   {
@@ -47,7 +46,6 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-02-rotas-paa.txt"
   },
   {
@@ -67,8 +65,7 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "./relatorio-feiras-livres.html",
-    fileUrl: "./relatorio-feiras-livres.html",
-    downloadName: "relatorio-feiras-livres.html"
+    downloadName: "atividade-03-feiras-livres.txt"
   },
   {
     id: 4,
@@ -87,8 +84,7 @@ const ACTIVITIES_CATALOG = [
       url: ""
     },
     accessUrl: "./relatorio-gradeacao-trator.html",
-    fileUrl: "./relatorio-gradeacao-trator.html",
-    downloadName: "relatorio-gradeacao-trator.html"
+    downloadName: "atividade-04-gradeacao-trator.txt"
   },
   {
     id: 5,
@@ -99,11 +95,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-05.txt"
   },
   {
@@ -115,11 +110,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-06.txt"
   },
   {
@@ -131,11 +125,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-07.txt"
   },
   {
@@ -147,11 +140,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-08.txt"
   },
   {
@@ -163,11 +155,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-09.txt"
   },
   {
@@ -179,11 +170,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-10.txt"
   },
   {
@@ -195,11 +185,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-11.txt"
   },
   {
@@ -211,11 +200,10 @@ const ACTIVITIES_CATALOG = [
     team: "GAF / SEMADES",
     mainPhoto: "",
     miniPhotos: ["", "", "", ""],
-    summary: "Espaço reservado para adicionar foto por link, data, fotos menores e detalhes.",
-    details: "Atividade reservada para inclusão posterior de informações, links de fotos e link de notícia externa.",
+    summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
+    details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "",
-    fileUrl: "",
     downloadName: "atividade-12.txt"
   }
 ];
@@ -242,23 +230,17 @@ const viewerGalleryGridEl = document.getElementById("viewerGalleryGrid");
 const viewerDownloadBtn = document.getElementById("viewerDownloadBtn");
 const viewerCloseBtn = document.getElementById("viewerCloseBtn");
 
-/* MODAL MENOR PARA INSERIR / EDITAR URL DE FOTO */
-const photoUrlModalEl = document.getElementById("photoUrlModal");
-const photoUrlModalTitleEl = document.getElementById("photoUrlModalTitle");
-const photoUrlModalSubtitleEl = document.getElementById("photoUrlModalSubtitle");
-const photoUrlInputEl = document.getElementById("photoUrlInput");
-const photoUrlSaveBtn = document.getElementById("photoUrlSaveBtn");
-const photoUrlClearBtn = document.getElementById("photoUrlClearBtn");
-const photoUrlCloseBtn = document.getElementById("photoUrlCloseBtn");
-
 let currentViewerActivity = null;
-let urlEditTarget = null; // { activityId, slot } ("main" ou 0..3)
 
-function escapeCssUrl(url) {
-  return String(url || "").replace(/"/g, "%22");
+function escapeHtmlAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
-function positionModalInViewport(modalElement) {
+function positionViewerInViewport() {
   let offsetTop = 24;
   try {
     if (window.self !== window.top && window.frameElement) {
@@ -271,63 +253,8 @@ function positionModalInViewport(modalElement) {
   } catch (e) {
     offsetTop = 24;
   }
-  modalElement.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
+  viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
 }
-
-function openPhotoUrlModal(activityId, slot) {
-  const act = ACTIVITIES_CATALOG.find(item => item.id === activityId);
-  if (!act) return;
-
-  urlEditTarget = { activityId, slot };
-  const currentUrl = slot === "main"
-    ? (act.mainPhoto || "")
-    : ((act.miniPhotos && act.miniPhotos[slot]) || "");
-
-  photoUrlModalTitleEl.textContent = slot === "main"
-    ? "Link da Foto Principal"
-    : `Link da Foto Menor #${slot + 1}`;
-  photoUrlModalSubtitleEl.textContent = act.title;
-  photoUrlInputEl.value = currentUrl;
-
-  positionModalInViewport(photoUrlModalEl);
-  photoUrlModalEl.classList.add("open");
-  photoUrlModalEl.scrollTop = 0;
-  photoUrlInputEl.focus();
-}
-
-function closePhotoUrlModal() {
-  photoUrlModalEl.classList.remove("open");
-  photoUrlInputEl.value = "";
-  urlEditTarget = null;
-}
-
-photoUrlSaveBtn.addEventListener("click", () => {
-  if (!urlEditTarget) return;
-  const act = ACTIVITIES_CATALOG.find(item => item.id === urlEditTarget.activityId);
-  if (!act) return;
-
-  const newUrl = photoUrlInputEl.value.trim();
-  if (urlEditTarget.slot === "main") {
-    act.mainPhoto = newUrl;
-  } else {
-    if (!Array.isArray(act.miniPhotos)) act.miniPhotos = ["", "", "", ""];
-    act.miniPhotos[urlEditTarget.slot] = newUrl;
-  }
-
-  closePhotoUrlModal();
-  renderCards();
-  notifyParentHeight();
-});
-
-photoUrlClearBtn.addEventListener("click", () => {
-  photoUrlInputEl.value = "";
-  photoUrlInputEl.focus();
-});
-
-photoUrlCloseBtn.addEventListener("click", closePhotoUrlModal);
-photoUrlModalEl.addEventListener("click", event => {
-  if (event.target === photoUrlModalEl) closePhotoUrlModal();
-});
 
 function openActivityViewer(activity) {
   if (!activity || !viewerModalEl) return;
@@ -361,11 +288,11 @@ function openActivityViewer(activity) {
   viewerGalleryGridEl.innerHTML = "";
   const photosToShow = [];
   if (activity.mainPhoto && activity.mainPhoto.trim()) {
-    photosToShow.push({ url: activity.mainPhoto.trim(), label: "Foto principal" });
+    photosToShow.push({ src: activity.mainPhoto.trim(), alt: `Foto principal - ${activity.title}` });
   }
   (activity.miniPhotos || []).forEach((p, idx) => {
     if (p && p.trim()) {
-      photosToShow.push({ url: p.trim(), label: `Foto ${idx + 1}` });
+      photosToShow.push({ src: p.trim(), alt: `Foto ${idx + 1} - ${activity.title}` });
     }
   });
 
@@ -373,20 +300,19 @@ function openActivityViewer(activity) {
     for (let i = 0; i < 4; i++) {
       const box = document.createElement("div");
       box.className = "viewer-gallery-thumb";
-      box.textContent = `Link Foto ${i + 1}`;
+      box.textContent = `Foto ${i + 1}`;
       viewerGalleryGridEl.appendChild(box);
     }
   } else {
     photosToShow.forEach(ph => {
       const box = document.createElement("div");
       box.className = "viewer-gallery-thumb";
-      box.style.backgroundImage = `url("${escapeCssUrl(ph.url)}")`;
-      box.title = ph.label;
+      box.innerHTML = `<img src="${escapeHtmlAttr(ph.src)}" alt="${escapeHtmlAttr(ph.alt)}" loading="lazy">`;
       viewerGalleryGridEl.appendChild(box);
     });
   }
 
-  positionModalInViewport(viewerModalEl);
+  positionViewerInViewport();
   viewerModalEl.classList.add("open");
   viewerModalEl.scrollTop = 0;
 }
@@ -397,37 +323,51 @@ function closeActivityViewer() {
   currentViewerActivity = null;
 }
 
+/* BAIXAR TODAS AS INFORMAÇÕES DA ATIVIDADE */
 function triggerActivityDownload(activity) {
   if (!activity) return;
 
-  if (activity.fileUrl) {
-    const link = document.createElement("a");
-    link.href = activity.fileUrl;
-    link.download = activity.downloadName || activity.fileUrl.split("/").pop() || "atividade.html";
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    return;
-  }
+  const miniList = (activity.miniPhotos || [])
+    .map((url, i) => url && url.trim() ? `  - Foto ${i + 1}: ${url.trim()}` : null)
+    .filter(Boolean)
+    .join("\n");
 
-  const newsInfo = activity.externalNews && activity.externalNews.url
-    ? `\nNotícia em outra fonte: ${activity.externalNews.title || ""} (${activity.externalNews.url})\n`
-    : "";
-
-  const textContent = [
-    `TÍTULO: ${activity.title}`,
-    `DATA: ${activity.date || ""}`,
-    `LOCAL: ${activity.location || ""}`,
-    `EQUIPE: ${activity.team || ""}`,
-    newsInfo,
-    `DESCRIÇÃO / INFORMAÇÕES:\n${activity.details || activity.summary || ""}`
+  const newsBlock = [
+    `Título da Notícia: ${(activity.externalNews && activity.externalNews.title) || "-"}`,
+    `Fonte Externa: ${(activity.externalNews && activity.externalNews.sourceName) || "-"}`,
+    `Link da Notícia: ${(activity.externalNews && activity.externalNews.url) || "-"}`
   ].join("\n");
 
-  const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+  const fullContent = [
+    "==================================================",
+    "PORTAL GAF - REGISTRO COMPLETO DA ATIVIDADE",
+    "==================================================",
+    `ID / Categoria: ${activity.id} • ${activity.tag || "Atividade"}`,
+    `Título: ${activity.title}`,
+    `Data: ${activity.date || "--/--/2026"}`,
+    `Local / Região: ${activity.location || "Não informado"}`,
+    `Equipe Responsável: ${activity.team || "GAF / SEMADES"}`,
+    `Link de Acesso: ${activity.accessUrl || "-"}`,
+    "",
+    "--- RESUMO ---",
+    activity.summary || "-",
+    "",
+    "--- INFORMAÇÕES RELEVANTES ---",
+    activity.details || "-",
+    "",
+    "--- NOTÍCIA EM OUTRA FONTE ---",
+    newsBlock,
+    "",
+    "--- FOTOS (IMG SRC) ---",
+    `Foto Principal: ${(activity.mainPhoto && activity.mainPhoto.trim()) || "-"}`,
+    miniList || "  - Nenhuma foto menor informada"
+  ].join("\n");
+
+  const blob = new Blob(["\uFEFF" + fullContent], { type: "text/plain;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = activity.downloadName || "atividade.txt";
+  link.download = activity.downloadName || `atividade-${activity.id}.txt`;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -447,12 +387,8 @@ viewerModalEl.addEventListener("click", event => {
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape") {
-    if (photoUrlModalEl.classList.contains("open")) {
-      closePhotoUrlModal();
-    } else if (viewerModalEl.classList.contains("open")) {
-      closeActivityViewer();
-    }
+  if (event.key === "Escape" && viewerModalEl.classList.contains("open")) {
+    closeActivityViewer();
   }
 });
 
@@ -465,17 +401,16 @@ function renderCards() {
     card.className = "activity-card";
 
     const hasMainPhoto = Boolean(item.mainPhoto && item.mainPhoto.trim());
-    const heroStyle = hasMainPhoto
-      ? ` style="background-image: url(&quot;${escapeCssUrl(item.mainPhoto.trim())}&quot;); cursor: pointer;"`
-      : ` style="cursor: pointer;"`;
-    const heroClass = hasMainPhoto ? "card-hero-photo" : "card-hero-photo no-photo";
+    const heroMediaHtml = hasMainPhoto
+      ? `<img src="${escapeHtmlAttr(item.mainPhoto.trim())}" alt="${escapeHtmlAttr(item.title)}" class="card-hero-img" loading="lazy">`
+      : `<span class="card-hero-placeholder">📷 Foto da Atividade</span>`;
 
     const miniSlots = Array.from({ length: 4 }, (_, idx) => {
       const photoUrl = (item.miniPhotos && item.miniPhotos[idx]) ? item.miniPhotos[idx].trim() : "";
       if (photoUrl) {
-        return `<button type="button" class="mini-photo-slot has-img" data-act-id="${item.id}" data-slot="${idx}" style="background-image: url(&quot;${escapeCssUrl(photoUrl)}&quot;);" title="Alterar link da foto ${idx + 1}"></button>`;
+        return `<div class="mini-photo-slot has-img"><img src="${escapeHtmlAttr(photoUrl)}" alt="Foto ${idx + 1} - ${escapeHtmlAttr(item.title)}" loading="lazy"></div>`;
       }
-      return `<button type="button" class="mini-photo-slot" data-act-id="${item.id}" data-slot="${idx}" title="Inserir link da foto ${idx + 1}">+ Link</button>`;
+      return `<div class="mini-photo-slot">Foto ${idx + 1}</div>`;
     }).join("");
 
     const accessControl = item.accessUrl
@@ -483,9 +418,10 @@ function renderCards() {
       : `<button type="button" class="btn-action primary" disabled title="Configure accessUrl para habilitar">Acessar</button>`;
 
     card.innerHTML = `
-      <div class="${heroClass}"${heroStyle} data-main-url="${item.id}" title="Clique para inserir/alterar o link da foto principal">
+      <div class="card-hero-photo">
         <span class="card-date-badge">📅 ${item.date || "--/--/2026"}</span>
         <span class="card-tag-badge">${item.tag || "ATIVIDADE"}</span>
+        ${heroMediaHtml}
       </div>
       <div class="card-body">
         <div class="card-title-row">
@@ -495,10 +431,7 @@ function renderCards() {
         </div>
 
         <div class="mini-photos-section">
-          <div class="mini-photos-header">
-            <span>GALERIA (POR LINK)</span>
-            <button type="button" class="btn-link-mini" data-main-url="${item.id}">🔗 Link capa</button>
-          </div>
+          <div class="mini-photos-header">GALERIA DE FOTOS</div>
           <div class="mini-photos-grid">
             ${miniSlots}
           </div>
@@ -512,21 +445,6 @@ function renderCards() {
     `;
 
     cardsGridEl.appendChild(card);
-  });
-
-  cardsGridEl.querySelectorAll("[data-main-url]").forEach(el => {
-    el.addEventListener("click", event => {
-      if (event.target.closest(".card-date-badge") || event.target.closest(".card-tag-badge")) {
-        return;
-      }
-      openPhotoUrlModal(Number(el.dataset.mainUrl), "main");
-    });
-  });
-
-  cardsGridEl.querySelectorAll(".mini-photo-slot").forEach(slotBtn => {
-    slotBtn.addEventListener("click", () => {
-      openPhotoUrlModal(Number(slotBtn.dataset.actId), Number(slotBtn.dataset.slot));
-    });
   });
 
   cardsGridEl.querySelectorAll(".btn-open-viewer").forEach(btn => {
