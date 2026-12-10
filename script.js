@@ -621,20 +621,7 @@ window.addEventListener("message", event => {
     return;
   }
 
-  if ([
-    "gaf-tractor-report-height",
-    "gaf-embedded-report-height"
-  ].includes(event.data.type)) {
-
-    const height = Number(event.data.height);
-
-    if (Number.isFinite(height) && height > 300) {
-
-      reportFrame.style.height =
-        `${Math.min(height + 24, 24000)}px`;
-
-    }
-
-  }
+  // A altura do iframe agora é fixa e limitada pelo CSS.
+  // O conteúdo extenso rola dentro do próprio frame, sem esticar a página principal.
 
 });
