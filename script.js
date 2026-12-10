@@ -600,19 +600,190 @@ if (initialSlug && initialSlug !== "inicio") {
       ATUALIZAÇÃO DE INDICADORES
 ===================================== */
 
-function syncProducersStatFromStorage() {
-  const statEl = document.getElementById("statTotalProdutores");
-  if (!statEl) return;
+// Chaves de cache local para exibição instantânea ao abrir o portal
+const STATS_CACHE_KEY = "gaf_visao_geral_cache_v1";
+
+function applyStatsToDOM(stats) {
+  const map = {
+    produtores: document.getElementById("statTotalProdutores"),
+    mudas: document.getElementById("statEntregaMudas"),
+    feiras: document.getElementById("statFeiras"),
+    gradeacao: document.getElementById("statGradeacao")
+  };
+
+  if (map.produtores && stats.produtores !== undefined) {
+    map.produtores.textContent = stats.produtores;
+  }
+  if (map.mudas && stats.mudas !== undefined) {
+    map.mudas.textContent = stats.mudas;
+  }
+  if (map.feiras && stats.feiras !== undefined) {
+    map.feiras.textContent = stats.feiras;
+  }
+  if (map.gradeacao && stats.gradeacao !== undefined) {
+    map.gradeacao.textContent = stats.gradeacao;
+  }
+}
+
+function loadCachedStats() {
   try {
-    const saved = localStorage.getItem("gaf_produtores_rurais_v1");
-    if (saved) {
-      const list = JSON.parse(saved);
+    // 1. Mantém a sincronização existente de produtores
+    const savedProducers = localStorage.getItem("gaf_produtores_rurais_v1");
+    if (savedProducers) {
+      const list = JSON.parse(savedProducers);
       if (Array.isArray(list)) {
-        statEl.textContent = list.length;
+        applyStatsToDOM({ produtores: list.length });
       }
     }
+
+    // 2. Carrega último cache dos outros indicadores enquanto busca dados novos
+    const cached = JSON.parse(localStorage.getItem(STATS_CACHE_KEY) || "{}");
+    applyStatsToDOM(cached);
   } catch (e) {}
 }
+
+/**
+ * Extrai o indicador numérico de uma página HTML interna do portal.
+ * Procura primeiro por IDs específicos, depois por cards de KPI/totalizadores
+ * e, por fim, por variáveis de dados embutidas no script da página.
+ */
+async function extractMetricFromPage(url, options) {
+  try {
+    const response = await fetch(url, { cache: "no-cache" });
+    if (!response.ok) return null;
+
+    const htmlText = await response.text();
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+
+    // 1. Tenta localizar pelo ID direto (se existir na página de destino)
+    for (const id of options.ids || []) {
+      const el = doc.getElementById(id);
+      if (el && el.textContent.trim() && el.textContent.trim() !== "--") {
+        return el.textContent.trim();
+      }
+    }
+
+    // 2. Procura em cards de resumo/KPI pelo texto do rótulo
+    const candidates = doc.querySelectorAll(
+      ".kpi-card, .stat-card, .card, .summary-card, .metric-card, [class*='kpi'], [class*='stat'], [class*='total']"
+    );
+
+    for (const card of candidates) {
+      const text = card.textContent.toLocaleLowerCase("pt-BR");
+      const matchesKeyword = options.keywords.some(kw => text.includes(kw));
+      if (matchesKeyword) {
+        const valueEl = card.querySelector("h1, h2, h3, strong, .value, .number, [class*='val'], [class*='num']");
+        if (valueEl) {
+          const val = valueEl.textContent.trim();
+          if (/\d/.test(val)) return val;
+        }
+      }
+    }
+
+    // 3. Fallback: conta linhas de tabela (<tbody> tr) se a página listar registros direto no HTML
+    const rows = doc.querySelectorAll("tbody tr");
+    if (rows.length > 0) {
+      return rows.length;
+    }
+
+    // 4. Fallback: procura arrays JSON no código <script> da página
+    for (const arrayName of options.scriptArrays || []) {
+      const regex = new RegExp(`(?:const|let|var)\\s+${arrayName}\\s*=\\s*(\\[[\\s\\S]*?\\]);`);
+      const match = htmlText.match(regex);
+      if (match && match[1]) {
+        const parsed = Function(`"use strict"; return (${match[1]});`)();
+        if (Array.isArray(parsed)) return parsed.length;
+      }
+    }
+  } catch (err) {
+    console.warn(`Não foi possível ler os dados de ${url}:`, err);
+  }
+  return null;
+}
+
+async function syncAllOverviewStats() {
+  loadCachedStats();
+
+  const [mudasVal, feirasVal, gradeacaoVal] = await Promise.all([
+    // 1. Entrega de Mudas (hortas-urbanas.html)
+    extractMetricFromPage("./hortas-urbanas.html", {
+      ids: ["totalMudas", "totalProjetos", "totalHortas", "kpiTotalMudas"],
+      keywords: ["mudas", "entregas", "hortas", "bandejas", "projetos"],
+      scriptArrays: ["hortasData", "entregasData", "registros", "dados"]
+    }),
+
+    // 2. Feiras Livres (relatorio-feiras-livres.html)
+    extractMetricFromPage("./relatorio-feiras-livres.html", {
+      ids: ["totalFeiras", "kpiFeiras", "totalAcoes"],
+      keywords: ["feiras", "barracas", "cadastradas"],
+      scriptArrays: ["feirasData", "feiras", "dadosFeiras", "dados"]
+    }),
+
+    // 3. Serviços de Trator / Gradeação (relatorio-gradeacao-trator.html)
+    extractMetricFromPage("./relatorio-gradeacao-trator.html", {
+      ids: ["totalAtendimentos", "totalGradeacao", "kpiAtendimentos", "totalServicos"],
+      keywords: ["atendimentos", "gradeação", "serviços", "produtores atendidos"],
+      scriptArrays: ["atendimentos", "gradeacaoData", "servicos", "dados"]
+    })
+  ]);
+
+  const updated = {};
+  if (mudasVal !== null) updated.mudas = mudasVal;
+  if (feirasVal !== null) updated.feiras = feirasVal;
+  if (gradeacaoVal !== null) updated.gradeacao = gradeacaoVal;
+
+  applyStatsToDOM(updated);
+
+  // Salva no cache para a próxima abertura
+  try {
+    const prev = JSON.parse(localStorage.getItem(STATS_CACHE_KEY) || "{}");
+    localStorage.setItem(STATS_CACHE_KEY, JSON.stringify({ ...prev, ...updated }));
+  } catch (e) {}
+}
+
+// Executa ao carregar a página inicial
+syncAllOverviewStats();
+
+// Listener de mensagens dos iframes (altura e atualizações em tempo real)
+window.addEventListener("message", event => {
+
+  if (!reportFrame || event.source !== reportFrame.contentWindow) {
+    return;
+  }
+
+  if (!event.data) return;
+
+  if (event.data.type === "gaf-producers-count") {
+    const statEl = document.getElementById("statTotalProdutores");
+    if (statEl && Number.isFinite(Number(event.data.total))) {
+      statEl.textContent = event.data.total;
+    }
+    return;
+  }
+
+  // Permite também que os relatórios enviem atualização direta ao serem abertos
+  if (event.data.type === "gaf-overview-update" && event.data.stats) {
+    applyStatsToDOM(event.data.stats);
+    return;
+  }
+
+  if ([
+    "gaf-tractor-report-height",
+    "gaf-embedded-report-height"
+  ].includes(event.data.type)) {
+
+    const height = Number(event.data.height);
+
+    if (Number.isFinite(height) && height > 300) {
+
+      reportFrame.style.height =
+        `${Math.min(height + 24, 24000)}px`;
+
+    }
+
+  }
+
+});
 
 syncProducersStatFromStorage();
 
