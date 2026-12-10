@@ -704,6 +704,8 @@ footer {
     min-height: 0;
     max-height: 900px;
     overflow: auto;
+   border:0;
+   margin:0;
 }
 @media(max-width:760px) { #tractorReportFrame { height:calc(100vh - 190px); min-height:780px; } .report-toolbar { align-items:flex-start; } }
 @media print { .sidebar,.topbar,.report-toolbar { display:none!important; } .main { margin:0!important; } .content { padding:0!important; } #tractorReportFrame { height:auto!important; min-height:100vh; border:0; } }
