@@ -1,715 +1,640 @@
 /* =====================================
-   1. IDENTIDADE VISUAL
+   1. MÓDULOS DO PORTAL
 ===================================== */
 
-:root {
-  --blue: #283587;
-  --blue-dark: #1c2869;
-  --blue-light: #e9ecf9;
+const modules = [
 
-  --yellow: #ffcc00;
-  --white: #ffffff;
+  {
+    icon: "👨‍🌾",
+    title: "Produtores Rurais",
+    description: "Cadastro, gráficos de perfil e edição dos agricultores familiares.",
+    category: "gestao",
+    url: "#produtores",
+    internalReport: true,
+    reportFile: "./produtores.html",
+    reportTitle: "Cadastro de Produtores Rurais",
+    reportSlug: "produtores"
+  },
 
-  --bg: #f5f6fa;
-  --surface: #ffffff;
-  --text: #252b40;
-  --muted: #747b8c;
-  --border: #e3e5ed;
+  {
+    icon: "🌿",
+    title: "Hortas Urbanas",
+    description: "Projetos, implantação e acompanhamento das entregas de mudas e bandejas.",
+    category: "gestao",
+    url: "#hortas-urbanas",
+    internalReport: true,
+    reportFile: "./hortas-urbanas.html",
+    reportTitle: "Hortas Urbanas – Acompanhamento de Mudas",
+    reportSlug: "hortas-urbanas"
+  },
 
-  --shadow: 0 5px 20px rgba(40,53,135,.07);
+  {
+    icon: "🛒",
+    title: "Feiras Livres – Painel Integrado",
+    description: "Mapeamento das feiras, barracas, regiões, visitas e registros fotográficos.",
+    category: "gestao",
+    url: "#feiras-livres",
+    internalReport: true,
+    reportFile: "./relatorio-feiras-livres.html",
+    reportTitle: "Painel Integrado de Controle – Feiras Livres",
+    reportSlug: "feiras-livres"
+  },
 
-  --sidebar-width: 260px;
-  --header-height: 72px;
-}
+  {
+    icon: "🚜",
+    title: "Logística do Agro",
+    description: "Transporte, atendimentos e apoio ao produtor.",
+    category: "gestao",
+    url: "#"
+  },
 
-body.dark {
-  --bg: #151a2c;
-  --surface: #202740;
-  --text: #f2f4fc;
-  --muted: #aeb6cc;
-  --border: #343d5a;
-  --blue-light: #303b67;
-  --shadow: 0 5px 20px rgba(0,0,0,.2);
-}
+  {
+    icon: "🚜",
+    title: "Relatório de Gradeação – Serviços de Trator",
+    description: "Acompanhamento de atendimentos, horímetro, produtores, serviços e operadores.",
+    category: "gestao",
+    url: "#relatorio-gradeacao-trator",
+    internalReport: true,
+    reportFile: "./relatorio-gradeacao-trator.html",
+    reportTitle: "Relatório de Gradeação – Serviços de Trator",
+    reportSlug: "relatorio-gradeacao-trator"
+  },
+
+  {
+    icon: "📊",
+    title: "Relatório Geral PAA – Total dos Produtos",
+    description: "Perfil dos produtores, distribuição por comunidade e quantidades de produtos convencionais e orgânicos do PAA 2026-27.",
+    category: "programas",
+    url: "#relatorio-total-produtos-paa",
+    internalReport: true,
+    reportFile: "./relatorio-total-produtos-paa.html",
+    reportTitle: "Relatório Geral PAA – Total dos Produtos",
+    reportSlug: "relatorio-total-produtos-paa"
+  },
+
+  {
+    icon: "📈",
+    title: "Evolução do PAA – 2024 a 2026",
+    description: "Comparativo de produtores, gênero, comunidades, produção física e valores por ciclo.",
+    category: "programas",
+    url: "#evolucao-paa-2024-2026",
+    internalReport: true,
+    reportFile: "./relatorio-evolucao-paa-2024-2026.html",
+    reportTitle: "Evolução do PAA – 2024 a 2026",
+    reportSlug: "evolucao-paa-2024-2026"
+  },
+
+  {
+    icon: "📦",
+    title: "PAA Municipal",
+    description: "Programa de Aquisição de Alimentos.",
+    category: "programas",
+    url: "#"
+  },
+
+  {
+    icon: "🏡",
+    title: "PAA Quilombola 2025 – Total dos Produtos",
+    description: "Painel de quantidades e produtos do PAA Quilombola.",
+    category: "programas",
+    url: "#paa-quilombola-2025",
+    internalReport: true,
+    reportFile: "./relatorio-paa-quilombola-2025.html",
+    reportTitle: "PAA Quilombola 2025 – Total dos Produtos",
+    reportSlug: "paa-quilombola-2025"
+  },
+
+  {
+    icon: "📋",
+    title: "PAA 2025 – Total dos Produtos",
+    description: "Painel de quantidades e distribuição dos produtos do PAA 2025.",
+    category: "programas",
+    url: "#paa-total-produtos-2025",
+    internalReport: true,
+    reportFile: "./relatorio-total-produtos-paa-2025.html",
+    reportTitle: "PAA 2025 – Total dos Produtos",
+    reportSlug: "paa-total-produtos-2025"
+  },
+
+  {
+    icon: "📜",
+    title: "Leis e Decretos",
+    description: "Legislação, decretos e normas institucionais em cards, visualização compacta e busca por título.",
+    category: "documentos",
+    url: "#leis-decretos",
+    internalReport: true,
+    reportFile: "./leis-decretos.html",
+    reportTitle: "Leis e Decretos",
+    reportSlug: "leis-decretos"
+  },
+
+  {
+    icon: "📊",
+    title: "Relatórios",
+    description: "Central de relatórios em cards, visualização compacta com download e busca por título.",
+    category: "documentos",
+    url: "#relatorios",
+    internalReport: true,
+    reportFile: "./relatorios.html",
+    reportTitle: "Central de Relatórios",
+    reportSlug: "relatorios"
+  },
+
+  {
+    icon: "🤝",
+    title: "Conselhos Municipais",
+    description: "Informações e documentos dos conselhos.",
+    category: "documentos",
+    url: "#"
+  },
+
+  {
+    icon: "📅",
+    title: "Calendário de Plantio",
+    description: "Orientações e planejamento agrícola.",
+    category: "planejamento",
+    url: "#"
+  },
+
+ {
+    icon: "🎓",
+    title: "Projetos e Cursos",
+    description: "Capacitações técnicas, Negócio Certo Rural (NCR), parcerias SENAR, associativismo e qualificação.",
+    category: "gestao",
+    url: "#projetos-cursos",
+    internalReport: true,
+    reportFile: "./projetos-cursos.html",
+    reportTitle: "Projetos e Cursos",
+    reportSlug: "projetos-cursos"
+  },
+
+  {
+    icon: "📰",
+    title: "Notícias",
+    description: "Matérias e reportagens de outros websites sobre agricultura familiar, PAA, patrulha agrícola e imprensa.",
+    category: "gestao",
+    url: "#noticias",
+    internalReport: true,
+    reportFile: "./noticias.html",
+    reportTitle: "Notícias",
+    reportSlug: "noticias"
+  },
+
+  {
+    icon: "📝",
+    title: "Atividades",
+    description: "Registro e acompanhamento das atividades da equipe com fotos, data, notícia externa e busca.",
+    category: "gestao",
+    url: "#atividades",
+    internalReport: true,
+    reportFile: "./atividades.html",
+    reportTitle: "Registro de Atividades",
+    reportSlug: "atividades"
+  },
+
+  {
+    icon: "📆",
+    title: "Reuniões e Eventos",
+    description: "Registros institucionais, ações do Agro Social, encontros técnicos e galeria de fotos.",
+    category: "gestao",
+    url: "#reunioes-eventos",
+    internalReport: true,
+    reportFile: "./reunioes-eventos.html",
+    reportTitle: "Reuniões e Eventos",
+    reportSlug: "reunioes-eventos"
+  },
+
+];
+
 
 /* =====================================
-   2. RESET
+   2. RENDERIZAR MÓDULOS
 ===================================== */
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+const moduleList = document.getElementById("moduleList");
+
+function renderModules(list) {
+
+  moduleList.replaceChildren();
+
+  if (list.length === 0) {
+
+    const message = document.createElement("div");
+
+    message.className = "no-results";
+    message.textContent = "Nenhum módulo encontrado.";
+
+    moduleList.appendChild(message);
+
+    return;
+  }
+
+  list.forEach(module => {
+
+    const card = document.createElement("a");
+
+    card.className = "module-card";
+    card.href = module.url;
+
+    if (module.internalReport) {
+      card.dataset.reportSlug = module.reportSlug;
+
+      card.addEventListener("click", event => {
+        event.preventDefault();
+        openEmbeddedReport(findReportBySlug(module.reportSlug));
+      });
+    }
+
+    const icon = document.createElement("div");
+    icon.className = "module-icon";
+    icon.textContent = module.icon;
+
+    const title = document.createElement("h3");
+    title.textContent = module.title;
+
+    const description = document.createElement("p");
+    description.textContent = module.description;
+
+    const footer = document.createElement("div");
+    footer.className = "module-footer";
+
+    const label = document.createElement("span");
+    label.textContent = "Acessar módulo";
+
+    const arrow = document.createElement("span");
+    arrow.textContent = "→";
+
+    footer.append(label, arrow);
+
+    card.append(icon, title, description, footer);
+
+    moduleList.appendChild(card);
+
+  });
+
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-}
+renderModules(modules);
 
-body {
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  min-height: 100vh;
-  transition: background .25s, color .25s;
-}
-
-button, input {
-  font: inherit;
-}
-
-button {
-  cursor: pointer;
-}
-
-a {
-  text-decoration: none;
-  color: inherit;
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 3px;
-}
 
 /* =====================================
-   3. ESTRUTURA PRINCIPAL
+   3. FILTROS E PESQUISA
 ===================================== */
 
-.app {
-  min-height: 100vh;
+let currentFilter = "todos";
+
+const searchInput = document.getElementById("search");
+
+document.querySelectorAll(".filter-btn")
+.forEach(button => {
+
+  button.addEventListener("click", () => {
+
+    document.querySelectorAll(".filter-btn")
+      .forEach(item => item.classList.remove("active"));
+
+    button.classList.add("active");
+
+    currentFilter = button.dataset.filter;
+
+    applyFilters();
+
+  });
+
+});
+
+searchInput.addEventListener("input", applyFilters);
+
+function applyFilters() {
+
+  const query = searchInput.value
+    .toLocaleLowerCase("pt-BR")
+    .trim();
+
+  const filtered = modules.filter(module => {
+
+    const categoryMatch =
+      currentFilter === "todos" ||
+      module.category === currentFilter;
+
+    const searchMatch =
+      module.title.toLocaleLowerCase("pt-BR").includes(query) ||
+      module.description.toLocaleLowerCase("pt-BR").includes(query);
+
+    return categoryMatch && searchMatch;
+
+  });
+
+  renderModules(filtered);
+
 }
 
-.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: var(--sidebar-width);
-  height: 100dvh;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  padding: 24px 17px;
-  overflow-y: auto;
-  z-index: 100;
-  transition: transform .3s ease;
-}
-
-.main {
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
-  min-width: 0;
-}
 
 /* =====================================
-   4. LOGOTIPO
+   4. TEMA CLARO E ESCURO
 ===================================== */
 
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 5px 8px 27px;
+const themeToggle = document.getElementById("themeToggle");
+
+function updateThemeButton() {
+
+  const dark = document.body.classList.contains("dark");
+
+  themeToggle.textContent = dark ? "☀️" : "🌙";
+
 }
 
-.logo-icon {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
-  background: var(--blue);
-  border-bottom: 4px solid var(--yellow);
-  display: grid;
-  place-items: center;
-  color: white;
-  font-size: 24px;
-  flex-shrink: 0;
+try {
+
+  if (localStorage.getItem("gaf-theme") === "dark") {
+    document.body.classList.add("dark");
+  }
+
+} catch (error) {
+  // O portal continua funcionando sem armazenamento local.
 }
 
-.logo strong {
-  font-size: 19px;
-  color: var(--blue);
-  letter-spacing: .5px;
-}
+updateThemeButton();
 
-body.dark .logo strong {
-  color: white;
-}
+themeToggle.addEventListener("click", () => {
 
-.logo small {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 5px;
-}
+  document.body.classList.toggle("dark");
+
+  const theme = document.body.classList.contains("dark")
+    ? "dark"
+    : "light";
+
+  try {
+    localStorage.setItem("gaf-theme", theme);
+  } catch (error) {
+    // Preferência mantida apenas durante esta sessão.
+  }
+
+  updateThemeButton();
+
+});
+
 
 /* =====================================
-   5. MENU LATERAL
+   5. MENU MOBILE E TABLET
 ===================================== */
 
-.menu-label {
-  font-size: 10px;
-  font-weight: bold;
-  color: var(--muted);
-  letter-spacing: 1.2px;
-  padding: 18px 12px 9px;
+const sidebar = document.getElementById("sidebar");
+const overlay = document.getElementById("overlay");
+const menuToggle = document.getElementById("menuToggle");
+
+function openMenu() {
+
+  sidebar.classList.add("open");
+  overlay.classList.add("show");
+
+  menuToggle.setAttribute("aria-expanded", "true");
+
 }
 
-.nav-link {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 3px;
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: 13px;
-  transition: .2s;
+function closeMenu() {
+
+  sidebar.classList.remove("open");
+  overlay.classList.remove("show");
+
+  menuToggle.setAttribute("aria-expanded", "false");
+
 }
 
-.nav-link:hover,
-.nav-link.active {
-  background: var(--blue-light);
-  color: var(--blue);
-}
+menuToggle.addEventListener("click", () => {
 
-body.dark .nav-link:hover,
-body.dark .nav-link.active {
-  color: #ffffff;
-}
+  if (sidebar.classList.contains("open")) {
+    closeMenu();
+  } else {
+    openMenu();
+  }
 
-.nav-link.active {
-  font-weight: bold;
-  border-left: 3px solid var(--yellow);
-}
+});
 
-.nav-icon {
-  width: 23px;
-  text-align: center;
-  font-size: 18px;
-}
+overlay.addEventListener("click", closeMenu);
+
+document.querySelectorAll(".nav-link").forEach(link => {
+
+  link.addEventListener("click", event => {
+
+    const reportSlug = link.dataset.openReport;
+
+    if (reportSlug) {
+      event.preventDefault();
+      openEmbeddedReport(findReportBySlug(reportSlug));
+      return;
+    }
+
+    if (link.getAttribute("href") === "#inicio" && !reportView.hidden) {
+      event.preventDefault();
+      returnToHome();
+      closeMenu();
+      return;
+    }
+
+    document.querySelectorAll(".nav-link")
+      .forEach(item => item.classList.remove("active"));
+
+    link.classList.add("active");
+    closeMenu();
+
+  });
+
+});
+
+document.addEventListener("keydown", event => {
+
+  if (event.key === "Escape") {
+    closeMenu();
+  }
+
+});
+
+window.addEventListener("resize", () => {
+
+  if (window.innerWidth > 760) {
+    closeMenu();
+  }
+
+});
+
 
 /* =====================================
-   6. CABEÇALHO SUPERIOR
+   6. DATA E RELÓGIO
 ===================================== */
 
-.topbar {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  height: var(--header-height);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  padding: 0 32px;
+function updateClock() {
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
+  const now = new Date();
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("pt-BR", {
+      weekday: "long",
+      day: "2-digit",
+      month: "long",
+      year: "numeric"
+    });
+
+  document.getElementById("time").textContent =
+    now.toLocaleTimeString("pt-BR");
+
 }
 
-.topbar-left,
-.topbar-right {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
+updateClock();
 
-.menu-toggle {
-  display: none;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 24px;
-  padding: 5px;
-}
+setInterval(updateClock, 1000);
 
-.search-box {
-  position: relative;
-  width: min(360px, 35vw);
-}
-
-.search-box input {
-  width: 100%;
-  height: 40px;
-  padding: 0 14px 0 40px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--bg);
-  color: var(--text);
-  outline: none;
-}
-
-.search-box input:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 2px rgba(40,53,135,.1);
-}
-
-.search-icon {
-  position: absolute;
-  left: 13px;
-  top: 10px;
-  color: var(--muted);
-}
-
-.theme-button {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 18px;
-}
-
-.clock {
-  font-size: 11px;
-  color: var(--muted);
-  text-align: right;
-  line-height: 1.5;
-}
-
-.clock strong {
-  color: var(--text);
-}
-
-.mobile-overlay {
-  display: none;
-}
 
 /* =====================================
-   7. CONTEÚDO
+   7. NAVEGAÇÃO INTERNA DOS RELATÓRIOS
 ===================================== */
 
-.content {
-  max-width: 1600px;
-  padding: 30px 32px;
-  margin: auto;
+const homeView = document.getElementById("homeView");
+const reportView = document.getElementById("reportView");
+const reportFrame = document.getElementById("tractorReportFrame");
+const backToHome = document.getElementById("backToHome");
+const embeddedReportTitle = document.getElementById("embeddedReportTitle");
+
+function findReportBySlug(slug) {
+
+  return modules.find(module =>
+    module.internalReport && module.reportSlug === slug
+  );
+
 }
 
-.welcome {
-  position: relative;
-  overflow: hidden;
-  padding: 38px;
-  border-radius: 16px;
-  background: linear-gradient(115deg, #283587, #394da5);
-  color: white;
-  border-bottom: 5px solid var(--yellow);
+function openEmbeddedReport(report) {
+
+  if (!report || !report.reportFile) return;
+
+  homeView.hidden = true;
+  reportView.hidden = false;
+
+  embeddedReportTitle.textContent = report.reportTitle;
+
+  if (reportFrame.dataset.reportFile !== report.reportFile) {
+    reportFrame.src = report.reportFile;
+    reportFrame.dataset.reportFile = report.reportFile;
+  }
+
+  document.querySelectorAll(".nav-link")
+    .forEach(item => item.classList.remove("active"));
+
+  const reportNav = document.querySelector(
+    `[data-open-report="${report.reportSlug}"]`
+  );
+
+  if (reportNav) {
+    reportNav.classList.add("active");
+  }
+
+  history.replaceState(null, "", `#${report.reportSlug}`);
+
+  closeMenu();
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
 }
 
-.welcome::after {
-  content: "🌱";
-  position: absolute;
-  right: 45px;
-  top: 10px;
-  font-size: 100px;
-  opacity: .16;
-  pointer-events: none;
+function returnToHome() {
+
+  reportView.hidden = true;
+  homeView.hidden = false;
+
+  document.querySelectorAll(".nav-link")
+    .forEach(item => item.classList.remove("active"));
+
+  const homeNav = document.querySelector('.nav-link[href="#inicio"]');
+
+  if (homeNav) {
+    homeNav.classList.add("active");
+  }
+
+  history.replaceState(null, "", "#inicio");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+
 }
 
-.welcome small {
-  font-size: 11px;
-  letter-spacing: 1px;
-  opacity: .85;
+if (backToHome) {
+  backToHome.addEventListener("click", returnToHome);
 }
 
-.welcome h1 {
-  font-size: clamp(23px, 3vw, 33px);
-  margin: 13px 0;
-}
-
-.welcome p {
-  max-width: 620px;
-  font-size: 14px;
-  line-height: 1.7;
-  opacity: .92;
-}
-
-.section-title {
-  font-size: 18px;
-  margin: 30px 0 17px;
-}
 
 /* =====================================
-   8. INDICADORES
+   8. ABRIR RELATÓRIO PELO ENDEREÇO
 ===================================== */
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  gap: 16px;
+const initialSlug = location.hash.replace(/^#/, "");
+
+if (initialSlug && initialSlug !== "inicio") {
+
+  const initialReport = findReportBySlug(initialSlug);
+
+  if (initialReport) {
+    openEmbeddedReport(initialReport);
+  }
+
 }
 
-.stat-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  padding: 20px;
-  border-radius: 13px;
-  box-shadow: var(--shadow);
-  min-width: 0;
-}
-
-.stat-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.stat-icon,
-.module-icon {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: rgba(255,204,0,.17);
-  color: var(--blue);
-  border-radius: 11px;
-  font-size: 21px;
-  flex-shrink: 0;
-}
-
-.stat-tag {
-  color: var(--muted);
-  font-size: 9px;
-  font-weight: bold;
-}
-
-.stat-card h2 {
-  font-size: 27px;
-  margin: 15px 0 5px;
-}
-
-.stat-card p {
-  font-size: 12px;
-  color: var(--muted);
-}
 
 /* =====================================
-   9. FILTROS
+   9. AJUSTE AUTOMÁTICO DA ALTURA E
+      ATUALIZAÇÃO DE INDICADORES
 ===================================== */
 
-.filters {
-  display: flex;
-  gap: 9px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
+function syncProducersStatFromStorage() {
+  const statEl = document.getElementById("statTotalProdutores");
+  if (!statEl) return;
+  try {
+    const saved = localStorage.getItem("gaf_produtores_rurais_v1");
+    if (saved) {
+      const list = JSON.parse(saved);
+      if (Array.isArray(list)) {
+        statEl.textContent = list.length;
+      }
+    }
+  } catch (e) {}
 }
 
-.filter-btn {
-  padding: 9px 16px;
-  border: 1px solid var(--border);
-  border-radius: 22px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  transition: .2s;
-}
+syncProducersStatFromStorage();
 
-.filter-btn:hover,
-.filter-btn.active {
-  background: var(--blue);
-  color: white;
-  border-color: var(--blue);
-}
+window.addEventListener("message", event => {
 
-.filter-btn.active {
-  box-shadow: inset 0 -3px 0 var(--yellow);
-}
-
-/* =====================================
-   10. CARDS DOS MÓDULOS
-===================================== */
-
-.modules {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  gap: 17px;
-}
-
-.module-card {
-  min-width: 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 21px;
-  display: flex;
-  flex-direction: column;
-  transition: transform .2s, border-color .2s, box-shadow .2s;
-}
-
-.module-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--yellow);
-  box-shadow: var(--shadow);
-}
-
-.module-card h3 {
-  font-size: 15px;
-  margin: 14px 0 8px;
-}
-
-.module-card p {
-  font-size: 12px;
-  line-height: 1.6;
-  color: var(--muted);
-  flex: 1;
-}
-
-.module-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 18px;
-  padding-top: 13px;
-  border-top: 1px solid var(--border);
-  color: var(--blue);
-  font-size: 11px;
-  font-weight: bold;
-}
-
-body.dark .module-footer {
-  color: #dce2ff;
-}
-
-.no-results {
-  grid-column: 1 / -1;
-  text-align: center;
-  background: var(--surface);
-  padding: 35px;
-  border-radius: 12px;
-  color: var(--muted);
-}
-
-/* =====================================
-   11. RODAPÉ
-===================================== */
-
-footer {
-  text-align: center;
-  border-top: 1px solid var(--border);
-  margin-top: 45px;
-  padding: 23px 10px;
-  font-size: 11px;
-  color: var(--muted);
-  line-height: 1.8;
-}
-
-/* =====================================
-   12. TABLETS
-===================================== */
-
-@media (max-width: 1100px) {
-
-  :root {
-    --sidebar-width: 230px;
+  if (!reportFrame || event.source !== reportFrame.contentWindow) {
+    return;
   }
 
-  .content {
-    padding: 25px 22px;
+  if (!event.data) return;
+
+  if (event.data.type === "gaf-producers-count") {
+    const statEl = document.getElementById("statTotalProdutores");
+    if (statEl && Number.isFinite(Number(event.data.total))) {
+      statEl.textContent = event.data.total;
+    }
+    return;
   }
 
-  .topbar {
-    padding: 0 22px;
+  if ([
+    "gaf-tractor-report-height",
+    "gaf-embedded-report-height"
+  ].includes(event.data.type)) {
+
+    const height = Number(event.data.height);
+
+    if (Number.isFinite(height) && height > 300) {
+
+      reportFrame.style.height =
+        `${Math.min(height + 24, 24000)}px`;
+
+    }
+
   }
 
-  .stats {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
-
-  .modules {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-  }
-}
-
-/* =====================================
-   13. CELULARES E TABLETS PEQUENOS
-===================================== */
-
-@media (max-width: 760px) {
-
-  .sidebar {
-    transform: translateX(-105%);
-    width: min(285px, 85vw);
-  }
-
-  .sidebar.open {
-    transform: translateX(0);
-    box-shadow: 10px 0 35px rgba(0,0,0,.2);
-  }
-
-  .main {
-    margin-left: 0;
-  }
-
-  .menu-toggle {
-    display: block;
-  }
-
-  .mobile-overlay.show {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,.45);
-    z-index: 90;
-  }
-
-  .topbar {
-    height: 65px;
-    padding: 0 15px;
-    gap: 8px;
-  }
-
-  .topbar-left {
-    flex: 1;
-    min-width: 0;
-    gap: 9px;
-  }
-
-  .search-box {
-    width: 100%;
-    min-width: 0;
-  }
-
-  .topbar-right {
-    gap: 7px;
-  }
-
-  .clock {
-    display: none;
-  }
-
-  .content {
-    padding: 20px 15px;
-  }
-
-  .welcome {
-    padding: 27px 22px;
-  }
-
-  .welcome::after {
-    right: 12px;
-    top: 20px;
-    font-size: 65px;
-  }
-
-  .welcome h1 {
-    max-width: 80%;
-  }
-
-  .welcome p {
-    font-size: 13px;
-  }
-
-  .section-title {
-    margin-top: 25px;
-  }
-
-}
-
-/* =====================================
-   14. CELULARES
-===================================== */
-
-@media (max-width: 520px) {
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0,1fr));
-    gap: 10px;
-  }
-
-  .stat-card {
-    padding: 14px;
-  }
-
-  .stat-card h2 {
-    font-size: 23px;
-  }
-
-  .stat-card p {
-    font-size: 11px;
-    line-height: 1.4;
-  }
-
-  .stat-tag {
-    font-size: 8px;
-  }
-
-  .modules {
-    grid-template-columns: 1fr;
-    gap: 12px;
-  }
-
-  .module-card {
-    padding: 17px;
-  }
-
-  .filters {
-    gap: 7px;
-  }
-
-  .filter-btn {
-    padding: 8px 12px;
-    font-size: 11px;
-  }
-
-}
-
-/* =====================================
-   15. CELULARES MUITO PEQUENOS
-===================================== */
-
-@media (max-width: 360px) {
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .welcome {
-    padding: 23px 17px;
-  }
-
-  .welcome h1 {
-    font-size: 22px;
-  }
-
-  .search-box input {
-    font-size: 12px;
-  }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: .01ms !important;
-  }
-}
-/* =====================================
-   16. VISUALIZAÇÃO INTERNA DE RELATÓRIO
-===================================== */
-.report-view { min-width: 0; }
-.report-toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:18px; }
-.report-toolbar h1 { color:var(--text); font-size:clamp(20px,2.5vw,27px); margin-top:5px; }
-.report-eyebrow { color:var(--muted); font-size:10px; font-weight:bold; letter-spacing:1px; }
-.report-back { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 14px; font-weight:bold; font-size:12px; }
-.report-back:hover { border-color:var(--yellow); background:var(--blue-light); }
-#tractorReportFrame { display:block; width:100%; height:clamp(560px, calc(100vh - 190px), 900px); min-height:0; max-height:900px; overflow:auto; border:1px solid var(--border); border-radius:14px; background:#f8fafc; }
-@media(max-width:760px) { #tractorReportFrame { height:clamp(520px, calc(100dvh - 175px), 760px); min-height:0; max-height:760px; } .report-toolbar { align-items:flex-start; } }
-@media print { .sidebar,.topbar,.report-toolbar { display:none!important; } .main { margin:0!important; } .content { padding:0!important; } #tractorReportFrame { height:auto!important; min-height:100vh; border:0; } }
-
-
-/* Correções de layout e acessibilidade do Portal GAF */
-[hidden] { display: none !important; }
-html, body { width: 100%; overflow-x: hidden; }
-.main, .content, .report-view { min-width: 0; }
-.module-card { text-align: left; }
-.module-card:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
-#tractorReportFrame { max-width: 100%; }
-@media (max-width: 760px) {
-  .report-toolbar { gap: 12px; }
-  .report-toolbar h1 { line-height: 1.3; }
-}
+});
