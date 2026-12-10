@@ -156,12 +156,16 @@ const modules = [
     url: "#"
   },
 
-  {
+ {
     icon: "🎓",
     title: "Projetos e Cursos",
-    description: "Capacitações, cursos e projetos institucionais.",
-    category: "planejamento",
-    url: "#"
+    description: "Capacitações técnicas, Negócio Certo Rural (NCR), parcerias SENAR, associativismo e qualificação.",
+    category: "gestao",
+    url: "#projetos-cursos",
+    internalReport: true,
+    reportFile: "./projetos-cursos.html",
+    reportTitle: "Projetos e Cursos",
+    reportSlug: "projetos-cursos"
   },
 
   {
