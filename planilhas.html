@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planilhas | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  body {
+    background: transparent;
+    padding: 4px 2px 30px;
+  }
+
+  .toolbar-filter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .toolbar-filter input {
+    width: min(340px, 100%);
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .viewer-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-top: 24px;
+  }
+
+  .viewer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--blue);
+    color: var(--white);
+    border-bottom: 4px solid var(--yellow);
+  }
+
+  .viewer-header-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .viewer-header h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  .viewer-badge {
+    background: var(--yellow);
+    color: #1c2869;
+    font-size: 10px;
+    font-weight: bold;
+    padding: 3px 9px;
+    border-radius: 12px;
+    text-transform: uppercase;
+  }
+
+  .viewer-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .viewer-btn {
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.12);
+    color: var(--white);
+  }
+
+  .viewer-btn:hover {
+    background: rgba(255,255,255,.25);
+  }
+
+  .viewer-btn.close-btn {
+    background: #dc2626;
+    border-color: #dc2626;
+  }
+
+  .sheet-frame {
+    display: block;
+    width: 100%;
+    height: 680px;
+    border: 0;
+    background: #ffffff;
+  }
+</style>
+</head>
+<body>
+
+  <!-- BARRA DE FILTRO E BUSCA -->
+  <div class="toolbar-filter">
+    <div class="filters" style="margin-bottom:0;" id="tagFilters">
+      <button class="filter-btn active" data-tag="todas">Todas</button>
+      <button class="filter-btn" data-tag="PAA">PAA</button>
+      <button class="filter-btn" data-tag="Patrulha Agrícola">Patrulha Agrícola</button>
+      <button class="filter-btn" data-tag="Feiras e Hortas">Feiras e Hortas</button>
+      <button class="filter-btn" data-tag="Pastas / Drive">Pastas / Drive</button>
+    </div>
+
+    <input
+      type="search"
+      id="sheetSearch"
+      placeholder="Buscar planilha ou pasta..."
+      aria-label="Buscar planilha ou pasta"
+    >
+  </div>
+
+  <!-- GRADE DE PLANILHAS E PASTAS -->
+  <section class="sheets-grid" id="sheetsGrid"></section>
+
+  <!-- QUADRO VISUALIZADOR (IFRAME) -->
+  <section class="viewer-box" id="viewerBox" hidden>
+    <div class="viewer-header">
+      <div class="viewer-header-info">
+        <span class="viewer-badge" id="viewerTag">GOOGLE SHEETS</span>
+        <h2 id="viewerTitle">Nome da Planilha</h2>
+      </div>
+      <div class="viewer-controls">
+        <a id="viewerExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="viewer-btn">
+          ↗ Abrir em nova aba
+        </a>
+        <button type="button" id="closeViewer" class="viewer-btn close-btn">
+          ✕ Fechar quadro
+        </button>
+      </div>
+    </div>
+
+    <iframe
+      id="externalSheetFrame"
+      class="sheet-frame"
+      title="Visualizador de Planilha Externa"
+      loading="lazy"
+      allowfullscreen
+    ></iframe>
+  </section>
+
+<script>
+  /* =========================================================
+     1. CADASTRO DAS PLANILHAS E PASTAS EXTERNAS
+     Dica para Google Sheets:
+     - accessUrl: Link normal de edição/visualização no Drive/Sheets
+     - embedUrl: Link terminado em /preview ou /pubhtml?widget=true&headers=false
+  ========================================================= */
+  const externalSheets = [
+    {
+      id: "paa-controle-entregas",
+      name: "Controle de Entregas e Cronograma – PAA 2026",
+      tag: "PAA",
+      type: "Planilha Google Sheets",
+      accessUrl: "https://docs.google.com/spreadsheets/",
+      embedUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_EXEMPLO_SUBSTITUIR_AQUI/pubhtml?widget=true&headers=false"
+    },
+    {
+      id: "patrulha-gradeacao",
+      name: "Escala e Horímetro – Patrulha Agrícola Mecanizada",
+      tag: "Patrulha Agrícola",
+      type: "Planilha Google Sheets",
+      accessUrl: "https://docs.google.com/spreadsheets/",
+      embedUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_EXEMPLO_SUBSTITUIR_AQUI/pubhtml?widget=true&headers=false"
+    },
+    {
+      id: "feiras-mapeamento",
+      name: "Cadastro Geral de Feirantes e Barracas",
+      tag: "Feiras e Hortas",
+      type: "Planilha Google Sheets",
+      accessUrl: "https://docs.google.com/spreadsheets/",
+      embedUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_EXEMPLO_SUBSTITUIR_AQUI/pubhtml?widget=true&headers=false"
+    },
+    {
+      id: "pasta-documentos-gaf",
+      name: "Pasta Compartilhada – Planilhas Administrativas GAF",
+      tag: "Pastas / Drive",
+      type: "Pasta Google Drive",
+      accessUrl: "https://drive.google.com/",
+      embedUrl: "https://drive.google.com/embeddedfolderview?id=COLOQUE_O_ID_DA_PASTA_AQUI#list"
+    }
+  ];
+
+  /* =========================================================
+     2. SINCRONIZAR TEMA CLARO / ESCURO COM O PORTAL PRINCIPAL
+  ========================================================= */
+  function syncTheme() {
+    try {
+      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
+                     window.parent.document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", isDark);
+    } catch (e) {}
+  }
+  syncTheme();
+  window.addEventListener("storage", syncTheme);
+
+  /* =========================================================
+     3. RENDERIZAÇÃO DOS CARDS E CONTROLE DO QUADRO
+  ========================================================= */
+  const grid = document.getElementById("sheetsGrid");
+  const viewerBox = document.getElementById("viewerBox");
+  const viewerTitle = document.getElementById("viewerTitle");
+  const viewerTag = document.getElementById("viewerTag");
+  const viewerExternalLink = document.getElementById("viewerExternalLink");
+  const externalSheetFrame = document.getElementById("externalSheetFrame");
+  const closeViewerBtn = document.getElementById("closeViewer");
+  const searchInput = document.getElementById("sheetSearch");
+
+  let activeTag = "todas";
+  let currentOpenedId = null;
+
+  function notifyParentHeight() {
+    const height = document.documentElement.scrollHeight;
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: height
+    }, "*");
+  }
+
+  function renderSheets() {
+    const query = searchInput.value.toLocaleLowerCase("pt-BR").trim();
+    grid.replaceChildren();
+
+    const filtered = externalSheets.filter(item => {
+      const matchTag = activeTag === "todas" || item.tag === activeTag;
+      const matchText =
+        item.name.toLocaleLowerCase("pt-BR").includes(query) ||
+        item.tag.toLocaleLowerCase("pt-BR").includes(query) ||
+        item.type.toLocaleLowerCase("pt-BR").includes(query);
+      return matchTag && matchText;
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "no-results";
+      empty.textContent = "Nenhuma planilha ou pasta encontrada com esse filtro.";
+      grid.appendChild(empty);
+      notifyParentHeight();
+      return;
+    }
+
+    filtered.forEach(item => {
+      const card = document.createElement("article");
+      card.className = "sheet-card" + (currentOpenedId === item.id ? " active-sheet" : "");
+
+      card.innerHTML = `
+        <div class="sheet-header">
+          <div class="module-icon">${item.tag === "Pastas / Drive" ? "📁" : "📊"}</div>
+          <span class="sheet-tag">${item.tag}</span>
+        </div>
+        <div>
+          <h3 style="font-size:15px; margin-bottom:4px;">${item.name}</h3>
+          <p style="font-size:11px; color:var(--muted);">${item.type}</p>
+        </div>
+        <div class="sheet-actions">
+          <button type="button" class="btn-sheet btn-view" data-view="${item.id}">
+            👁️ Visualizar
+          </button>
+          <a href="${item.accessUrl}" target="_blank" rel="noopener noreferrer" class="btn-sheet btn-access">
+            ↗ Acessar
+          </a>
+        </div>
+      `;
+
+      card.querySelector("[data-view]").addEventListener("click", () => openSheetViewer(item));
+      grid.appendChild(card);
+    });
+
+    notifyParentHeight();
+  }
+
+  function openSheetViewer(item) {
+    currentOpenedId = item.id;
+    viewerTitle.textContent = item.name;
+    viewerTag.textContent = item.tag;
+    viewerExternalLink.href = item.accessUrl;
+    externalSheetFrame.src = item.embedUrl;
+
+    viewerBox.hidden = false;
+    renderSheets();
+
+    setTimeout(() => {
+      notifyParentHeight();
+      viewerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 100);
+  }
+
+  closeViewerBtn.addEventListener("click", () => {
+    viewerBox.hidden = true;
+    externalSheetFrame.src = "about:blank";
+    currentOpenedId = null;
+    renderSheets();
+  });
+
+  document.querySelectorAll("#tagFilters .filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#tagFilters .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTag = btn.dataset.tag;
+      renderSheets();
+    });
+  });
+
+  searchInput.addEventListener("input", renderSheets);
+  window.addEventListener("load", notifyParentHeight);
+  window.addEventListener("resize", notifyParentHeight);
+
+  renderSheets();
+</script>
+</body>
+</html>
