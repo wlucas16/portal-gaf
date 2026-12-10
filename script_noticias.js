@@ -521,4 +521,25 @@ searchInputEl.addEventListener("input", e => {
   renderTitleList(e.target.value);
 });
 
-/* COMUNICAÇÃO COM O INDEX.HTML PARA AJUSTAR ALTURA DO IFRAME
+/* COMUNICAÇÃO COM O INDEX.HTML PARA AJUSTAR ALTURA DO IFRAME DO MÓDULO */
+function notifyParentHeight() {
+  if (window.parent && window.parent !== window) {
+    const height = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight
+    );
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: height
+    }, "*");
+  }
+}
+
+renderNewsCards("");
+renderTitleList("");
+
+window.addEventListener("load", () => {
+  notifyParentHeight();
+  setTimeout(notifyParentHeight, 300);
+});
+window.addEventListener("resize", notifyParentHeight);
