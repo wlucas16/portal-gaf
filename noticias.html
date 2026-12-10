@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notícias – Portal GAF / SEMADES</title>
+  <link rel="stylesheet" href="style_noticias.css">
+</head>
+<body>
+  <div class="module-wrapper">
+    <!-- Barra de Busca / Cabeçalho Interno do Módulo -->
+    <div class="module-toolbar">
+      <div class="toolbar-info">
+        <h2>📰 Notícias</h2>
+        <p>Matérias e reportagens externas sobre agricultura familiar, PAA, patrulha agrícola e ações na imprensa.</p>
+      </div>
+      <div class="toolbar-search">
+        <label for="newsSearchInput" class="sr-only">Buscar notícia ou fonte</label>
+        <input
+          type="search"
+          id="newsSearchInput"
+          placeholder="🔍 Buscar notícia ou fonte (ex: CGnoticias, Midiamax, TopMidia, CampoGrandeNews)..."
+          autocomplete="off"
+        >
+      </div>
+    </div>
+
+    <!-- Grade de Cards de Notícias (Estilo Registro de Atividades, sem galeria) -->
+    <section id="newsCardsGrid" class="news-cards-grid" aria-label="Cards de Notícias Externas"></section>
+
+    <!-- Lista Índice de Títulos -->
+    <section class="news-index-section" aria-label="Índice de Notícias">
+      <div class="news-index-header">
+        <h3>Lista Geral de Notícias</h3>
+        <span id="newsCountBadge" class="news-count-badge">0 registros</span>
+      </div>
+      <ul id="newsTitleList" class="news-title-list"></ul>
+    </section>
+  </div>
+
+  <!-- Modal Visualizador Sobreposto (sem galeria, com botão Imprimir A4) -->
+  <div id="newsViewerModal" class="viewer-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewerNewsTitle">
+    <div class="viewer-dialog">
+      <div class="viewer-topbar">
+        <div>
+          <span id="viewerSourceBadge" class="viewer-badge">FONTE EXTERNA</span>
+          <h2 id="viewerNewsTitle">Título da Notícia</h2>
+          <p id="viewerNewsSubtitle" class="viewer-subtitle">Data • Fonte</p>
+        </div>
+        <div class="viewer-top-actions">
+          <a id="viewerTopSourceLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-viewer secondary" hidden>Abrir Site ↗</a>
+          <button type="button" id="viewerPrintBtn" class="btn-viewer primary">🖨️ Imprimir</button>
+          <button type="button" id="viewerCloseBtn" class="btn-viewer close" aria-label="Fechar">✕</button>
+        </div>
+      </div>
+
+      <div class="viewer-body">
+        <div class="viewer-meta-grid">
+          <div class="viewer-meta-card">
+            <span class="meta-label">Data da Publicação</span>
+            <strong id="viewerDate">--/--/2026</strong>
+          </div>
+          <div class="viewer-meta-card">
+            <span class="meta-label">Fonte / Website</span>
+            <strong id="viewerSourceName">Website Externo</strong>
+          </div>
+          <div class="viewer-meta-card">
+            <span class="meta-label">Referência / Área</span>
+            <strong id="viewerTopic">GAF / SEMADES</strong>
+          </div>
+        </div>
+
+        <div id="viewerCoverBox" class="viewer-cover-box" hidden>
+          <img id="viewerCoverImg" src="" alt="" referrerpolicy="no-referrer">
+        </div>
+
+        <div id="viewerSourceBanner" class="viewer-news-banner" hidden>
+          <div>
+            <strong>Fonte externa:</strong>
+            <span id="viewerSourceBannerText"></span>
+          </div>
+          <a id="viewerSourceBannerLink" href="#" target="_blank" rel="noopener noreferrer">Acessar matéria original ↗</a>
+        </div>
+
+        <div class="viewer-details-box">
+          <h3>Resumo e Informações da Matéria</h3>
+          <p id="viewerDetails"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script_noticias.js"></script>
+</body>
+</html>
