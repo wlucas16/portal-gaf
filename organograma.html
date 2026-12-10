@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organograma SEMADES | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  body {
+    background: transparent;
+    padding: 4px 2px 32px;
+  }
+
+  /* Barra superior com legenda e busca */
+  .org-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .legend-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+  }
+
+  .line-sample {
+    width: 32px;
+    height: 0;
+    border-top: 2.5px solid var(--blue);
+  }
+
+  body.dark .line-sample {
+    border-color: var(--yellow);
+  }
+
+  .line-sample.supervisao {
+    border-top-style: dashed;
+  }
+
+  .line-sample.vinculacao {
+    border-top-style: dotted;
+    border-top-width: 3px;
+  }
+
+  .org-search {
+    width: min(300px, 100%);
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Container com rolagem horizontal suave em telas menores */
+  .org-wrapper {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+  }
+
+  .org-header-doc {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .org-header-doc small {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--muted);
+    letter-spacing: .8px;
+  }
+
+  .org-header-doc h2 {
+    font-size: 16px;
+    color: var(--blue);
+    margin-top: 6px;
+  }
+
+  body.dark .org-header-doc h2 {
+    color: var(--white);
+  }
+
+  /* Caixas do Organograma */
+  .node-box {
+    background: var(--surface);
+    border: 1.5px solid var(--blue);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    font-weight: bold;
+    text-align: center;
+    color: var(--text);
+    line-height: 1.35;
+    transition: transform .15s, box-shadow .15s, opacity .2s;
+  }
+
+  body.dark .node-box {
+    border-color: #5b6ec9;
+  }
+
+  .node-box.top-exec {
+    background: var(--blue);
+    color: var(--white);
+    border-bottom: 4px solid var(--yellow);
+    font-size: 13px;
+    padding: 12px 20px;
+  }
+
+  .node-box.adjunto {
+    background: var(--blue-light);
+    color: var(--blue);
+    border-color: var(--blue);
+  }
+
+  body.dark .node-box.adjunto {
+    color: var(--white);
+  }
+
+  .node-box.superintendencia {
+    background: var(--blue);
+    color: var(--white);
+    border-bottom: 3px solid var(--yellow);
+    font-size: 12px;
+    min-height: 54px;
+    display: grid;
+    place-items: center;
+  }
+
+  .node-box.gerencia {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3.5px solid var(--blue);
+    text-align: left;
+    font-weight: normal;
+    font-size: 11.5px;
+  }
+
+  body.dark .node-box.gerencia {
+    border-left-color: var(--yellow);
+  }
+
+  .node-box.highlight-gaf {
+    background: rgba(255, 204, 0, .2);
+    border: 1.5px solid var(--yellow);
+    border-left: 4px solid var(--blue);
+    font-weight: bold;
+  }
+
+  .node-box.conselho-fundo {
+    border-style: dashed;
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .node-box.vinculada {
+    border-style: dotted;
+    border-width: 2px;
+    background: var(--blue-light);
+  }
+
+  .node-box.dimmed {
+    opacity: 0.25;
+  }
+
+  .node-box.matched {
+    outline: 3px solid var(--yellow);
+    transform: scale(1.02);
+    box-shadow: 0 4px 14px rgba(40, 53, 135, .2);
+  }
+
+  /* Layout da Árvore */
+  .tree-canvas {
+    min-width: 980px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+    gap: 24px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  .side-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .side-stack-title {
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    margin-bottom: 2px;
+  }
+
+  .center-exec {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-width: 240px;
+  }
+
+  .connector-v {
+    width: 2px;
+    height: 18px;
+    background: var(--blue);
+  }
+
+  body.dark .connector-v {
+    background: var(--yellow);
+  }
+
+  .assessorias-bar {
+    width: 100%;
+    border-top: 2px solid var(--blue);
+    border-bottom: 2px solid var(--blue);
+    padding: 14px 0;
+    margin: 6px 0 20px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  body.dark .assessorias-bar {
+    border-color: #5b6ec9;
+  }
+
+  .super-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .super-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .gerencias-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-left: 12px;
+    border-left: 2px solid var(--blue);
+    margin-left: 10px;
+  }
+
+  body.dark .gerencias-list {
+    border-left-color: var(--yellow);
+  }
+</style>
+</head>
+<body>
+
+  <!-- CONTROLES E LEGENDA -->
+  <div class="org-controls">
+    <div class="legend-group">
+      <div class="legend-item">
+        <span class="line-sample"></span>
+        <span>Subordinação</span>
+      </div>
+      <div class="legend-item">
+        <span class="line-sample supervisao"></span>
+        <span>Supervisão institucional</span>
+      </div>
+      <div class="legend-item">
+        <span class="line-sample vinculacao"></span>
+        <span>Vinculação funcional</span>
+      </div>
+    </div>
+
+    <input
+      type="search"
+      id="orgSearch"
+      class="org-search"
+      placeholder="Destacar setor, conselho ou gerência..."
+      aria-label="Destacar setor no organograma"
+    >
+  </div>
+
+  <!-- ORGANOGRAMA -->
+  <div class="org-wrapper">
+    <div class="org-header-doc">
+      <small>ANEXO ÚNICO AO DECRETO N. 16.330, DE 18 DE JULHO DE 2025</small>
+      <h2>Estrutura Básica da Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável (SEMADES)</h2>
+    </div>
+
+    <div class="tree-canvas" id="orgTree">
+
+      <!-- NÍVEL 1: CONSELHOS | SECRETÁRIO | FUNDOS -->
+      <div class="top-row">
+        <!-- Conselhos (Supervisão Institucional) -->
+        <div class="side-stack">
+          <span class="side-stack-title">Conselhos Municipais (Supervisão Institucional)</span>
+          <div class="node-box conselho-fundo">Conselho Municipal de Indústria, Comércio e Serviços (COMCIS)</div>
+          <div class="node-box conselho-fundo">Conselho Municipal de Desenvolvimento Econômico (CODECON)</div>
+          <div class="node-box conselho-fundo">Conselho Municipal de Desenvolvimento Rural Sustentável (CMDRS)</div>
+          <div class="node-box conselho-fundo">Conselho Municipal de Ciência, Tecnologia e Inovação (CMCTI)</div>
+          <div class="node-box conselho-fundo">Conselho Municipal de Turismo (COMTUR)</div>
+        </div>
+
+        <!-- Gabinete -->
+        <div class="center-exec">
+          <div class="node-box top-exec">Secretário Municipal</div>
+          <div class="connector-v"></div>
+          <div class="node-box adjunto">Secretário Adjunto</div>
+          <div class="connector-v"></div>
+          <div class="node-box vinculada">Fundação Social do Trabalho de Campo Grande (FUNSAT)<br><small>(Vinculação Funcional)</small></div>
+        </div>
+
+        <!-- Fundos (Supervisão Institucional) -->
+        <div class="side-stack">
+          <span class="side-stack-title">Fundos Municipais (Supervisão Institucional)</span>
+          <div class="node-box conselho-fundo">Fundo Municipal de Fomento ao Agronegócio (FUNDAGRO)</div>
+          <div class="node-box conselho-fundo">Fundo Municipal de Promoção da Tecnologia Aplicada às Cadeias Produtivas (FMPTec)</div>
+          <div class="node-box conselho-fundo">Fundo Municipal para o Desenvolvimento das Atividades Turísticas de Campo Grande (FMDAT)</div>
+        </div>
+      </div>
+
+      <!-- NÍVEL 2: ASSESSORIAS E ÓRGÃOS DE APOIO -->
+      <div class="assessorias-bar">
+        <div class="node-box">Assessoria de Incentivos Fiscais e Extrafiscais</div>
+        <div class="node-box">Assessoria Especial</div>
+        <div class="node-box">Ouvidoria</div>
+        <div class="node-box">Coordenadoria de Julgamento e Consulta</div>
+        <div class="node-box">Assessoria de Comunicação</div>
+        <div class="node-box">Assessoria Executiva</div>
+        <div class="node-box">Assessoria Técnica</div>
+        <div class="node-box">Assessoria Jurídica</div>
+      </div>
+
+      <!-- NÍVEL 3: SUPERINTENDÊNCIAS E GERÊNCIAS -->
+      <div class="super-grid">
+
+        <!-- Coluna 1 -->
+        <div class="super-col">
+          <div class="node-box superintendencia">Superintendência de Desenvolvimento Econômico</div>
+          <div class="gerencias-list">
+            <div class="node-box gerencia highlight-gaf">Gerência de Agronegócio e Agricultura Familiar (GAF)</div>
+            <div class="node-box gerencia">Gerência de Indústria, Comércio e Serviços</div>
+            <div class="node-box gerencia">Gerência de Turismo</div>
+            <div class="node-box gerencia">Gerência de Integração e Parcerias</div>
+            <div class="node-box gerencia">Gerência de Empreendedorismo</div>
+            <div class="node-box gerencia">Serviço de Inspeção Municipal – SIM</div>
+          </div>
+        </div>
+
+        <!-- Coluna 2 -->
+        <div class="super-col">
+          <div class="node-box superintendencia">Superintendência de Urbanismo</div>
+          <div class="gerencias-list">
+            <div class="node-box gerencia">Gerência de Análise e Aprovação Urbanística</div>
+            <div class="node-box gerencia">Gerência de Conclusão de Obras</div>
+            <div class="node-box gerencia">Gerência de Controle de Posturas</div>
+            <div class="node-box gerencia">Gerência de Arborização</div>
+          </div>
+        </div>
+
+        <!-- Coluna 3 -->
+        <div class="super-col">
+          <div class="node-box superintendencia">Superintendência de Cartografia e Patrimônio</div>
+          <div class="gerencias-list">
+            <div class="node-box gerencia">Gerência de Cartografia e Parcelamento do Solo</div>
+            <div class="node-box gerencia">Gerência de Patrimônio Imobiliário</div>
+          </div>
+        </div>
+
+        <!-- Coluna 4 -->
+        <div class="super-col">
+          <div class="node-box superintendencia">Superintendência Administrativa e Financeira</div>
+          <div class="gerencias-list">
+            <div class="node-box gerencia">Gerência Orçamentária, Financeira e Contábil</div>
+            <div class="node-box gerencia">Gerência de Pessoas</div>
+            <div class="node-box gerencia">Gerência Administrativa</div>
+            <div class="node-box gerencia">Gerência de Controle, Contratos e Convênios</div>
+            <div class="node-box gerencia">Gerência de Controle de Infraestrutura, Logística e Transporte</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Sincroniza tema claro/escuro com o Portal GAF
+  function syncTheme() {
+    try {
+      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
+                     window.parent.document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", isDark);
+    } catch (e) {}
+  }
+  syncTheme();
+  window.addEventListener("storage", syncTheme);
+
+  // Informa altura ao iframe principal do index.html
+  function notifyHeight() {
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: document.documentElement.scrollHeight
+    }, "*");
+  }
+  window.addEventListener("load", notifyHeight);
+  window.addEventListener("resize", notifyHeight);
+
+  // Busca com destaque visual nos blocos
+  const searchInput = document.getElementById("orgSearch");
+  const nodes = document.querySelectorAll(".node-box");
+
+  searchInput.addEventListener("input", () => {
+    const q = searchInput.value.toLocaleLowerCase("pt-BR").trim();
+    nodes.forEach(node => {
+      node.classList.remove("dimmed", "matched");
+      if (!q) return;
+      const text = node.textContent.toLocaleLowerCase("pt-BR");
+      if (text.includes(q)) {
+        node.classList.add("matched");
+      } else {
+        node.classList.add("dimmed");
+      }
+    });
+  });
+</script>
+</body>
+</html>
