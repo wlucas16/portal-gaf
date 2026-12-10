@@ -158,7 +158,17 @@ const modules = [
     reportTitle: "Central de Planilhas Externas",
     reportSlug: "planilhas"
   },
-
+  {
+    icon: "🏛️",
+    title: "Organograma SEMADES",
+    description: "Estrutura organizacional básica da SEMADES conforme Anexo Único do Decreto n.º 16.330/2025.",
+    category: "documentos",
+    url: "#organograma",
+    internalReport: true,
+    reportFile: "./organograma.html",
+    reportTitle: "Organograma Institucional – SEMADES",
+    reportSlug: "organograma"
+  },
   {
     icon: "📅",
     title: "Calendário de Plantio",
