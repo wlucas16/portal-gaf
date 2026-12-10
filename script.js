@@ -147,6 +147,17 @@ const modules = [
     category: "documentos",
     url: "#"
   },
+   {
+    icon: "📑",
+    title: "Planilhas",
+    description: "Acesso e visualização integrada de planilhas externas de controle e acompanhamento (Google Sheets).",
+    category: "documentos",
+    url: "#planilhas",
+    internalReport: true,
+    reportFile: "./planilhas.html",
+    reportTitle: "Central de Planilhas Externas",
+    reportSlug: "planilhas"
+  },
 
   {
     icon: "📅",
