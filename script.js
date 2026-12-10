@@ -171,9 +171,13 @@ const modules = [
   {
     icon: "📰",
     title: "Notícias",
-    description: "Publicações e comunicados da agricultura familiar.",
-    category: "planejamento",
-    url: "#"
+    description: "Matérias e reportagens de outros websites sobre agricultura familiar, PAA, patrulha agrícola e imprensa.",
+    category: "gestao",
+    url: "#noticias",
+    internalReport: true,
+    reportFile: "./noticias.html",
+    reportTitle: "Notícias",
+    reportSlug: "noticias"
   },
 
   {
