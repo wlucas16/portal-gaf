@@ -697,8 +697,8 @@ footer {
 .report-eyebrow { color:var(--muted); font-size:10px; font-weight:bold; letter-spacing:1px; }
 .report-back { border:1px solid var(--border); background:var(--surface); color:var(--text); border-radius:9px; padding:10px 14px; font-weight:bold; font-size:12px; }
 .report-back:hover { border-color:var(--yellow); background:var(--blue-light); }
-#tractorReportFrame { display:block; width:100%; min-height:900px; height:calc(100vh - 190px); border:1px solid var(--border); border-radius:14px; background:#f8fafc; }
-@media(max-width:760px) { #tractorReportFrame { height:calc(100vh - 190px); min-height:780px; } .report-toolbar { align-items:flex-start; } }
+#tractorReportFrame { display:block; width:100%; height:clamp(560px, calc(100vh - 190px), 900px); min-height:0; max-height:900px; overflow:auto; border:1px solid var(--border); border-radius:14px; background:#f8fafc; }
+@media(max-width:760px) { #tractorReportFrame { height:clamp(520px, calc(100dvh - 175px), 760px); min-height:0; max-height:760px; } .report-toolbar { align-items:flex-start; } }
 @media print { .sidebar,.topbar,.report-toolbar { display:none!important; } .main { margin:0!important; } .content { padding:0!important; } #tractorReportFrame { height:auto!important; min-height:100vh; border:0; } }
 
 
@@ -712,5 +712,4 @@ html, body { width: 100%; overflow-x: hidden; }
 @media (max-width: 760px) {
   .report-toolbar { gap: 12px; }
   .report-toolbar h1 { line-height: 1.3; }
-  #tractorReportFrame { min-height: 760px; }
 }
