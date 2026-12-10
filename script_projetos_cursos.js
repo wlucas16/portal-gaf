@@ -1,0 +1,636 @@
+/* =====================================================================
+   CONFIGURAÇÃO DE PROJETOS E CURSOS (1 CARD LARGO POR LINHA)
+   Idêntico ao modelo de Reuniões e Eventos:
+   - Tags sugeridas: "NCR", "SENAR", "ASSOCIATIVISMO", "QUALIFICAÇÃO", etc.
+   - mainPhoto: URL da foto principal (esquerda do card)
+   - galleryPhotos: array com quantas URLs de fotos quiser (galeria ao lado)
+   - Ao clicar em "Imprimir" no modal, monta a ficha A4 formatada com
+     os mesmos parâmetros da ficha de download (cabeçalho institucional,
+     metadados, descrição, link externo e fotos) e abre a impressão A4.
+===================================================================== */
+const COURSES_CATALOG = [
+  {
+    id: 1,
+    tag: "NCR",
+    title: "NCR – Negócio Certo Rural (Gestão da Propriedade Familiar)",
+    date: "10/11/2026",
+    location: "Polo Rural / SEMADES – Campo Grande/MS",
+    team: "GAF / SEMADES e Parceiros",
+    mainPhoto: "",
+    galleryPhotos: ["", "", "", "", "", ""],
+    summary: "Capacitação voltada ao planejamento, controle de custos, organização financeira e viabilidade de pequenos negócios rurais para agricultores familiares.",
+    details: "O programa Negócio Certo Rural (NCR) orienta produtores e produtoras da agricultura familiar na elaboração de planos de negócio, levantamento de receitas e despesas, precificação de produtos e tomada de decisão sustentável na propriedade.",
+    externalNews: {
+      title: "Agricultores familiares participam de capacitação do Negócio Certo Rural",
+      sourceName: "Portal Institucional / SEMADES",
+      url: ""
+    },
+    accessUrl: ""
+  },
+  {
+    id: 2,
+    tag: "SENAR",
+    title: "Curso Técnico em Parceria com o SENAR-MS",
+    date: "18/11/2026",
+    location: "Comunidades Rurais – Campo Grande/MS",
+    team: "GAF / SEMADES e SENAR-AR/MS",
+    mainPhoto: "",
+    galleryPhotos: ["", "", "", "", "", ""],
+    summary: "Qualificação prática em manejo produtivo, boas práticas agropecuárias, horticultura e processamento artesanal em parceria com o SENAR.",
+    details: "Ação conjunta entre a Gerência de Agricultura Familiar (GAF/SEMADES) e o SENAR-MS levando cursos práticos com certificação para produtores rurais, fortalecendo a produtividade, a segurança alimentar e a geração de renda no campo.",
+    externalNews: {
+      title: "Parceria entre Prefeitura e SENAR amplia cursos gratuitos no meio rural",
+      sourceName: "Portal Institucional / SEMADES",
+      url: ""
+    },
+    accessUrl: ""
+  },
+  {
+    id: 3,
+    tag: "ASSOCIATIVISMO",
+    title: "Fortalecimento do Associativismo e Cooperativismo Rural",
+    date: "25/11/2026",
+    location: "Associações Rurais – Campo Grande/MS",
+    team: "Equipe Técnica GAF / SEMADES",
+    mainPhoto: "",
+    galleryPhotos: ["", "", "", "", "", ""],
+    summary: "Oficinas de organização social, governança, regularização documental de associações e acesso a compras públicas institucionais.",
+    details: "Capacitação e assessoria técnica voltadas às diretrizes do associativismo e cooperativismo rural, apoiando associações comunitárias na regularização estatutária, gestão coletiva de equipamentos e participação em programas como o PAA e PNAE.",
+    externalNews: {
+      title: "Oficina de associativismo apoia organização de produtores familiares",
+      sourceName: "Portal Institucional / SEMADES",
+      url: ""
+    },
+    accessUrl: ""
+  },
+  {
+    id: 4,
+    tag: "QUALIFICAÇÃO",
+    title: "Qualificação Profissional e Agroindustrialização Familiar",
+    date: "03/12/2026",
+    location: "Incubadora / Espaço de Capacitação – Campo Grande/MS",
+    team: "GAF / SEMADES",
+    mainPhoto: "",
+    galleryPhotos: ["", "", "", "", "", ""],
+    summary: "Treinamento em boas práticas de fabricação, rotulagem, higiene na manipulação de alimentos e agregação de valor à produção.",
+    details: "Curso de qualificação direcionado aos empreendedores rurais e feirantes para adequação sanitária, apresentação de produtos, boas práticas na manipulação de alimentos e ampliação dos canais de comercialização.",
+    externalNews: {
+      title: "",
+      sourceName: "",
+      url: ""
+    },
+    accessUrl: ""
+  }
+];
+
+const cardsListEl = document.getElementById("coursesCardsList");
+const titleListEl = document.getElementById("coursesTitleList");
+const countBadgeEl = document.getElementById("coursesCountBadge");
+const searchInputEl = document.getElementById("courseSearchInput");
+
+/* VISUALIZADOR MENOR SOBREPOSTO */
+const viewerModalEl = document.getElementById("courseViewerModal");
+const viewerBadgeEl = document.getElementById("viewerCourseBadge");
+const viewerTitleEl = document.getElementById("viewerCourseTitle");
+const viewerSubtitleEl = document.getElementById("viewerCourseSubtitle");
+const viewerDateEl = document.getElementById("viewerDate");
+const viewerLocationEl = document.getElementById("viewerLocation");
+const viewerTeamEl = document.getElementById("viewerTeam");
+const viewerDetailsEl = document.getElementById("viewerDetails");
+const viewerNewsBannerEl = document.getElementById("viewerNewsBanner");
+const viewerNewsTextEl = document.getElementById("viewerNewsText");
+const viewerNewsLinkEl = document.getElementById("viewerNewsLink");
+const viewerTopNewsLinkEl = document.getElementById("viewerTopNewsLink");
+const viewerGalleryGridEl = document.getElementById("viewerGalleryGrid");
+const viewerPhotoCountEl = document.getElementById("viewerPhotoCount");
+const viewerPrintBtn = document.getElementById("viewerPrintBtn");
+const viewerCloseBtn = document.getElementById("viewerCloseBtn");
+
+let currentViewerCourse = null;
+
+function escapeHtmlAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function positionViewerInViewport() {
+  let offsetTop = 24;
+  try {
+    if (window.self !== window.top && window.frameElement) {
+      const parentWin = window.parent;
+      const frameRect = window.frameElement.getBoundingClientRect();
+      const visibleTopInFrame = Math.max(0, -frameRect.top);
+      const viewportHeight = parentWin.innerHeight || window.innerHeight || 700;
+      offsetTop = Math.max(16, visibleTopInFrame + Math.min(40, viewportHeight * 0.06));
+    }
+  } catch (e) {
+    offsetTop = 24;
+  }
+  viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
+}
+
+/* RENDERIZAR OS CARDS LARGOS (1 POR LINHA COM GALERIA LATERAL) */
+function renderCourseCards(filterText = "") {
+  const query = filterText.trim().toLocaleLowerCase("pt-BR");
+  const filtered = COURSES_CATALOG.filter(item => {
+    if (!query) return true;
+    const haystack = `${item.title} ${item.tag} ${item.location} ${item.summary}`.toLocaleLowerCase("pt-BR");
+    return haystack.includes(query);
+  });
+
+  cardsListEl.innerHTML = "";
+
+  if (filtered.length === 0) {
+    cardsListEl.innerHTML = `<div class="empty-list">Nenhum projeto ou curso encontrado para "${escapeHtmlAttr(filterText)}".</div>`;
+    notifyParentHeight();
+    return;
+  }
+
+  filtered.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "course-wide-card";
+
+    const hasMainPhoto = Boolean(item.mainPhoto && item.mainPhoto.trim());
+    const heroMediaHtml = hasMainPhoto
+      ? `<img src="${escapeHtmlAttr(item.mainPhoto.trim())}" alt="${escapeHtmlAttr(item.title)}" class="course-hero-img" referrerpolicy="no-referrer" loading="lazy">`
+      : `<span class="course-hero-placeholder">📷 Foto do Curso / Projeto</span>`;
+
+    const rawGallery = Array.isArray(item.galleryPhotos) ? item.galleryPhotos : [];
+    const filledPhotos = rawGallery.map(p => (p || "").trim()).filter(Boolean);
+    const totalCountLabel = filledPhotos.length > 0
+      ? `${filledPhotos.length} foto${filledPhotos.length > 1 ? "s" : ""}`
+      : `${Math.max(rawGallery.length, 6)} fotos`;
+
+    let sideSlotsHtml = "";
+    if (filledPhotos.length > 0) {
+      sideSlotsHtml = filledPhotos.map((photoUrl, idx) => `
+        <div class="side-photo-slot btn-open-viewer" data-id="${item.id}" title="Clique para ampliar">
+          <img src="${escapeHtmlAttr(photoUrl)}" alt="Foto ${idx + 1} - ${escapeHtmlAttr(item.title)}" referrerpolicy="no-referrer" loading="lazy">
+        </div>
+      `).join("");
+    } else {
+      const slotCount = Math.max(rawGallery.length, 6);
+      sideSlotsHtml = Array.from({ length: slotCount }, (_, idx) => `
+        <div class="side-photo-slot btn-open-viewer" data-id="${item.id}">Foto ${idx + 1}</div>
+      `).join("");
+    }
+
+    const accessControl = item.accessUrl && item.accessUrl.trim()
+      ? `<a href="${escapeHtmlAttr(item.accessUrl.trim())}" target="_blank" rel="noopener noreferrer" class="btn-action primary">Acessar</a>`
+      : `<button type="button" class="btn-action primary" disabled title="Configure accessUrl para habilitar">Acessar</button>`;
+
+    card.innerHTML = `
+      <div class="course-hero-col">
+        <span class="course-date-badge">📅 ${escapeHtmlAttr(item.date || "--/--/2026")}</span>
+        <span class="course-tag-badge">${escapeHtmlAttr(item.tag || "CURSO")}</span>
+        ${heroMediaHtml}
+      </div>
+
+      <div class="course-content-col">
+        <div>
+          <h2 class="course-title">${escapeHtmlAttr(item.title)}</h2>
+          <div class="course-meta-line">
+            <span>📍 ${escapeHtmlAttr(item.location || "Campo Grande/MS")}</span>
+            <span>👥 ${escapeHtmlAttr(item.team || "GAF / SEMADES")}</span>
+          </div>
+          <p class="course-description">${escapeHtmlAttr(item.summary || item.details || "")}</p>
+        </div>
+
+        <div class="course-actions">
+          ${accessControl}
+          <button type="button" class="btn-action btn-open-viewer" data-id="${item.id}">Visualizar</button>
+        </div>
+      </div>
+
+      <aside class="course-gallery-col" aria-label="Galeria de fotos ao lado">
+        <div class="gallery-col-header">
+          <span>Galeria de Fotos</span>
+          <span class="gallery-count-badge">${totalCountLabel}</span>
+        </div>
+        <div class="side-photos-grid">
+          ${sideSlotsHtml}
+        </div>
+      </aside>
+    `;
+
+    cardsListEl.appendChild(card);
+  });
+
+  cardsListEl.querySelectorAll(".btn-open-viewer").forEach(el => {
+    el.addEventListener("click", () => {
+      const found = COURSES_CATALOG.find(c => c.id === Number(el.dataset.id));
+      if (found) openCourseViewer(found);
+    });
+  });
+
+  notifyParentHeight();
+}
+
+/* RENDERIZAR ÍNDICE RÁPIDO INFERIOR */
+function renderTitleList(filterText = "") {
+  const query = filterText.trim().toLocaleLowerCase("pt-BR");
+  const matches = COURSES_CATALOG.filter(item => {
+    if (!query) return true;
+    const haystack = `${item.title} ${item.tag} ${item.location}`.toLocaleLowerCase("pt-BR");
+    return haystack.includes(query);
+  });
+
+  countBadgeEl.textContent = `${matches.length} registro${matches.length === 1 ? "" : "s"}`;
+  titleListEl.innerHTML = "";
+
+  if (matches.length === 0) {
+    titleListEl.innerHTML = `<li class="empty-list">Nenhum registro encontrado.</li>`;
+    notifyParentHeight();
+    return;
+  }
+
+  matches.forEach(item => {
+    const li = document.createElement("li");
+    li.className = "title-list-item";
+
+    const accessBtn = item.accessUrl && item.accessUrl.trim()
+      ? `<a href="${escapeHtmlAttr(item.accessUrl.trim())}" target="_blank" rel="noopener noreferrer" class="mini-btn">Acessar</a>`
+      : "";
+
+    li.innerHTML = `
+      <div class="item-info">
+        <span class="item-title">${escapeHtmlAttr(item.title)}</span>
+        <span class="item-sub">📅 ${escapeHtmlAttr(item.date || "--/--/2026")} • ${escapeHtmlAttr(item.tag || "Curso")} • 📍 ${escapeHtmlAttr(item.location || "")}</span>
+      </div>
+      <div class="item-btns">
+        ${accessBtn}
+        <button type="button" class="mini-btn list-view-btn" data-id="${item.id}">Visualizar</button>
+      </div>
+    `;
+
+    titleListEl.appendChild(li);
+  });
+
+  titleListEl.querySelectorAll(".list-view-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const found = COURSES_CATALOG.find(c => c.id === Number(btn.dataset.id));
+      if (found) openCourseViewer(found);
+    });
+  });
+
+  notifyParentHeight();
+}
+
+/* ABRIR MODAL VISUALIZADOR */
+function openCourseViewer(courseItem) {
+  if (!courseItem || !viewerModalEl) return;
+  currentViewerCourse = courseItem;
+
+  viewerBadgeEl.textContent = courseItem.tag || "PROJETO / CURSO";
+  viewerTitleEl.textContent = courseItem.title;
+  viewerSubtitleEl.textContent = `Data: ${courseItem.date || "--/--/2026"} • ${courseItem.location || "Campo Grande/MS"}`;
+  viewerDateEl.textContent = courseItem.date || "--/--/2026";
+  viewerLocationEl.textContent = courseItem.location || "Não informado";
+  viewerTeamEl.textContent = courseItem.team || "GAF / SEMADES";
+  viewerDetailsEl.textContent = courseItem.details || courseItem.summary || "Sem informações adicionais cadastradas.";
+
+  const newsUrl = courseItem.externalNews?.url?.trim() || "";
+  const newsTitle = courseItem.externalNews?.title?.trim() || "";
+  const newsSource = courseItem.externalNews?.sourceName?.trim() || "Portal Institucional";
+
+  if (newsUrl) {
+    viewerNewsBannerEl.hidden = false;
+    viewerNewsTextEl.textContent = `${newsSource}${newsTitle ? ` — "${newsTitle}"` : ""}`;
+    viewerNewsLinkEl.href = newsUrl;
+    viewerTopNewsLinkEl.href = newsUrl;
+    viewerTopNewsLinkEl.hidden = false;
+  } else {
+    viewerNewsBannerEl.hidden = true;
+    viewerTopNewsLinkEl.hidden = true;
+  }
+
+  const allPhotos = [];
+  if (courseItem.mainPhoto && courseItem.mainPhoto.trim()) {
+    allPhotos.push({ src: courseItem.mainPhoto.trim(), alt: `Foto principal - ${courseItem.title}` });
+  }
+  (courseItem.galleryPhotos || []).forEach((p, idx) => {
+    if (p && p.trim()) {
+      allPhotos.push({ src: p.trim(), alt: `Foto ${idx + 1} - ${courseItem.title}` });
+    }
+  });
+
+  viewerPhotoCountEl.textContent = `${allPhotos.length} foto${allPhotos.length === 1 ? "" : "s"}`;
+  viewerGalleryGridEl.innerHTML = "";
+
+  if (allPhotos.length === 0) {
+    for (let i = 0; i < 6; i++) {
+      const box = document.createElement("div");
+      box.className = "viewer-gallery-thumb";
+      box.textContent = `Foto ${i + 1}`;
+      viewerGalleryGridEl.appendChild(box);
+    }
+  } else {
+    allPhotos.forEach(ph => {
+      const box = document.createElement("div");
+      box.className = "viewer-gallery-thumb";
+      box.innerHTML = `<img src="${escapeHtmlAttr(ph.src)}" alt="${escapeHtmlAttr(ph.alt)}" referrerpolicy="no-referrer" loading="lazy">`;
+      viewerGalleryGridEl.appendChild(box);
+    });
+  }
+
+  positionViewerInViewport();
+  viewerModalEl.classList.add("open");
+  viewerModalEl.scrollTop = 0;
+}
+
+function closeCourseViewer() {
+  if (!viewerModalEl) return;
+  viewerModalEl.classList.remove("open");
+  currentViewerCourse = null;
+}
+
+/* =====================================================================
+   IMPRIMIR FICHA COM OS MESMOS PARÂMETROS DO BOTÃO "BAIXAR" (A4)
+   Gera uma janela/iframe de impressão limpa em formato A4 (margem 10mm,
+   largura 190mm/718px, cabeçalho institucional SEMADES/GAF, grade de
+   metadados, informações relevantes, notícia externa e galeria de fotos)
+   com quebra de página controlada.
+===================================================================== */
+function triggerCoursePrint(courseItem) {
+  if (!courseItem) return;
+
+  const newsUrl = courseItem.externalNews?.url?.trim() || "";
+  const newsTitle = courseItem.externalNews?.title?.trim() || "";
+  const newsSource = courseItem.externalNews?.sourceName?.trim() || "";
+
+  const rawPhotos = [];
+  if (courseItem.mainPhoto?.trim()) rawPhotos.push(courseItem.mainPhoto.trim());
+  (courseItem.galleryPhotos || []).forEach(p => {
+    if (p?.trim()) rawPhotos.push(p.trim());
+  });
+
+  const galleryHtml = rawPhotos.length
+    ? rawPhotos.map((src, i) => `
+        <div class="print-photo">
+          <img src="${escapeHtmlAttr(src)}" alt="Foto ${i + 1}" referrerpolicy="no-referrer">
+        </div>
+      `).join("")
+    : [1, 2, 3, 4, 5, 6].map(n => `
+        <div class="print-photo print-photo-empty">Foto ${n}</div>
+      `).join("");
+
+  const newsSectionHtml = (newsUrl || newsTitle || newsSource)
+    ? `
+      <div class="print-news">
+        <strong>Publicada em outra fonte:</strong>
+        ${newsSource ? `<span>${escapeHtmlAttr(newsSource)}</span>` : ""}
+        ${newsTitle ? ` — "${escapeHtmlAttr(newsTitle)}"` : ""}
+        ${newsUrl ? `<div class="print-url">Link: ${escapeHtmlAttr(newsUrl)}</div>` : ""}
+      </div>
+    `
+    : "";
+
+  const printDocHtml = `
+    <!DOCTYPE html>
+    <html lang="pt-BR">
+    <head>
+      <meta charset="UTF-8">
+      <title>${escapeHtmlAttr(courseItem.title)}</title>
+      <style>
+        @page {
+          size: A4 portrait;
+          margin: 10mm;
+        }
+        * {
+          box-sizing: border-box;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+        body {
+          margin: 0;
+          padding: 0;
+          width: 100%;
+          background: #ffffff;
+          color: #252b40;
+          font-family: Arial, Helvetica, sans-serif;
+          font-size: 13px;
+          line-height: 1.45;
+        }
+        .print-header {
+          border: 1px solid #e3e5ed;
+          border-top: 4px solid #283587;
+          border-radius: 10px;
+          padding: 14px 16px;
+          margin-bottom: 12px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .print-brand {
+          font-size: 10px;
+          font-weight: bold;
+          color: #747b8c;
+          letter-spacing: 0.5px;
+          margin-bottom: 4px;
+        }
+        .print-header h1 {
+          font-size: 18px;
+          line-height: 1.25;
+          color: #283587;
+          margin: 0 0 4px;
+        }
+        .print-subtitle {
+          font-size: 11px;
+          color: #747b8c;
+        }
+        .print-meta-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 10px;
+          margin-bottom: 12px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .print-meta-item {
+          padding: 10px 12px;
+          border: 1px solid #e3e5ed;
+          border-radius: 8px;
+          background: #f8fafc;
+        }
+        .print-meta-label {
+          font-size: 9px;
+          font-weight: bold;
+          color: #747b8c;
+          text-transform: uppercase;
+          margin-bottom: 3px;
+        }
+        .print-meta-value {
+          font-size: 12px;
+          font-weight: bold;
+          color: #252b40;
+        }
+        .print-section {
+          border: 1px solid #e3e5ed;
+          border-radius: 8px;
+          padding: 12px 14px;
+          margin-bottom: 12px;
+          background: #ffffff;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .print-section h2 {
+          color: #283587;
+          font-size: 13px;
+          margin: 0 0 6px;
+        }
+        .print-details {
+          font-size: 12px;
+          line-height: 1.5;
+          white-space: pre-wrap;
+        }
+        .print-news {
+          background: #e9ecf9;
+          border: 1px solid #c7d2fe;
+          border-radius: 8px;
+          padding: 10px 12px;
+          margin-bottom: 12px;
+          color: #1c2869;
+          font-size: 11.5px;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .print-url {
+          margin-top: 4px;
+          word-break: break-all;
+          color: #283587;
+        }
+        .print-photo-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .print-photo {
+          height: 155px;
+          border: 1px solid #e3e5ed;
+          border-radius: 8px;
+          overflow: hidden;
+          background: #f8fafc;
+          break-inside: avoid;
+          page-break-inside: avoid;
+        }
+        .print-photo img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .print-photo-empty {
+          height: 85px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #747b8c;
+          font-size: 11px;
+        }
+      </style>
+    </head>
+    <body>
+      <header class="print-header">
+        <div class="print-brand">SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR (PORTAL GAF)</div>
+        <h1>${escapeHtmlAttr(courseItem.title)}</h1>
+        <div class="print-subtitle">Data: ${escapeHtmlAttr(courseItem.date || "--/--/2026")} • ${escapeHtmlAttr(courseItem.tag || "PROJETO / CURSO")}</div>
+      </header>
+
+      <section class="print-meta-grid">
+        <div class="print-meta-item">
+          <div class="print-meta-label">Data / Período</div>
+          <div class="print-meta-value">${escapeHtmlAttr(courseItem.date || "--/--/2026")}</div>
+        </div>
+        <div class="print-meta-item">
+          <div class="print-meta-label">Local / Polo</div>
+          <div class="print-meta-value">${escapeHtmlAttr(courseItem.location || "Não informado")}</div>
+        </div>
+        <div class="print-meta-item">
+          <div class="print-meta-label">Parceria / Equipe</div>
+          <div class="print-meta-value">${escapeHtmlAttr(courseItem.team || "GAF / SEMADES")}</div>
+        </div>
+      </section>
+
+      <section class="print-section">
+        <h2>Informações Relevantes</h2>
+        <div class="print-details">${escapeHtmlAttr(courseItem.details || courseItem.summary || "")}</div>
+      </section>
+
+      ${newsSectionHtml}
+
+      <section class="print-section">
+        <h2>Galeria de Fotos</h2>
+        <div class="print-photo-grid">
+          ${galleryHtml}
+        </div>
+      </section>
+    </body>
+    </html>
+  `;
+
+  // Usa iframe oculto dedicado para imprimir somente a ficha A4 (sem cortar o iframe pai)
+  const printFrame = document.createElement("iframe");
+  printFrame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden;";
+  document.body.appendChild(printFrame);
+
+  const frameDoc = printFrame.contentWindow.document;
+  frameDoc.open();
+  frameDoc.write(printDocHtml);
+  frameDoc.close();
+
+  const imgs = Array.from(frameDoc.querySelectorAll("img"));
+  Promise.all(
+    imgs.map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise(resolve => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      });
+    })
+  ).then(() => {
+    setTimeout(() => {
+      printFrame.contentWindow.focus();
+      printFrame.contentWindow.print();
+      setTimeout(() => printFrame.remove(), 1000);
+    }, 150);
+  });
+}
+
+viewerPrintBtn.addEventListener("click", () => triggerCoursePrint(currentViewerCourse));
+viewerCloseBtn.addEventListener("click", closeCourseViewer);
+viewerModalEl.addEventListener("click", e => {
+  if (e.target === viewerModalEl) closeCourseViewer();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && viewerModalEl.classList.contains("open")) closeCourseViewer();
+});
+
+searchInputEl.addEventListener("input", e => {
+  renderCourseCards(e.target.value);
+  renderTitleList(e.target.value);
+});
+
+/* COMUNICAÇÃO COM O INDEX.HTML PARA AJUSTAR ALTURA DO IFRAME DO MÓDULO */
+function notifyParentHeight() {
+  if (window.parent && window.parent !== window) {
+    const height = Math.max(
+      document.body.scrollHeight,
+      document.documentElement.scrollHeight
+    );
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: height
+    }, "*");
+  }
+}
+
+renderCourseCards("");
+renderTitleList("");
+
+window.addEventListener("load", () => {
+  notifyParentHeight();
+  setTimeout(notifyParentHeight, 300);
+});
+window.addEventListener("resize", notifyParentHeight);
