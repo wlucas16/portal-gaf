@@ -58,14 +58,17 @@ const ACTIVITIES_CATALOG = [
     date: "28/11/2026",
     location: "Feiras Livres – Campo Grande/MS",
     team: "Equipe de Feiras e Mercados",
-    mainPhoto: "",
-    miniPhotos: ["", "", "", ""],
+    mainPhoto: "https://lh3.googleusercontent.com/d/18LFdmU3iU2OT2CjKvvucr1YjRME8-OTo",
+    miniPhotos: ["https://lh3.googleusercontent.com/d/18LFdmU3iU2OT2CjKvvucr1YjRME8-OTo", 
+                 "https://lh3.googleusercontent.com/d/1YWrf1miz8py-iK-t6RVcUisG9O5zIvW0", 
+                 "https://lh3.googleusercontent.com/d/1jmrK_E5UxAE49Ix0mLssY6ivEcJxFLU3", 
+                 "https://lh3.googleusercontent.com/d/1pgHVVECPEG588yKLfiAuDRsJA-2pAjoG"],
     summary: "Registro de visitas, organização de espaços e apoio aos feirantes locais.",
     details: "Acompanhamento de campo nas feiras livres com atualização de registros, verificação da estrutura das barracas e coleta de informações para o painel integrado.",
     externalNews: {
       title: "Feiras livres fortalecem renda de produtores locais",
       sourceName: "Fonte Externa / Notícia",
-      url: ""
+      url: "https://drive.google.com/drive/folders/1EfjC3tsgkzRX1jGyfBFLlfQiCWcQvztgaXO7w6cOAzwD6CP4D0S5Tx531h_0GpQ8KhYpl_b7?usp=drive_link"
     },
     accessUrl: "./relatorio-feiras-livres.html"
   },
