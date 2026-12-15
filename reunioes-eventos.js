@@ -57,7 +57,7 @@ const EVENTS_CATALOG = [
     team: "Equipe GAF / SEMADES",
     mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.34.jpeg",
     galleryPhotos: [
-      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.35-2-1024x768.jpeg", "", "", "", "", ""
+      "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.35-2-1024x768.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.34.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/04/WhatsApp-Image-2026-04-11-at-13.34.35-2-1024x768.jpeg", "", "", ""
     ],
     summary: "Mobilização comunitária na região Três Corações com escuta de demandas, assistência técnica e fortalecimento da produção rural.",
     details: "Reunião e atendimento itinerante do Agro Social na Comunidade Três Corações, promovendo aproximação entre a equipe técnica da SEMADES e os agricultores familiares para mapeamento produtivo, apoio à infraestrutura rural e inclusão em programas municipais.",
@@ -70,18 +70,22 @@ const EVENTS_CATALOG = [
   },
   {
     id: 4,
-    tag: "REUNIÃO TÉCNICA",
-    title: "Reunião / Evento 04 – Modelo em Branco",
-    date: "--/--/2026",
-    location: "Campo Grande/MS",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    galleryPhotos: ["", "", "", "", "", ""],
-    summary: "Espaço reservado para cadastrar nova reunião ou evento com foto principal, texto descritivo e galeria lateral com 6 ou mais fotos.",
-    details: "Modelo base pronto para edição no arquivo reunioes-eventos.js.",
-    externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: ""
-  }
+    tag: "AGRICULTURA FAMILIAR",
+    title: "AgroIntegra CG conecta produtor à merenda escolar e movimenta economia",
+    date: "24/10/2025",
+    location: "Campo Grande/MS – Sede da FAMASUL",
+    team: "GAF / SEMADES / SENAR-MS / FAMASUL / Sindicato Rural de Campo Grande",
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-18.31.55.jpeg",
+    galleryPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-18.31.55.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-18.32.18-1-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-18.32.08-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-18.31.53-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-19.20.37-1024x682.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/10/WhatsApp-Image-2025-10-24-at-18.31.53-2-1-1024x682.jpeg"],
+    summary: "Lançamento do programa AgroIntegra CG, iniciativa que busca fortalecer a agricultura familiar e conectar produtores rurais e hortas urbanas ao mercado institucional, especialmente ao fornecimento de alimentos para a merenda escolar da Rede Municipal de Ensino. A meta inicial é beneficiar 240 participantes, sendo 170 produtores rurais e 70 hortas urbanas.",
+    details: "O programa AgroIntegra CG – Conectando o Campo à Alimentação Escolar foi lançado em Campo Grande por meio de uma parceria entre a Prefeitura Municipal, a Federação da Agricultura e Pecuária de Mato Grosso do Sul (FAMASUL), o Serviço Nacional de Aprendizagem Rural (SENAR-MS) e o Sindicato Rural de Campo Grande. A iniciativa tem como objetivo fortalecer a agricultura familiar por meio de assistência técnica, qualificação profissional, regularização documental e apoio à comercialização. O programa prepara os produtores para acessar o mercado formal e fornecer diretamente ao município por meio do Programa Nacional de Alimentação Escolar (PNAE), permitindo que alimentos frescos e produzidos localmente cheguem às escolas da Rede Municipal de Ensino. A meta inicial é atender 240 participantes, entre 170 produtores rurais e 70 hortas urbanas. Durante o lançamento, também foi destacado que a Prefeitura investe quase R$ 10 milhões por ano na compra direta da produção local e já havia iniciado a capacitação de 100 produtores, com a perspectiva de ampliar o número de fornecedores. A iniciativa busca gerar renda no campo, movimentar a economia local, ampliar as oportunidades de comercialização e contribuir para a qualidade da alimentação escolar.",
+    externalNews: {
+        title: "AgroIntegra CG conecta produtor à merenda escolar e movimenta economia",
+        sourceName: "Prefeitura de Campo Grande – CGNotícias",
+        url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/agrointegra-cg-conecta-produtor-a-merenda-escolar-e-movimenta-economia/"
+    },
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/agrointegra-cg-conecta-produtor-a-merenda-escolar-e-movimenta-economia/"
+}
 ];
 
 const cardsListEl = document.getElementById("eventsCardsList");
