@@ -21,33 +21,34 @@
       <div class="calendar-header-text">
         <span class="calendar-eyebrow">SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</span>
         <h1>Calendário de Reuniões e Eventos</h1>
-        <p>Acompanhamento de agenda, arquivos compartilhados do calendário no Google Drive e lista geral cronológica de reuniões e eventos marcados.</p>
+        <p>Programação oficial da agenda GAF / SEMADES e lista geral cronológica de reuniões e eventos marcados.</p>
       </div>
       <div class="calendar-header-actions">
         <a
-          href="https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com"
+          href="https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com&ctz=America/Campo_Grande"
           target="_blank"
           rel="noopener noreferrer"
           class="btn-header-drive"
         >
-          📂 Abrir Pasta no Drive ↗
+          📅 Abrir Agenda Completa ↗
         </a>
       </div>
     </header>
 
-    <!-- Frame de Visualização (Pasta do Drive / Calendário) -->
-    <section class="drive-frame-panel" aria-label="Visualizador do Calendário e Arquivos">
+    <!-- Frame de Visualização (Google Agenda) -->
+    <section class="drive-frame-panel" aria-label="Visualizador do Google Agenda">
       <div class="drive-frame-topbar">
         <div class="drive-frame-info">
-          <span class="frame-badge">GOOGLE DRIVE • CALENDÁRIO</span>
-          <h2>Acervo e Programação do Calendário (GAF / SEMADES)</h2>
+          <span class="frame-badge">GOOGLE AGENDA • GAF / SEMADES</span>
+          <h2>Agenda Oficial de Compromissos (agrosemades@gmail.com)</h2>
         </div>
 
         <div class="drive-frame-controls">
-          <button type="button" class="view-mode-btn active" data-view="list">☰ Lista no Frame</button>
-          <button type="button" class="view-mode-btn" data-view="grid">⊞ Grade no Frame</button>
+          <button type="button" class="view-mode-btn active" data-mode="MONTH">🗓️ Mês</button>
+          <button type="button" class="view-mode-btn" data-mode="WEEK">📆 Semana</button>
+          <button type="button" class="view-mode-btn" data-mode="AGENDA">☰ Lista / Agenda</button>
           <a
-            href="https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com"
+            href="https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com&ctz=America/Campo_Grande"
             target="_blank"
             rel="noopener noreferrer"
             class="btn-open-external"
@@ -57,11 +58,11 @@
         </div>
       </div>
 
-      <div class="drive-iframe-wrapper">
+      <div class="drive-iframe-wrapper" style="height: 620px;">
         <iframe
           id="calendarDriveFrame"
-          src="https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com"
-          title="Pasta do Calendário no Google Drive"
+          src="https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com&ctz=America/Campo_Grande"
+          title="Calendário Oficial GAF / SEMADES"
           loading="lazy"
         ></iframe>
       </div>
