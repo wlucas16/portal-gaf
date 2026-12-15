@@ -57,7 +57,7 @@ const LAWS_CATALOG = [
     description: "Homologação Publicada dos classificados do PAA 2026",
     accessUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDU3MSJ9.pdf",
     fileUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDU3MSJ9.pdf",
-    downloadName: "resultado-paa"
+    downloadName: "resultado-paa.pdf"
   },
   {
     id: 6,
@@ -68,7 +68,7 @@ const LAWS_CATALOG = [
     description: "institui o Plano Municipal de Agricultura Urbana de Campo Grande.",
     accessUrl: "https://drive.google.com/file/d/1gmMclvhvv3NZqpF6EcOGpD_N5vDvnEEc/view",
     fileUrl: "https://drive.google.com/file/d/1gmMclvhvv3NZqpF6EcOGpD_N5vDvnEEc/view",
-    downloadName: "lei-6514-pmau"
+    downloadName: "lei-6514-pmau.pdf"
   },
   {
     id: 7,
@@ -79,7 +79,7 @@ const LAWS_CATALOG = [
     description: "Institui o Conselho Municipal das Feiras Livres e dá outras providência.",
     accessUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*6ckigr*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTczNTM0MTckbzMyMiRnMSR0MTc5NzM1MzY4NCRqNjAkbDAkaDA.",
     fileUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*6ckigr*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTczNTM0MTckbzMyMiRnMSR0MTc5NzM1MzY4NCRqNjAkbDAkaDA.",
-    downloadName: "lei-6374-feiras-livres"
+    downloadName: "lei-6374-feiras-livres.pdf"
   },
   {
     id: 8,
