@@ -55,8 +55,8 @@ const REPORTS_CATALOG = [
     tag: "Relatorios",
     title: "Relatório Anual 2026 das atividades da GAF",
     description: "Documento geral das atividades realizada pela Gerência.",
-    accessUrl: "https://drive.google.com/file/d/1qPsbeLFdJFdk04nWLSoyKT0hNQORyV67/view",
-    fileUrl: "https://drive.google.com/file/d/1qPsbeLFdJFdk04nWLSoyKT0hNQORyV67/view",
+    accessUrl: "https://drive.google.com/file/d/1o21W-un2G6IYVW1XQoFofD0KO50bG6Ws/view",
+    fileUrl: "https://drive.google.com/file/d/1o21W-un2G6IYVW1XQoFofD0KO50bG6Ws/view",
     downloadName: "relatorio-05.html"
   },
   {
@@ -66,8 +66,8 @@ const REPORTS_CATALOG = [
     tag: "Relatorios",
     title: "Relatório Anual 2025 das atividades da GAF",
     description: "Documento geral das atividades realizada pela Gerência.",
-    accessUrl: "https://drive.google.com/file/d/1u-huoBZNyuT_3KqZGo9heqpSLHdYP66q/view",
-    fileUrl: "https://drive.google.com/file/d/1u-huoBZNyuT_3KqZGo9heqpSLHdYP66q/view",
+    accessUrl: "https://drive.google.com/file/d/1-A0exsk379-ztYo6lbsPv9bqqJNwgNEB/view",
+    fileUrl: "https://drive.google.com/file/d/1-A0exsk379-ztYo6lbsPv9bqqJNwgNEB/view",
     downloadName: "relatorio-06.html"
   },
   {
