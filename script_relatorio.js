@@ -7,7 +7,7 @@ const REPORTS_CATALOG = [
   {
     id: 1,
     icon: "📊",
-    bgImage: "https://drive.google.com/file/d/1FssezB26OjSrtYzKnPr0xJmSypFNbj_F/view?usp=drive_link",
+    bgImage: "https://lh3.googleusercontent.com/d/1FssezB26OjSrtYzKnPr0xJmSypFNbj_F",
     tag: "PAA",
     title: "Relatório Geral PAA – Total dos Produtos",
     description: "Consolidado de produtos convencionais e orgânicos do PAA.",
@@ -18,7 +18,7 @@ const REPORTS_CATALOG = [
   {
     id: 2,
     icon: "🚜",
-    bgImage: "https://drive.google.com/file/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7/view?usp=drive_link",
+    bgImage: "https://lh3.googleusercontent.com/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7",
     tag: "PATRULHA",
     title: "Relatório de Gradeação – Serviços de Trator",
     description: "Controle de atendimentos, horímetro e produtores atendidos.",
@@ -51,18 +51,18 @@ const REPORTS_CATALOG = [
   {
     id: 5,
     icon: "📄",
-    bgImage: "https://drive.google.com/file/d/1qPsbeLFdJFdk04nWLSoyKT0hNQORyV67/view?usp=sharing",
+    bgImage: "https://lh3.googleusercontent.com/d/1qPsbeLFdJFdk04nWLSoyKT0hNQORyV67",
     tag: "Relatorios",
     title: "Relatório Anual 2026 das atividades da GAF",
     description: "Documento geral das atividades realizada pela Gerência.",
-    accessUrl: "https://drive.google.com/file/d/1o21W-un2G6IYVW1XQoFofD0KO50bG6Ws/view",
-    fileUrl: "https://drive.google.com/file/d/1o21W-un2G6IYVW1XQoFofD0KO50bG6Ws/view",
+    accessUrl: "https://lh3.googleusercontent.com/d/1o21W-un2G6IYVW1XQoFofD0KO50bG6Ws",
+    fileUrl: "https://lh3.googleusercontent.com/d1o21W-un2G6IYVW1XQoFofD0KO50bG6Ws",
     downloadName: "relatorio-05.html"
   },
   {
     id: 6,
     icon: "📄",
-    bgImage: "https://drive.google.com/file/d/1u-huoBZNyuT_3KqZGo9heqpSLHdYP66q/view?usp=drive_link",
+    bgImage: "https://lh3.googleusercontent.com/d/1u-huoBZNyuT_3KqZGo9heqpSLHdYP66q",
     tag: "Relatorios",
     title: "Relatório Anual 2025 das atividades feitas pela GAF",
     description: "Documento geral das atividades realizada pela Gerência.",
