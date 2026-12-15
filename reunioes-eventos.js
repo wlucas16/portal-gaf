@@ -358,36 +358,12 @@ function closeEventViewer() {
   viewerModalEl.classList.remove("open");
   currentViewerEvent = null;
 }
-
-/* GERAR PDF DO EVENTO (FALLBACK PRINT/HTML2PDF) */
-async function triggerEventDownload(eventItem) {
+/* IMPRIMIR EVENTO */
+function triggerEventDownload(eventItem) {
   if (!eventItem) return;
-  const pdfFileName = `${slugifyFileName(eventItem.title)}.pdf`;
-  const dialogEl = viewerModalEl.querySelector(".viewer-dialog");
-
-  if (typeof window.html2pdf === "function" && dialogEl) {
-    const originalText = viewerDownloadBtn.textContent;
-    viewerDownloadBtn.disabled = true;
-    viewerDownloadBtn.textContent = "⏳ Gerando PDF...";
-    try {
-      await window.html2pdf()
-        .set({
-          margin: [10, 10, 10, 10],
-          filename: pdfFileName,
-          image: { type: "jpeg", quality: 0.95 },
-          html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        })
-        .from(dialogEl)
-        .save();
-    } finally {
-      viewerDownloadBtn.disabled = false;
-      viewerDownloadBtn.textContent = originalText;
-    }
-  } else {
-    window.print();
-  }
+  window.print();
 }
+
 
 viewerDownloadBtn.addEventListener("click", () => triggerEventDownload(currentViewerEvent));
 viewerCloseBtn.addEventListener("click", closeEventViewer);
