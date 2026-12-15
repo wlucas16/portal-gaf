@@ -76,8 +76,13 @@ const ACTIVITIES_CATALOG = [
     date: "24/11/2026",
     location: "Zonas Rurais – Campo Grande/MS",
     team: "Operadores e Coordenação GAF",
-    mainPhoto: "https://drive.google.com/file/d/1ZXSadPsL-ov6ZuVwziu4HYyZUsuR782N/view",
-    miniPhotos: ["https://drive.google.com/file/d/1Rb0KXETNRzQYSie9HhlqWdd5be-SWPTi/view", "https://drive.google.com/file/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7/view", "https://drive.google.com/file/d/1-thm1vqnBloXOEyXzD0XWDEmyRQNinC_/view", "https://drive.google.com/file/d/1wrW1Iw5o1N8k2GyBtflK3CXOMxv9P_F_/view"],
+    mainPhoto: "https://lh3.googleusercontent.com/d/1ZXSadPsL-ov6ZuVwziu4HYyZUsuR782N",
+    miniPhotos: [
+      "https://lh3.googleusercontent.com/d/1Rb0KXETNRzQYSie9HhlqWdd5be-SWPTi",
+      "https://lh3.googleusercontent.com/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7",
+      "https://lh3.googleusercontent.com/d/1-thm1vqnBloXOEyXzD0XWDEmyRQNinC_",
+      "https://lh3.googleusercontent.com/d/1wrW1Iw5o1N8k2GyBtflK3CXOMxv9P_F_"
+    ],
     summary: "Programação de horas-máquina, horímetro e atendimentos aos produtores.",
     details: "Alinhamento da escala de serviços de gradeação com operadores, validação de horímetros e priorização de atendimentos conforme ordem e viabilidade técnica.",
     externalNews: { title: "", sourceName: "", url: "" },
