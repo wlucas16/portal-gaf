@@ -169,13 +169,17 @@ const modules = [
     reportTitle: "Organograma Institucional – SEMADES",
     reportSlug: "organograma"
   },
-  {
-    icon: "📅",
-    title: "Calendário de Plantio",
-    description: "Orientações e planejamento agrícola.",
-    category: "planejamento",
-    url: "#"
-  },
+ {
+  icon: "📅",
+  title: "Calendário de Reuniões e Eventos",
+  description: "Agenda oficial GAF / SEMADES e lista geral cronológica de reuniões e eventos.",
+  category: "agenda",
+  url: "#calendario",
+  internalReport: true,
+  reportFile: "./calendario.html",
+  reportTitle: "Calendário de Reuniões e Eventos",
+  reportSlug: "calendario"
+},
 
  {
     icon: "🎓",
