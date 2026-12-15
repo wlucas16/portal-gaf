@@ -77,8 +77,8 @@ const LAWS_CATALOG = [
     tag: "Decreto",
     title: "LEI n. 6.374 - Feiras Livres",
     description: "Institui o Conselho Municipal das Feiras Livres e dá outras providência.",
-    accessUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*6ckigr*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTczNTM0MTckbzMyMiRnMSR0MTc5NzM1MzY4NCRqNjAkbDAkaDA.",
-    fileUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*6ckigr*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTczNTM0MTckbzMyMiRnMSR0MTc5NzM1MzY4NCRqNjAkbDAkaDA.",
+    accessUrl: "",
+    fileUrl: "",
     downloadName: "lei-6374-feiras-livres.pdf"
   },
   {
