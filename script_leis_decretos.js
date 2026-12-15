@@ -57,29 +57,29 @@ const LAWS_CATALOG = [
     description: "Homologação Publicada dos classificados do PAA 2026",
     accessUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDU3MSJ9.pdf",
     fileUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDU3MSJ9.pdf",
-    downloadName: "norma-05.pdf"
+    downloadName: "resultado-paa"
   },
   {
     id: 6,
     icon: "📄",
-    bgImage: "",
-    tag: "CARD 06",
-    title: "Lei / Decreto 06 – Em branco / Editar",
-    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
-    accessUrl: "",
-    fileUrl: "",
-    downloadName: "norma-06.pdf"
+    bgImage: "https://cdn1.msnoticias.com.br/Folder/2026/11/5b3912af-f949-4ff3-9114-42d2cb375729/conversions/diogrande2-large.webp",
+    tag: "Decreto",
+    title: "Lei 6514 Plano dMunicipal de Agricultura Urbana",
+    description: "institui o Plano Municipal de Agricultura Urbana de Campo Grande.",
+    accessUrl: "https://drive.google.com/file/d/1gmMclvhvv3NZqpF6EcOGpD_N5vDvnEEc/view",
+    fileUrl: "https://drive.google.com/file/d/1gmMclvhvv3NZqpF6EcOGpD_N5vDvnEEc/view",
+    downloadName: "lei-6514-pmau"
   },
   {
     id: 7,
     icon: "📄",
-    bgImage: "",
-    tag: "CARD 07",
-    title: "Lei / Decreto 07 – Em branco / Editar",
-    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
-    accessUrl: "",
-    fileUrl: "",
-    downloadName: "norma-07.pdf"
+    bgImage: "https://cdn1.msnoticias.com.br/Folder/2026/11/5b3912af-f949-4ff3-9114-42d2cb375729/conversions/diogrande2-large.webp",
+    tag: "Decreto",
+    title: "LEI n. 6.374 - Feiras Livres",
+    description: "Institui o Conselho Municipal das Feiras Livres e dá outras providência.",
+    accessUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*6ckigr*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTczNTM0MTckbzMyMiRnMSR0MTc5NzM1MzY4NCRqNjAkbDAkaDA.",
+    fileUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*6ckigr*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTczNTM0MTckbzMyMiRnMSR0MTc5NzM1MzY4NCRqNjAkbDAkaDA.",
+    downloadName: "lei-6374-feiras-livres"
   },
   {
     id: 8,
