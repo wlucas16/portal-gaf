@@ -1,4 +1,3 @@
-
 /* =====================================================================
    CONFIGURAÇÃO DE ATIVIDADES (ATÉ 12 CARDS, 4 POR FILA)
    As fotos são inseridas diretamente via <img src="...">:
@@ -6,9 +5,9 @@
    - miniPhotos: array de até 4 URLs/caminhos de fotos menores
    - date: data da atividade
    - location / team: local e equipe responsável
-   - details: informações exibidas na janela e no download
+   - details: informações exibidas na janela e na impressão
    - externalNews: { title, sourceName, url }
-   - accessUrl / downloadName: link e nome do arquivo ao baixar
+   - accessUrl: link da atividade
 ===================================================================== */
 const ACTIVITIES_CATALOG = [
   {
@@ -27,8 +26,7 @@ const ACTIVITIES_CATALOG = [
       sourceName: "Portal Institucional / Imprensa Oficial",
       url: ""
     },
-    accessUrl: "",
-    downloadName: "atividade-01-anhanduizinho.pdf"
+    accessUrl: ""
   },
   {
     id: 2,
@@ -51,8 +49,7 @@ const ACTIVITIES_CATALOG = [
       sourceName: "producao familiar",
       url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/"
     },
-    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/",
-    downloadName: "atividade-02-rotas-paa.pdf"
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-reune-agricultores-e-amplia-oportunidades-para-producao-familiar/"
   },
   {
     id: 3,
@@ -70,8 +67,7 @@ const ACTIVITIES_CATALOG = [
       sourceName: "Fonte Externa / Notícia",
       url: ""
     },
-    accessUrl: "./relatorio-feiras-livres.html",
-    downloadName: "atividade-03-feiras-livres.pdf"
+    accessUrl: "./relatorio-feiras-livres.html"
   },
   {
     id: 4,
@@ -85,8 +81,7 @@ const ACTIVITIES_CATALOG = [
     summary: "Programação de horas-máquina, horímetro e atendimentos aos produtores.",
     details: "Alinhamento da escala de serviços de gradeação com operadores, validação de horímetros e priorização de atendimentos conforme ordem e viabilidade técnica.",
     externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "./relatorio-gradeacao-trator.html",
-    downloadName: "atividade-04-gradeacao-trator.pdf"
+    accessUrl: "./relatorio-gradeacao-trator.html"
   },
   ...Array.from({ length: 8 }, (_, i) => ({
     id: i + 5,
@@ -100,8 +95,7 @@ const ACTIVITIES_CATALOG = [
     summary: "Espaço reservado para adicionar foto, data, fotos menores e detalhes.",
     details: "Atividade reservada para inclusão posterior de informações, fotos e link de notícia externa.",
     externalNews: { title: "", sourceName: "", url: "" },
-    accessUrl: "",
-    downloadName: `atividade-${String(i + 5).padStart(2, "0")}.pdf`
+    accessUrl: ""
   }))
 ];
 
@@ -124,7 +118,7 @@ const viewerNewsTextEl = document.getElementById("viewerNewsText");
 const viewerNewsLinkEl = document.getElementById("viewerNewsLink");
 const viewerTopNewsLinkEl = document.getElementById("viewerTopNewsLink");
 const viewerGalleryGridEl = document.getElementById("viewerGalleryGrid");
-const viewerDownloadBtn = document.getElementById("viewerDownloadBtn");
+const viewerPrintBtn = document.getElementById("viewerPrintBtn");
 const viewerCloseBtn = document.getElementById("viewerCloseBtn");
 
 let currentViewerActivity = null;
@@ -135,56 +129,6 @@ function escapeHtmlAttr(str) {
     .replace(/"/g, "&quot;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
-}
-
-function slugifyFileName(text) {
-  return String(text || "noticia-atividade")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "noticia-atividade";
-}
-
-function positionViewerInViewport() {
-  let offsetTop = 24;
-
-  try {
-    if (window.self !== window.top && window.frameElement) {
-      const parentWin = window.parent;
-      const frameRect = window.frameElement.getBoundingClientRect();
-      const visibleTopInFrame = Math.max(0, -frameRect.top);
-      const viewportHeight = parentWin.innerHeight || window.innerHeight || 700;
-
-      offsetTop = Math.max(
-        16,
-        visibleTopInFrame + Math.min(40, viewportHeight * 0.06)
-      );
-    }
-  } catch (error) {
-    console.warn("Não foi possível calcular a posição do visualizador.", error);
-  }
-
-  if (viewerModalEl) {
-    viewerModalEl.style.setProperty("--viewer-offset-top", `${offsetTop}px`);
-  }
-}
-
-function escapeHtmlAttr(str) {
-  return String(str || "")
-    .replace(/&/g, "&amp;")
-    .replace(/"/g, "&quot;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
-}
-
-function slugifyFileName(text) {
-  return String(text || "noticia-atividade")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "noticia-atividade";
 }
 
 function positionViewerInViewport() {
@@ -201,96 +145,6 @@ function positionViewerInViewport() {
     offsetTop = 24;
   }
   viewerModalEl.style.setProperty("--viewer-offset-y", `${Math.round(offsetTop)}px`);
-}
-
-/* Carrega a imagem e converte para DataURL antes de enviar ao html2canvas.
-   Imagens externas precisam permitir CORS no servidor de origem. */
-async function resolveImageToDataUrl(src) {
-  if (!src || !String(src).trim()) return "";
-
-  const cleanSrc = String(src).trim();
-  if (cleanSrc.startsWith("data:image/")) return cleanSrc;
-
-  const absUrl = new URL(cleanSrc, window.location.href).href;
-
-  // Primeiro tenta buscar como Blob.
-  try {
-    const response = await fetch(absUrl, {
-      mode: "cors",
-      credentials: "omit",
-      cache: "force-cache"
-    });
-
-    if (!response.ok || response.type === "opaque") {
-      throw new Error(`Resposta de imagem inválida: ${response.status}`);
-    }
-
-    const blob = await response.blob();
-    if (!blob.type.startsWith("image/")) {
-      throw new Error("O endereço não retornou um arquivo de imagem.");
-    }
-
-    const dataUrl = await new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(typeof reader.result === "string" ? reader.result : "");
-      reader.onerror = () => reject(new Error("Falha ao converter imagem."));
-      reader.readAsDataURL(blob);
-    });
-
-    if (!dataUrl) throw new Error("Imagem convertida vazia.");
-    return dataUrl;
-  } catch (fetchError) {
-    // Segunda tentativa: Image + canvas, também exigindo CORS.
-    try {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          try {
-            if (!img.naturalWidth || !img.naturalHeight) {
-              throw new Error("Imagem sem dimensões válidas.");
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = img.naturalWidth;
-            canvas.height = img.naturalHeight;
-            const ctx = canvas.getContext("2d");
-            if (!ctx) throw new Error("Não foi possível criar o canvas.");
-            ctx.drawImage(img, 0, 0);
-            resolve(canvas.toDataURL("image/jpeg", 0.92));
-          } catch (error) {
-            reject(error);
-          }
-        };
-        img.onerror = () => reject(new Error("Não foi possível carregar a imagem."));
-        img.src = absUrl;
-      });
-      return dataUrl;
-    } catch (imageError) {
-      console.error("Imagem não pôde ser incorporada ao PDF:", absUrl, imageError);
-      return "";
-    }
-  }
-}
-
-/* Confirma que o navegador decodificou a imagem antes da captura. */
-async function waitForPdfImage(img) {
-  img.loading = "eager";
-  img.decoding = "sync";
-
-  if (typeof img.decode === "function") {
-    try {
-      await img.decode();
-    } catch (error) {
-      // A validação abaixo identifica imagens realmente inválidas.
-    }
-  } else if (!img.complete) {
-    await new Promise(resolve => {
-      img.onload = resolve;
-      img.onerror = resolve;
-    });
-  }
-
-  return img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
 }
 
 function openActivityViewer(activity) {
@@ -367,8 +221,7 @@ function closeActivityViewer() {
   viewerModalEl.classList.remove("open");
   currentViewerActivity = null;
 }
-const viewerPrintBtn = document.getElementById("viewerPrintBtn");
-/* IMPRIMIR DETALHES DA ATIVIDADE */
+
 function triggerActivityPrint(activity) {
   if (!activity) return;
   window.print();
@@ -376,10 +229,6 @@ function triggerActivityPrint(activity) {
 
 viewerPrintBtn.addEventListener("click", () => {
   triggerActivityPrint(currentViewerActivity);
-});
-
-viewerDownloadBtn.addEventListener("click", () => {
-  triggerActivityDownload(currentViewerActivity);
 });
 
 viewerCloseBtn.addEventListener("click", closeActivityViewer);
@@ -418,7 +267,7 @@ function renderCards() {
     }).join("");
 
     const accessControl = item.accessUrl
-      ? `<a href="${item.accessUrl}" target="_blank" rel="noopener noreferrer" class="btn-action primary">Acessar</a>`
+      ? `<a href="${escapeHtmlAttr(item.accessUrl)}" target="_blank" rel="noopener noreferrer" class="btn-action primary">Acessar</a>`
       : `<button type="button" class="btn-action primary" disabled title="Configure accessUrl para habilitar">Acessar</button>`;
 
     card.innerHTML = `
@@ -469,7 +318,7 @@ function renderTitleList(filterText = "") {
   titleListEl.innerHTML = "";
 
   if (matches.length === 0) {
-    titleListEl.innerHTML = `<li class="empty-list">Nenhuma atividade encontrada para "${filterText}".</li>`;
+    titleListEl.innerHTML = `<li class="empty-list">Nenhuma atividade encontrada para "${escapeHtmlAttr(filterText)}".</li>`;
     notifyParentHeight();
     return;
   }
@@ -479,7 +328,7 @@ function renderTitleList(filterText = "") {
     li.className = "title-list-item";
 
     const accessBtn = item.accessUrl
-      ? `<a href="${item.accessUrl}" target="_blank" rel="noopener noreferrer" class="mini-btn">Acessar</a>`
+      ? `<a href="${escapeHtmlAttr(item.accessUrl)}" target="_blank" rel="noopener noreferrer" class="mini-btn">Acessar</a>`
       : "";
 
     li.innerHTML = `
