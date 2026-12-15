@@ -41,16 +41,21 @@ const COURSES_CATALOG = [
     date: "18/11/2026",
     location: "Comunidades Rurais – Campo Grande/MS",
     team: "GAF / SEMADES e SENAR-AR/MS",
-    mainPhoto: "",
-    galleryPhotos: ["", "", "", "", "", ""],
+    mainPhoto: "https://lh3.googleusercontent.com/d/19kvaVhwb3xH79V3AORoRborzLoIOoX1s",
+    galleryPhotos: ["https://lh3.googleusercontent.com/d/1GEVMKWslGoKUu7yWbFB1LxemNCDNWtCV", 
+                    "https://lh3.googleusercontent.com/d/1a0WW8soED-2Nh0uvMsl_4bMh6L346LmT", 
+                    "https://lh3.googleusercontent.com/d/1iZyNLzkXjpiAhUJY_xINtPOSz85H0UuA", 
+                    "https://lh3.googleusercontent.com/d/1tMbK9BC1JVDQDnWsVl2E1p7IkbaTAS1r", 
+                    "https://lh3.googleusercontent.com/d/1qCaJfDsQuJKBOkU_Y-bqYBwOuTDOTMNs", 
+                    "https://lh3.googleusercontent.com/d/1xVC8Lm7aYL7M3Nl3m-t6sERqFN023uxr"],
     summary: "Qualificação prática em manejo produtivo, boas práticas agropecuárias, horticultura e processamento artesanal em parceria com o SENAR.",
     details: "Ação conjunta entre a Gerência de Agricultura Familiar (GAF/SEMADES) e o SENAR-MS levando cursos práticos com certificação para produtores rurais, fortalecendo a produtividade, a segurança alimentar e a geração de renda no campo.",
     externalNews: {
       title: "Parceria entre Prefeitura e SENAR amplia cursos gratuitos no meio rural",
       sourceName: "Portal Institucional / SEMADES",
-      url: ""
+      url: "https://drive.google.com/drive/folders/16cTuQpdrcshzUnPbzZZ-zw5pnDAr7GWC?usp=drive_link"
     },
-    accessUrl: ""
+    accessUrl: "https://drive.google.com/drive/folders/16cTuQpdrcshzUnPbzZZ-zw5pnDAr7GWC?usp=drive_link"
   },
   {
     id: 3,
@@ -78,7 +83,12 @@ const COURSES_CATALOG = [
     location: "Campo Grande/MS – Comunidades Rurais e Hortas Urbanas",
     team: "GAF / SEMADES / SENAR-MS / FAMASUL",
     mainPhoto: "https://www.senarms.org.br/sites/default/files/blog/900%20600%20iagro%20integra_0.JPG",
-    galleryPhotos: ["https://www.senarms.org.br/sites/default/files/blog/900%20600%20iagro%20integra_0.JPG", "https://drive.google.com/file/d/121XRuUW44MJ0wRM4gb9JJ1lqWGgPH4NB/view?usp=drive_link", "https://drive.google.com/file/d/1whiWPx91ecqufuBgeS9vmPi0lgD_NHjR/view?usp=drive_link", "https://drive.google.com/file/d/1OHoIPHE3qDKWBI8NdAxhDS04h0yAxQ67/view?usp=sharing", "https://drive.google.com/file/d/1Lna55mX6dwmmemdy-VRKH_I8VRju-auw/view?usp=sharing", "https://drive.google.com/file/d/1TbJor30xOVpbs4Kmli0IpTdzMfkU5tMn/view?usp=sharing"],
+    galleryPhotos: ["https://www.senarms.org.br/sites/default/files/blog/900%20600%20iagro%20integra_0.JPG", 
+                    "https://lh3.googleusercontent.com/d/121XRuUW44MJ0wRM4gb9JJ1lqWGgPH4NB", 
+                    "https://lh3.googleusercontent.com/d/1whiWPx91ecqufuBgeS9vmPi0lgD_NHjR", 
+                    "https://lh3.googleusercontent.com/d/1OHoIPHE3qDKWBI8NdAxhDS04h0yAxQ67", 
+                    "https://lh3.googleusercontent.com/d/1Lna55mX6dwmmemdy-VRKH_I8VRju-auw", 
+                    "https://lh3.googleusercontent.com/d/1TbJor30xOVpbs4Kmli0IpTdzMfkU5tMn"],
     summary: "Parceria entre a Prefeitura de Campo Grande e o SENAR/MS para fortalecer a agricultura familiar, beneficiando inicialmente 240 participantes, entre produtores rurais e hortas urbanas, com assistência técnica, qualificação profissional e oportunidades de comercialização.",
     details: "O projeto AgroIntegra CG – Conectando o Campo à Alimentação Escolar surgiu a partir de um Termo de Cooperação firmado entre a Prefeitura Municipal de Campo Grande e o Serviço Nacional de Aprendizagem Rural (SENAR/MS), com apoio da FAMASUL e do Sindicato Rural de Campo Grande. A iniciativa tem como objetivo integrar a produção rural e urbana às políticas públicas de comercialização, especialmente ao Programa Nacional de Alimentação Escolar (PNAE). A parceria prevê ações de assistência técnica e gerencial, qualificação profissional, inovação tecnológica e sustentabilidade, com meta inicial de atender 240 participantes, sendo 170 produtores rurais e 70 hortas urbanas. O trabalho também busca superar dificuldades relacionadas à documentação, logística, organização associativa e acesso à assistência técnica, preparando os agricultores para ingressarem no mercado formal, diversificarem a produção, ampliarem a renda familiar e fornecerem alimentos para a alimentação escolar do município.",
     externalNews: {
@@ -96,7 +106,11 @@ const COURSES_CATALOG = [
     location: "Assentamentos Rurais – Campo Grande/MS",
     team: "SEMADES / Banco do Brasil",
     mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/07/semades_-1536x1157.jpeg",
-    galleryPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/07/semades_-1536x1157.jpeg", "https://drive.google.com/file/d/13F2IMVoJxMv5FCYJJQy1hT88NluUWsRC/view?usp=drive_link", "https://drive.google.com/file/d/13F2IMVoJxMv5FCYJJQy1hT88NluUWsRC/view?usp=drive_link", "https://drive.google.com/file/d/12c2WzBuTcbby98pLIHD5Tu8A6V_V7inM/view?usp=drive_link", "https://drive.google.com/file/d/1249r5FJLd6IlYIw7dnVo5FUKJWh9xgG6/view?usp=drive_link", ""],
+    galleryPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/07/semades_-1536x1157.jpeg", 
+                    "https://lh3.googleusercontent.com/d/13F2IMVoJxMv5FCYJJQy1hT88NluUWsRC", 
+                    "https://lh3.googleusercontent.com/d/13F2IMVoJxMv5FCYJJQy1hT88NluUWsRC", 
+                    "https://lh3.googleusercontent.com/d/12c2WzBuTcbby98pLIHD5Tu8A6V_V7inM", 
+                    "https://lh3.googleusercontent.com/d/1249r5FJLd6IlYIw7dnVo5FUKJWh9xgG6", ""],
     summary: "Programa Desenrola Rural leva orientação aos agricultores familiares de Campo Grande sobre regularização de dívidas, renegociação de débitos e acesso a novas linhas de crédito rural.",
     details: "Por meio de uma parceria entre a Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável (SEMADES) e o Banco do Brasil, foram realizadas ações de orientação nos assentamentos rurais de Campo Grande. A iniciativa apresenta aos agricultores familiares as condições do Programa Desenrola Rural, instituído pelo Governo Federal, que busca facilitar a regularização de dívidas e ampliar o acesso ao crédito por meio do Pronaf, contemplando os grupos A, A/C e B. A ação contribui para fortalecer a agricultura familiar, recuperar a capacidade de investimento dos produtores, incentivar a retomada da produção de alimentos e promover o desenvolvimento econômico rural.",
     externalNews: {
