@@ -1,10 +1,11 @@
 /* =====================================================================
-   CONFIGURAÇÃO DO CALENDÁRIO – LISTA GERAL DE REUNIÕES E EVENTOS
-   - Apenas compromissos do tipo "REUNIÃO" ou "EVENTO" são destacados
-   - A exibição na Lista Geral é ordenada automaticamente por data
-     (campo isoDate no formato "AAAA-MM-DD" + time "HH:MM")
+   CONFIGURAÇÃO DO CALENDÁRIO – GOOGLE AGENDA + LISTA GERAL CRONOLÓGICA
+   - Frame carrega o Google Calendar de agrosemades@gmail.com
+   - Apenas compromissos do tipo "REUNIÃO" ou "EVENTO" são exibidos na
+     Lista Geral, ordenados automaticamente por data (isoDate + time)
 ===================================================================== */
-const DRIVE_FOLDER_ID = "1EfjC3tsgkzRX1jGyfBFLlfQiCWcQvztgaXO7w6cOAzwD6CP4D0S5Tx531h_0GpQ8KhYpl_b7";
+const GOOGLE_CALENDAR_BASE_URL =
+  "https://calendar.google.com/calendar/u/0/embed?color=%239fe1e7&src=agrosemades@gmail.com&ctz=America/Campo_Grande";
 
 const CALENDAR_EVENTS_CATALOG = [
   {
@@ -81,7 +82,7 @@ const CALENDAR_EVENTS_CATALOG = [
   }
 ];
 
-const driveFrameEl = document.getElementById("calendarDriveFrame");
+const calendarFrameEl = document.getElementById("calendarDriveFrame");
 const viewModeBtns = document.querySelectorAll(".view-mode-btn");
 const generalListEl = document.getElementById("calendarGeneralList");
 const countBadgeEl = document.getElementById("calendarCountBadge");
@@ -127,7 +128,6 @@ function parseSortableTimestamp(item) {
 function renderGeneralList() {
   const query = (searchInputEl.value || "").trim().toLocaleLowerCase("pt-BR");
 
-  // Filtra apenas REUNIÃO ou EVENTO, aplica filtro de tipo/busca e ordena por data
   const filteredSorted = CALENDAR_EVENTS_CATALOG
     .filter(item => {
       const normalizedType = String(item.type || "").toUpperCase();
@@ -222,13 +222,13 @@ function closeViewerModal() {
   viewerModalEl.classList.remove("open");
 }
 
-/* ALTERNAR VISUALIZAÇÃO LISTA / GRADE NO FRAME DO DRIVE */
+/* ALTERNAR MODO DO GOOGLE AGENDA (MONTH / WEEK / AGENDA) */
 viewModeBtns.forEach(btn => {
   btn.addEventListener("click", () => {
     viewModeBtns.forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    const mode = btn.dataset.view === "grid" ? "grid" : "list";
-    driveFrameEl.src = `https://drive.google.com/embeddedfolderview?id=${DRIVE_FOLDER_ID}#${mode}`;
+    const mode = btn.dataset.mode || "MONTH";
+    calendarFrameEl.src = `${GOOGLE_CALENDAR_BASE_URL}&mode=${encodeURIComponent(mode)}`;
   });
 });
 
