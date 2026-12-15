@@ -701,3 +701,40 @@ body {
     display: none !important;
   }
 }
+/*------------ botao imprimir -----------*/ 
+@media print {
+  body {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  body > *:not(#activityViewerModal) {
+    display: none !important;
+  }
+
+  .viewer-backdrop.open {
+    position: static;
+    display: block;
+    background: #ffffff;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .viewer-window {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    margin-top: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .viewer-controls {
+    display: none !important;
+  }
+
+  .viewer-details-body {
+    overflow: visible;
+    background: #ffffff;
+  }
+}
