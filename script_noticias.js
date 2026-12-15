@@ -67,6 +67,30 @@ const NEWS_CATALOG = [
     summary: "Campo Grande recebeu 44 máquinas e implementos agrícolas, com investimento superior a R$ 4,7 milhões, para ampliar o apoio aos produtores da agricultura familiar urbana e rural, comunidades e assentamentos.",
     details: "A Prefeitura de Campo Grande recebeu um conjunto de 44 máquinas e implementos agrícolas adquiridos por meio de convênio com o Ministério da Agricultura e Pecuária (MAPA), viabilizado por emenda parlamentar da senadora Tereza Cristina, com investimento superior a R$ 4,7 milhões. Os equipamentos serão utilizados no atendimento aos produtores da agricultura familiar, comunidades rurais e assentamentos, ampliando a capacidade do município para realizar serviços de preparo e correção do solo, plantio, manejo e outras atividades produtivas. Inicialmente, os maquinários ficarão sob gestão da SEMADES e serão utilizados por meio da Patrulha Agrícola Mecanizada Volante, com atendimentos organizados a partir de avaliação técnica e programação das demandas das comunidades. A iniciativa integra o Programa Agro Forte e Sustentável e busca reduzir custos operacionais, melhorar as condições de trabalho dos pequenos produtores, ampliar a capacidade produtiva e fortalecer o abastecimento local. A Agrovila Campo Grande Orgânico, que reúne 237 famílias, também está entre as comunidades que poderão ser beneficiadas pela ampliação da estrutura de apoio.",
     sourceUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/capital-recebe-maquinarios-para-fortalecer-a-agricultura-familiar/"
+},
+   {
+    id: 6,
+    tag: "CGnoticias",
+    title: "Prefeitura capacita produtores para melhorar o solo das hortas urbanas",
+    date: "14/03/2026",
+    sourceName: "CGnoticias",
+    topic: "Agricultura Urbana / AgroIntegra CG / Capacitação",
+    photo: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2026/03/SAVE_20260314_121807-1536x1152.jpg",
+    summary: "Prefeitura de Campo Grande capacitou produtores da agricultura urbana para melhorar a qualidade do solo e aumentar a produção nas hortas. A ação beneficiou 20 produtores, com a distribuição de 200 toneladas de insumo mineral, por meio de parceria com a empresa InPlanet.",
+    details: "Produtores da agricultura urbana de Campo Grande participaram de uma capacitação realizada na horta de José Carlos Dias Borges, no Jardim Morenão, voltada à melhoria da qualidade do solo e ao aumento da produtividade. A iniciativa faz parte de uma parceria entre a Prefeitura Municipal e a empresa InPlanet, responsável pela doação de 200 toneladas de insumo mineral. Ao todo, 20 produtores foram beneficiados, recebendo 10 toneladas cada para utilização nas áreas de cultivo. Durante a capacitação, os participantes receberam orientações sobre a aplicação correta do material, as quantidades recomendadas e seus benefícios para o solo e o desenvolvimento das plantas. A ação integra o programa AgroIntegra CG, que busca fortalecer a agricultura familiar e urbana, incentivar práticas sustentáveis e ampliar a produção de alimentos em Campo Grande.",
+    sourceUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-capacita-produtores-para-melhorar-o-solo-das-hortas-urbanas/"
+},
+   {
+    id: 7,
+    tag: "CGnoticias",
+    title: "Prefeitura entrega kits de irrigação e fortalece hortas urbanas da agricultura familiar na Capital",
+    date: "09/12/2025",
+    sourceName: "CGnoticias",
+    topic: "Agricultura Familiar / Hortas Urbanas / Irriga Forte / AgroIntegra CG",
+    photo: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/12/AGROINTEGRACG-4-1536x1153.jpg",
+    summary: "Prefeitura de Campo Grande entrega 10 kits completos de irrigação a produtores da agricultura familiar, com o objetivo de melhorar a eficiência da produção, ampliar a capacidade de cultivo e fortalecer as hortas urbanas da Capital.",
+    details: "A Prefeitura de Campo Grande realizou a entrega de 10 kits completos de irrigação a produtores da agricultura familiar, por meio do projeto Irriga Forte, vinculado ao programa AgroIntegra CG e desenvolvido pela Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável (SEMADES). A entrega ocorreu na Horta do Edivaldo, localizada no Jardim Monte Alegre. Cada kit é composto por tubos e conexões, mangueiras tradicionais e microperfuradas, registros, bomba, bitola, colas e reservatório de água, oferecendo estrutura para melhorar a irrigação e a qualidade das hortaliças. Entre os contemplados estão produtores de hortas urbanas e o CRAS Vida Nova, que também recebeu um kit para apoiar as atividades de sua horta. A iniciativa integra um conjunto de ações de assistência técnica, capacitação e apoio à agricultura familiar, buscando ampliar a produção, melhorar as condições de trabalho dos agricultores e fortalecer o fornecimento de alimentos frescos em Campo Grande.",
+    sourceUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/prefeitura-entrega-kits-de-irrigacao-e-fortalece-hortas-urbanas-da-agricultura-familiar-na-capital/"
 }
 ];
 
