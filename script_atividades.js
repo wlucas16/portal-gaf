@@ -76,7 +76,7 @@ const ACTIVITIES_CATALOG = [
     date: "24/11/2026",
     location: "Zonas Rurais – Campo Grande/MS",
     team: "Operadores e Coordenação GAF",
-    mainPhoto: "https://lh3.googleusercontent.com/d/1KG1JDnMGxOu2rzBGuvDayQJvjukhO9rl",
+    mainPhoto: "https://lh3.googleusercontent.com/d/1Rb0KXETNRzQYSie9HhlqWdd5be-SWPTi",
     miniPhotos: [
       "https://lh3.googleusercontent.com/d/1Rb0KXETNRzQYSie9HhlqWdd5be-SWPTi",
       "https://lh3.googleusercontent.com/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7",
@@ -100,10 +100,10 @@ const ACTIVITIES_CATALOG = [
     date: "15/12/2026",
     location: "Campo Grande/MS",
     team: "Equipe GAF / Hortas Urbanas / SEMADES",
-    mainPhoto: "https://lh3.googleusercontent.com/d//1VIpBGHfLOQpkZc25dl--YW4twGVLn4Oz",
+    mainPhoto: "https://lh3.googleusercontent.com/d/1KG1JDnMGxOu2rzBGuvDayQJvjukhO9rl",
     miniPhotos: [
       "https://lh3.googleusercontent.com/d/1VIpBGHfLOQpkZc25dl--YW4twGVLn4Oz",
-     "https://lh3.googleusercontent.com/d/1wvV2SOIR_sZlZeaAok_UZpSWNETmdYfd/",
+     "https://lh3.googleusercontent.com/d/1wvV2SOIR_sZlZeaAok_UZpSWNETmdYfd",
       "https://lh3.googleusercontent.com/d/1lLih69Vc-EgxpMI0_GAmUMhpnfyYFwtS",
       "https://lh3.googleusercontent.com/d/1LJGykfCdHSKDRdO8IMjTn6d9PEZTXfkC",
        "https://lh3.googleusercontent.com/d/11UYB6hORigPc_gTp1U790n1LbMLL5Sdk",
