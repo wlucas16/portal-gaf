@@ -641,25 +641,14 @@ function normalizePhotoUrl(url) {
   const clean = String(url || "").trim();
   if (!clean) return "";
 
-  // Já é URL direta lh3 / thumbnail / data URI
-  if (
-    clean.startsWith("data:image/") ||
-    clean.includes("lh3.googleusercontent.com") ||
-    clean.includes("drive.google.com/thumbnail")
-  ) {
-    return clean;
-  }
+  if (clean.startsWith("data:image/")) return clean;
 
-  // Converte links do Google Drive:
-  // - https://drive.google.com/file/d/ID/view?usp=sharing
-  // - https://drive.google.com/open?id=ID
-  // - https://drive.google.com/uc?export=view&id=ID
-  // - https://drive.google.com/d/ID/...
-  const driveMatch = clean.match(
-    /(?:drive\.google\.com|docs\.google\.com)\/(?:file\/d\/|d\/|open\?id=|uc\?.*id=)([a-zA-Z0-9_-]{10,})/
+  // Extrai o ID mesmo se for lh3.googleusercontent.com/d/ID/view ou drive.google.com/file/d/ID/view
+  const match = clean.match(
+    /(?:lh3\.googleusercontent\.com\/d\/|(?:drive|docs)\.google\.com\/(?:file\/d\/|d\/|open\?id=|uc\?.*id=))([a-zA-Z0-9_-]{10,})/
   );
-  if (driveMatch && driveMatch[1]) {
-    return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+  if (match && match[1]) {
+    return `https://lh3.googleusercontent.com/d/${match[1]}`;
   }
 
   return clean;
