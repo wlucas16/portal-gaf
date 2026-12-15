@@ -629,7 +629,18 @@ searchInputEl.addEventListener("input", e => {
   renderCourseCards(e.target.value);
   renderTitleList(e.target.value);
 });
+/* CONVERTER LINKS DE FOTOS DO GOOGLE DRIVE */
+function normalizePhotoUrl(url) {
+  const clean = String(url || "").trim();
+  if (!clean) return "";
 
+  // Converte links do tipo https://drive.google.com/file/d/ID/view ou ?id=ID
+  const match = clean.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `https://lh3.googleusercontent.com/d/${match[1]}`;
+  }
+  return clean;
+}
 /* COMUNICAÇÃO COM O INDEX.HTML PARA AJUSTAR ALTURA DO IFRAME DO MÓDULO */
 function notifyParentHeight() {
   if (window.parent && window.parent !== window) {
