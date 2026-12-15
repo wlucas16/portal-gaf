@@ -691,3 +691,12 @@ body {
     grid-template-columns: 1fr;
   }
 }
+@media print {
+  body > *:not(#eventViewerModal) {
+    display: none !important;
+  }
+
+  .viewer-top-actions {
+    display: none !important;
+  }
+}
