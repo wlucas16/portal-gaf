@@ -47,40 +47,40 @@ const COURSES_CATALOG = [
   },
   {
     id: 3,
-    tag: "ASSOCIATIVISMO",
-    title: "Fortalecimento do Associativismo e Cooperativismo Rural",
-    date: "25/11/2026",
-    location: "Associações Rurais – Campo Grande/MS",
-    team: "Equipe Técnica GAF / SEMADES",
-    mainPhoto: "",
-    galleryPhotos: ["", "", "", "", "", ""],
-    summary: "Oficinas de organização social, governança, regularização documental de associações e acesso a compras públicas institucionais.",
-    details: "Capacitação e assessoria técnica voltadas às diretrizes do associativismo e cooperativismo rural, apoiando associações comunitárias na regularização estatutária, gestão coletiva de equipamentos e participação em programas como o PAA e PNAE.",
+    tag: "AGRICULTURA FAMILIAR",
+    title: "Semades apresenta soluções práticas para melhorar a produção no campo",
+    date: "24/06/2025",
+    location: "Campo Grande/MS – Comunidades e Associações Rurais",
+    team: "GAF / SEMADES / SENAR-MS / Sindicato Rural de Campo Grande",
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/06/Reuniao-GAF-23-06-25-1-1536x866.jpeg",
+    galleryPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/06/Reuniao-GAF-23-06-25-3-1024x576.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/06/Reuniao-GAF-23-06-25-1-1536x866.jpeg", "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/06/Reuniao-GAF-23-06-25-3-1024x576.jpeg", "", "", ""],
+    summary: "A Semades apresentou um plano de ação para fortalecer a agricultura familiar em Campo Grande, com participação de representantes de 25 comunidades e associações rurais. A iniciativa prevê assistência técnica, capacitação, organização documental e parcerias para melhorar a produção e a comercialização dos produtos.",
+    details: "A Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável (Semades) apresentou um plano de ação voltado à organização da cadeia produtiva e ao escoamento da produção das propriedades rurais de Campo Grande. O encontro reuniu representantes de 25 comunidades e associações rurais, com o objetivo de tornar as organizações mais estruturadas, eficientes e rentáveis, fortalecendo a agricultura familiar. Entre as ações previstas estão orientação e assistência técnica, qualificações específicas, organização documental, apresentação de programas institucionais, estabelecimento de parcerias e implementação de novas tecnologias. A iniciativa conta com a colaboração do SENAR/MS e do Sindicato Rural de Campo Grande, buscando ampliar as oportunidades de capacitação e oferecer apoio aos produtores desde o planejamento da produção até a comercialização. Também foi anunciada uma nova edição da Ação Agro Social, prevista para 5 de julho, na Escola Municipal Agrícola Governador Arnaldo Estevão de Figueiredo, na região das Três Barras.",
     externalNews: {
-      title: "Oficina de associativismo apoia organização de produtores familiares",
-      sourceName: "Portal Institucional / SEMADES",
-      url: ""
+        title: "Semades apresenta soluções práticas para melhorar a produção no campo",
+        sourceName: "Prefeitura de Campo Grande – CGNotícias",
+        url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/semades-apresenta-solucoes-praticas-para-melhorar-a-producao-no-campo/"
     },
-    accessUrl: ""
-  },
+    accessUrl: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/semades-apresenta-solucoes-praticas-para-melhorar-a-producao-no-campo/"
+},
   {
     id: 4,
-    tag: "QUALIFICAÇÃO",
-    title: "Qualificação Profissional e Agroindustrialização Familiar",
-    date: "03/12/2026",
-    location: "Incubadora / Espaço de Capacitação – Campo Grande/MS",
-    team: "GAF / SEMADES",
-    mainPhoto: "",
-    galleryPhotos: ["", "", "", "", "", ""],
-    summary: "Treinamento em boas práticas de fabricação, rotulagem, higiene na manipulação de alimentos e agregação de valor à produção.",
-    details: "Curso de qualificação direcionado aos empreendedores rurais e feirantes para adequação sanitária, apresentação de produtos, boas práticas na manipulação de alimentos e ampliação dos canais de comercialização.",
+    tag: "AGRICULTURA FAMILIAR",
+    title: "AgroIntegra CG – Conectando o Campo à Alimentação Escolar",
+    date: "24/10/2025",
+    location: "Campo Grande/MS – Comunidades Rurais e Hortas Urbanas",
+    team: "GAF / SEMADES / SENAR-MS / FAMASUL",
+    mainPhoto: "https://www.senarms.org.br/sites/default/files/blog/900%20600%20iagro%20integra_0.JPG",
+    galleryPhotos: ["https://www.senarms.org.br/sites/default/files/blog/900%20600%20iagro%20integra_0.JPG", "https://drive.google.com/file/d/121XRuUW44MJ0wRM4gb9JJ1lqWGgPH4NB/view?usp=drive_link", "https://drive.google.com/file/d/1whiWPx91ecqufuBgeS9vmPi0lgD_NHjR/view?usp=drive_link", "https://drive.google.com/file/d/1OHoIPHE3qDKWBI8NdAxhDS04h0yAxQ67/view?usp=sharing", "https://drive.google.com/file/d/1Lna55mX6dwmmemdy-VRKH_I8VRju-auw/view?usp=sharing", "https://drive.google.com/file/d/1TbJor30xOVpbs4Kmli0IpTdzMfkU5tMn/view?usp=sharing"],
+    summary: "Parceria entre a Prefeitura de Campo Grande e o SENAR/MS para fortalecer a agricultura familiar, beneficiando inicialmente 240 participantes, entre produtores rurais e hortas urbanas, com assistência técnica, qualificação profissional e oportunidades de comercialização.",
+    details: "O projeto AgroIntegra CG – Conectando o Campo à Alimentação Escolar surgiu a partir de um Termo de Cooperação firmado entre a Prefeitura Municipal de Campo Grande e o Serviço Nacional de Aprendizagem Rural (SENAR/MS), com apoio da FAMASUL e do Sindicato Rural de Campo Grande. A iniciativa tem como objetivo integrar a produção rural e urbana às políticas públicas de comercialização, especialmente ao Programa Nacional de Alimentação Escolar (PNAE). A parceria prevê ações de assistência técnica e gerencial, qualificação profissional, inovação tecnológica e sustentabilidade, com meta inicial de atender 240 participantes, sendo 170 produtores rurais e 70 hortas urbanas. O trabalho também busca superar dificuldades relacionadas à documentação, logística, organização associativa e acesso à assistência técnica, preparando os agricultores para ingressarem no mercado formal, diversificarem a produção, ampliarem a renda familiar e fornecerem alimentos para a alimentação escolar do município.",
     externalNews: {
-      title: "",
-      sourceName: "",
-      url: ""
+        title: "Mais de 200 produtores de Campo Grande serão beneficiados com nova parceria firmada entre Senar/MS e Prefeitura",
+        sourceName: "SENAR/MS – Sistema FAMASUL",
+        url: "https://www.senarms.org.br/noticias/mais-de-200-produtores-de-campo-grande-ser%C3%A3o-beneficiados-com-nova-parceria-firmada-entre"
     },
     accessUrl: ""
-  },
+},
    {
     id: 5,
     tag: "AGRICULTURA FAMILIAR",
