@@ -93,6 +93,31 @@ const ACTIVITIES_CATALOG = [
     externalNews: { title: "", sourceName: "", url: "" },
     accessUrl: "./relatorio-gradeacao-trator.html"
   },
+   {
+    id: 5,
+    tag: "HORTAS URBANAS",
+    title: "Entrega de Mudas – Programa Hortas Urbanas",
+    date: "15/12/2026",
+    location: "Campo Grande/MS",
+    team: "Equipe GAF / Hortas Urbanas / SEMADES",
+    mainPhoto: "https://lh3.googleusercontent.com/d//1VIpBGHfLOQpkZc25dl--YW4twGVLn4Oz",
+    miniPhotos: [
+      "https://lh3.googleusercontent.com/d/1VIpBGHfLOQpkZc25dl--YW4twGVLn4Oz",
+     "https://lh3.googleusercontent.com/d/1wvV2SOIR_sZlZeaAok_UZpSWNETmdYfd/",
+      "https://lh3.googleusercontent.com/d/1lLih69Vc-EgxpMI0_GAmUMhpnfyYFwtS",
+      "https://lh3.googleusercontent.com/d/1LJGykfCdHSKDRdO8IMjTn6d9PEZTXfkC",
+       "https://lh3.googleusercontent.com/d/11UYB6hORigPc_gTp1U790n1LbMLL5Sdk",
+       "https://lh3.googleusercontent.com/d/1KG1JDnMGxOu2rzBGuvDayQJvjukhO9rl"
+    ],
+    summary: "Distribuição de bandejas de mudas de hortaliças para produtores e hortas comunitárias.",
+    details: "Ação de entrega de mudas realizada pela equipe da Gerência de Agricultura Familiar (GAF/SEMADES) no âmbito do programa Hortas Urbanas, fortalecendo o cultivo de hortaliças, a segurança alimentar e a geração de renda dos agricultores familiares e horticultores urbanos.",
+    externalNews: {
+      title: "",
+      sourceName: "Portal Institucional / SEMADES",
+      url: "https://drive.google.com/drive/folders/139QWLR9fqtsFSgQgTBkJv4dSg6FYLkuM?usp=drive_link"
+    },
+    accessUrl: "./hortas-urbanas.html"
+  },
   ...Array.from({ length: 8 }, (_, i) => ({
     id: i + 5,
     tag: `ATIVIDADE ${String(i + 5).padStart(2, "0")}`,
