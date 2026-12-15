@@ -18,23 +18,23 @@ const LAWS_CATALOG = [
   {
     id: 2,
     icon: "⚖️",
-    bgImage: "",
+    bgImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf_NXTxUkyjbNouIc32NTVkw_CLuZO1H7yznm4s4SHnOUQYE8IrQ7606MU&s=10",
     tag: "DECRETO",
     title: "Decreto – Programa de Aquisição de Alimentos (PAA)",
     description: "Regulamentação operacional e execução do PAA municipal.",
-    accessUrl: "",
-    fileUrl: "",
+    accessUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDQ1NCJ9.pdf",
+    fileUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDQ1NCJ9.pdf",
     downloadName: "decreto-paa.pdf"
   },
   {
     id: 3,
     icon: "🚜",
-    bgImage: "",
+    bgImage: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmjJQaYpId9KW2vGPrxggwBHo-xmOqc-0-ea3C8jBHID2i8_q2UU624JoQ&s=10",
     tag: "DECRETO",
-    title: "Decreto – Patrulha Agrícola Mecanizada",
-    description: "Critérios de atendimento, uso de máquinas e serviços ao produtor.",
-    accessUrl: "",
-    fileUrl: "",
+    title: "Portaria CESAN MDS",
+    description: "Decreto publicado no Diário Oficial da União.",
+    accessUrl: "https://drive.google.com/file/d/1inLhxF7AH2kipOvpaq7UaDhX-xSpXoLf/view",
+    fileUrl: "https://drive.google.com/file/d/1inLhxF7AH2kipOvpaq7UaDhX-xSpXoLf/view",
     downloadName: "decreto-patrulha-agricola.pdf"
   },
   {
@@ -51,12 +51,12 @@ const LAWS_CATALOG = [
   {
     id: 5,
     icon: "📄",
-    bgImage: "",
-    tag: "CARD 05",
-    title: "Lei / Decreto 05 – Em branco / Editar",
-    description: "Espaço reservado para adicionar ou alterar norma futuramente.",
-    accessUrl: "",
-    fileUrl: "",
+    bgImage: "https://cdn1.msnoticias.com.br/Folder/2026/11/5b3912af-f949-4ff3-9114-42d2cb375729/conversions/diogrande2-large.webp",
+    tag: "PUBLICAÇÃO",
+    title: "Homologação resultados PAA",
+    description: "Homologação Publicada dos classificados do PAA 2026",
+    accessUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDU3MSJ9.pdf",
+    fileUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDU3MSJ9.pdf",
     downloadName: "norma-05.pdf"
   },
   {
