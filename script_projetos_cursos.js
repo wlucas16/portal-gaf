@@ -16,8 +16,8 @@ const COURSES_CATALOG = [
     date: "10/11/2026",
     location: "Polo Rural / SEMADES – Campo Grande/MS",
     team: "GAF / SEMADES e Parceiros",
-    mainPhoto: "",
-    galleryPhotos: ["", "", "", "", "", ""],
+    mainPhoto: "https://drive.google.com/file/d/1QLwy8xHyEe-6KdmcBPUO-JA86G-aVJcY/view?usp=sharing",
+    galleryPhotos: ["https://drive.google.com/file/d/1m5OBYsz9-EuQMDaWSP2SgoT5JxaA_bAW/view?usp=drive_link", "https://drive.google.com/file/d/1kqNgcLdo7EOdCKT2zBVBQXDeJUp7iFko/view?usp=drive_link", "https://drive.google.com/file/d/1PFmmZ9B6sPKS7D9RGvZdP3iEb8gt7r9W/view?usp=drive_link", "https://drive.google.com/file/d/1QLwy8xHyEe-6KdmcBPUO-JA86G-aVJcY/view?usp=drive_link", "https://drive.google.com/file/d/1m5OBYsz9-EuQMDaWSP2SgoT5JxaA_bAW/view?usp=drive_link", "https://drive.google.com/file/d/1PXXkCXBLzMGr1jRMJHBg2XAo2Kwoukfa/view?usp=drive_link"],
     summary: "Capacitação voltada ao planejamento, controle de custos, organização financeira e viabilidade de pequenos negócios rurais para agricultores familiares.",
     details: "O programa Negócio Certo Rural (NCR) orienta produtores e produtoras da agricultura familiar na elaboração de planos de negócio, levantamento de receitas e despesas, precificação de produtos e tomada de decisão sustentável na propriedade.",
     externalNews: {
@@ -80,7 +80,25 @@ const COURSES_CATALOG = [
       url: ""
     },
     accessUrl: ""
-  }
+  },
+   {
+    id: 5,
+    tag: "AGRICULTURA FAMILIAR",
+    title: "Desenrola Rural fortalece a Agricultura Familiar em Campo Grande",
+    date: "21/07/2025",
+    location: "Assentamentos Rurais – Campo Grande/MS",
+    team: "SEMADES / Banco do Brasil",
+    mainPhoto: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/07/semades_-1536x1157.jpeg",
+    galleryPhotos: ["https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/3/2025/07/semades_-1536x1157.jpeg", "https://drive.google.com/file/d/13F2IMVoJxMv5FCYJJQy1hT88NluUWsRC/view?usp=drive_link", "https://drive.google.com/file/d/13F2IMVoJxMv5FCYJJQy1hT88NluUWsRC/view?usp=drive_link", "https://drive.google.com/file/d/12c2WzBuTcbby98pLIHD5Tu8A6V_V7inM/view?usp=drive_link", "https://drive.google.com/file/d/1249r5FJLd6IlYIw7dnVo5FUKJWh9xgG6/view?usp=drive_link", ""],
+    summary: "Programa Desenrola Rural leva orientação aos agricultores familiares de Campo Grande sobre regularização de dívidas, renegociação de débitos e acesso a novas linhas de crédito rural.",
+    details: "Por meio de uma parceria entre a Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável (SEMADES) e o Banco do Brasil, foram realizadas ações de orientação nos assentamentos rurais de Campo Grande. A iniciativa apresenta aos agricultores familiares as condições do Programa Desenrola Rural, instituído pelo Governo Federal, que busca facilitar a regularização de dívidas e ampliar o acesso ao crédito por meio do Pronaf, contemplando os grupos A, A/C e B. A ação contribui para fortalecer a agricultura familiar, recuperar a capacidade de investimento dos produtores, incentivar a retomada da produção de alimentos e promover o desenvolvimento econômico rural.",
+    externalNews: {
+        title: "Desenrola Rural transforma realidade de agricultores familiares em Campo Grande",
+        sourceName: "Prefeitura Municipal de Campo Grande – CGNotícias",
+        url: "https://www.campogrande.ms.gov.br/cgnoticias/noticia/desenrola-rural-transforma-realidade-de-agricultores-familiares-em-campo-grande/"
+    },
+    accessUrl: ""
+}
 ];
 
 const cardsListEl = document.getElementById("coursesCardsList");
