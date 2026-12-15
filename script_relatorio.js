@@ -29,7 +29,7 @@ const REPORTS_CATALOG = [
   {
     id: 3,
     icon: "🛒",
-    bgImage: "",
+    bgImage: "https://media.istockphoto.com/id/1320264311/pt/vetorial/illustration-set-of-various-graphs.jpg?s=612x612&w=0&k=20&c=BL0NJaX-h1kJHzb-nPAOorGa2kd9V5TJr29_LCorpjc=",
     tag: "FEIRAS",
     title: "Painel Integrado – Feiras Livres",
     description: "Mapeamento de feiras, regiões, visitas e registros.",
@@ -40,7 +40,7 @@ const REPORTS_CATALOG = [
   {
     id: 4,
     icon: "📈",
-    bgImage: "",
+    bgImage: "https://media.istockphoto.com/id/1320264311/pt/vetorial/illustration-set-of-various-graphs.jpg?s=612x612&w=0&k=20&c=BL0NJaX-h1kJHzb-nPAOorGa2kd9V5TJr29_LCorpjc=",
     tag: "HISTÓRICO",
     title: "Evolução do PAA – 2024 a 2026",
     description: "Comparativo de ciclos, produtores, produção e valores.",
