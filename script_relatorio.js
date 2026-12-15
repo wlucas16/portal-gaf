@@ -7,7 +7,7 @@ const REPORTS_CATALOG = [
   {
     id: 1,
     icon: "📊",
-    bgImage: "",
+    bgImage: "https://drive.google.com/file/d/1FssezB26OjSrtYzKnPr0xJmSypFNbj_F/view?usp=drive_link",
     tag: "PAA",
     title: "Relatório Geral PAA – Total dos Produtos",
     description: "Consolidado de produtos convencionais e orgânicos do PAA.",
@@ -18,7 +18,7 @@ const REPORTS_CATALOG = [
   {
     id: 2,
     icon: "🚜",
-    bgImage: "",
+    bgImage: "https://drive.google.com/file/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7/view?usp=drive_link",
     tag: "PATRULHA",
     title: "Relatório de Gradeação – Serviços de Trator",
     description: "Controle de atendimentos, horímetro e produtores atendidos.",
@@ -51,7 +51,7 @@ const REPORTS_CATALOG = [
   {
     id: 5,
     icon: "📄",
-    bgImage: "",
+    bgImage: "https://drive.google.com/file/d/1qPsbeLFdJFdk04nWLSoyKT0hNQORyV67/view?usp=sharing",
     tag: "Relatorios",
     title: "Relatório Anual 2026 das atividades da GAF",
     description: "Documento geral das atividades realizada pela Gerência.",
@@ -62,7 +62,7 @@ const REPORTS_CATALOG = [
   {
     id: 6,
     icon: "📄",
-    bgImage: "",
+    bgImage: "https://drive.google.com/file/d/1u-huoBZNyuT_3KqZGo9heqpSLHdYP66q/view?usp=drive_link",
     tag: "Relatorios",
     title: "Relatório Anual 2025 das atividades feitas pela GAF",
     description: "Documento geral das atividades realizada pela Gerência.",
