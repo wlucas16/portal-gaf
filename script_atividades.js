@@ -76,7 +76,7 @@ const ACTIVITIES_CATALOG = [
     date: "24/11/2026",
     location: "Zonas Rurais – Campo Grande/MS",
     team: "Operadores e Coordenação GAF",
-    mainPhoto: "https://lh3.googleusercontent.com/d/1ZXSadPsL-ov6ZuVwziu4HYyZUsuR782N",
+    mainPhoto: "https://lh3.googleusercontent.com/d/1KG1JDnMGxOu2rzBGuvDayQJvjukhO9rl",
     miniPhotos: [
       "https://lh3.googleusercontent.com/d/1Rb0KXETNRzQYSie9HhlqWdd5be-SWPTi",
       "https://lh3.googleusercontent.com/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7",
