@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendário de Reuniões e Eventos | Portal GAF - SEMADES</title>
+  <link rel="stylesheet" href="./calendario.css">
+</head>
+<body>
+
+  <nav class="gaf-subpage-bar">
+    <div class="subpage-bar-inner">
+      <span class="subpage-bar-title">PORTAL GAF · CALENDÁRIO</span>
+      <a href="./index.html" class="subpage-bar-back">← Voltar ao Portal GAF</a>
+    </div>
+  </nav>
+
+  <main class="calendar-page-shell">
+    <!-- Cabeçalho Institucional -->
+    <header class="calendar-header">
+      <div class="calendar-header-text">
+        <span class="calendar-eyebrow">SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</span>
+        <h1>Calendário de Reuniões e Eventos</h1>
+        <p>Acompanhamento de agenda, arquivos compartilhados do calendário no Google Drive e lista geral cronológica de reuniões e eventos marcados.</p>
+      </div>
+      <div class="calendar-header-actions">
+        <a
+          href="https://drive.google.com/drive/folders/1EfjC3tsgkzRX1jGyfBFLlfQiCWcQvztgaXO7w6cOAzwD6CP4D0S5Tx531h_0GpQ8KhYpl_b7?usp=drive_link"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-header-drive"
+        >
+          📂 Abrir Pasta no Drive ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Frame de Visualização (Pasta do Drive / Calendário) -->
+    <section class="drive-frame-panel" aria-label="Visualizador do Calendário e Arquivos">
+      <div class="drive-frame-topbar">
+        <div class="drive-frame-info">
+          <span class="frame-badge">GOOGLE DRIVE • CALENDÁRIO</span>
+          <h2>Acervo e Programação do Calendário (GAF / SEMADES)</h2>
+        </div>
+
+        <div class="drive-frame-controls">
+          <button type="button" class="view-mode-btn active" data-view="list">☰ Lista no Frame</button>
+          <button type="button" class="view-mode-btn" data-view="grid">⊞ Grade no Frame</button>
+          <a
+            href="https://drive.google.com/drive/folders/1EfjC3tsgkzRX1jGyfBFLlfQiCWcQvztgaXO7w6cOAzwD6CP4D0S5Tx531h_0GpQ8KhYpl_b7?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-open-external"
+          >
+            Abrir Externo ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="drive-iframe-wrapper">
+        <iframe
+          id="calendarDriveFrame"
+          src="https://drive.google.com/embeddedfolderview?id=1EfjC3tsgkzRX1jGyfBFLlfQiCWcQvztgaXO7w6cOAzwD6CP4D0S5Tx531h_0GpQ8KhYpl_b7#list"
+          title="Pasta do Calendário no Google Drive"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </section>
+
+    <!-- Lista Geral de Reuniões e Eventos (Ordenada por Data) -->
+    <section class="general-list-panel" aria-label="Lista Geral de Reuniões e Eventos">
+      <div class="general-list-header">
+        <div>
+          <div class="list-title-row">
+            <h2>Lista Geral – Reuniões e Eventos Marcados</h2>
+            <span id="calendarCountBadge" class="count-badge">0 registros</span>
+          </div>
+          <p class="list-subtitle">Ordenados cronologicamente por data (do mais antigo para o mais recente).</p>
+        </div>
+
+        <div class="list-filters-bar">
+          <div class="type-filter-group" role="group" aria-label="Filtrar por tipo">
+            <button type="button" class="filter-pill active" data-type="ALL">Todos</button>
+            <button type="button" class="filter-pill" data-type="REUNIÃO">Reuniões</button>
+            <button type="button" class="filter-pill" data-type="EVENTO">Eventos</button>
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input
+              type="search"
+              id="calendarSearchInput"
+              placeholder="Buscar reunião, evento, data ou local..."
+              autocomplete="off"
+            >
+          </div>
+        </div>
+      </div>
+
+      <ul id="calendarGeneralList" class="calendar-title-list"></ul>
+    </section>
+  </main>
+
+  <!-- Modal Visualizador de Detalhes -->
+  <div id="calendarViewerModal" class="viewer-backdrop" role="dialog" aria-modal="true" aria-labelledby="viewerModalTitle">
+    <div class="viewer-dialog">
+      <div class="viewer-topbar">
+        <div>
+          <span id="viewerModalTag" class="viewer-badge">EVENTO</span>
+          <h2 id="viewerModalTitle">Título do Compromisso</h2>
+          <p id="viewerModalSubtitle" class="viewer-subtitle">Data • Horário • Local</p>
+        </div>
+        <div class="viewer-actions">
+          <button type="button" id="viewerPrintBtn" class="btn-viewer print">🖨️ Imprimir</button>
+          <button type="button" id="viewerCloseBtn" class="btn-viewer close">✕ Fechar</button>
+        </div>
+      </div>
+
+      <div class="viewer-body">
+        <div class="viewer-meta-grid">
+          <div class="viewer-meta-card">
+            <span class="meta-label">Data e Horário</span>
+            <strong id="viewerModalDate">--/--/2026</strong>
+          </div>
+          <div class="viewer-meta-card">
+            <span class="meta-label">Local / Comunidade</span>
+            <strong id="viewerModalLocation">Campo Grande/MS</strong>
+          </div>
+          <div class="viewer-meta-card">
+            <span class="meta-label">Status / Equipe</span>
+            <strong id="viewerModalTeam">GAF / SEMADES</strong>
+          </div>
+        </div>
+
+        <div class="viewer-details-box">
+          <h3>Pauta / Descrição do Compromisso</h3>
+          <p id="viewerModalDetails"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./calendario.js" defer></script>
+</body>
+</html>
