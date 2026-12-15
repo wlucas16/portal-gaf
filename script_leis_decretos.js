@@ -7,12 +7,12 @@ const LAWS_CATALOG = [
   {
     id: 1,
     icon: "📜",
-    bgImage: "",
+    bgImage: "https://cdn1.msnoticias.com.br/Folder/2026/11/5b3912af-f949-4ff3-9114-42d2cb375729/conversions/diogrande2-large.webp",
     tag: "LEI MUNICIPAL",
-    title: "Lei Municipal – Agricultura Familiar",
-    description: "Normas e diretrizes de fomento à agricultura familiar no município.",
-    accessUrl: "",
-    fileUrl: "",
+    title: "LEI n. 7.716, DE 04 DE DEZEMBRO DE 2026",
+    description: "Dispõe sobre a valorização, a autonomia e o empoderamento da mulher do campo ",
+    accessUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDY3NiJ9.pdf",
+    fileUrl: "https://diogrande.campogrande.ms.gov.br/download_edicao/eyJjb2RpZ29kaWEiOiIxMDY3NiJ9.pdf",
     downloadName: "lei-agricultura-familiar.pdf"
   },
   {
