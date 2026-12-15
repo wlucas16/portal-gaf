@@ -16,8 +16,8 @@ const COURSES_CATALOG = [
     date: "10/11/2026",
     location: "Polo Rural / SEMADES – Campo Grande/MS",
     team: "GAF / SEMADES e Parceiros",
-    mainPhoto: "https://drive.google.com/file/d/1QLwy8xHyEe-6KdmcBPUO-JA86G-aVJcY/view?usp=sharing",
-    galleryPhotos: ["https://drive.google.com/file/d/1m5OBYsz9-EuQMDaWSP2SgoT5JxaA_bAW/view?usp=drive_link", "https://drive.google.com/file/d/1kqNgcLdo7EOdCKT2zBVBQXDeJUp7iFko/view?usp=drive_link", "https://drive.google.com/file/d/1PFmmZ9B6sPKS7D9RGvZdP3iEb8gt7r9W/view?usp=drive_link", "https://drive.google.com/file/d/1QLwy8xHyEe-6KdmcBPUO-JA86G-aVJcY/view?usp=drive_link", "https://drive.google.com/file/d/1m5OBYsz9-EuQMDaWSP2SgoT5JxaA_bAW/view?usp=drive_link", "https://drive.google.com/file/d/1PXXkCXBLzMGr1jRMJHBg2XAo2Kwoukfa/view?usp=drive_link"],
+    mainPhoto: "https://lh3.googleusercontent.com/d/1QLwy8xHyEe-6KdmcBPUO-JA86G-aVJcY/view?usp=sharing",
+    galleryPhotos: ["https://lh3.googleusercontent.com/d/1m5OBYsz9-EuQMDaWSP2SgoT5JxaA_bAW/view?usp=drive_link", "https://lh3.googleusercontent.com/d/1kqNgcLdo7EOdCKT2zBVBQXDeJUp7iFko/view?usp=drive_link", "https://lh3.googleusercontent.com/d/1PFmmZ9B6sPKS7D9RGvZdP3iEb8gt7r9W/view?usp=drive_link", "https://lh3.googleusercontent.com/d/1QLwy8xHyEe-6KdmcBPUO-JA86G-aVJcY/view?usp=drive_link", "https://lh3.googleusercontent.com/d/1m5OBYsz9-EuQMDaWSP2SgoT5JxaA_bAW/view?usp=drive_link", "https://lh3.googleusercontent.com/d/1PXXkCXBLzMGr1jRMJHBg2XAo2Kwoukfa/view?usp=drive_link"],
     summary: "Capacitação voltada ao planejamento, controle de custos, organização financeira e viabilidade de pequenos negócios rurais para agricultores familiares.",
     details: "O programa Negócio Certo Rural (NCR) orienta produtores e produtoras da agricultura familiar na elaboração de planos de negócio, levantamento de receitas e despesas, precificação de produtos e tomada de decisão sustentável na propriedade.",
     externalNews: {
