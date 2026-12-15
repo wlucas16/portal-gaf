@@ -694,6 +694,7 @@ body {
 @media print {
   body > *:not(#eventViewerModal) {
     display: none !important;
+     background: #ffffff;
   }
 
   .viewer-top-actions {
