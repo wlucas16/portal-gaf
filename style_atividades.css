@@ -512,7 +512,7 @@ body {
   color: #fff;
 }
 
-.btn-download {
+.btn-print {
   background: var(--yellow);
   color: var(--blue-dark);
   border: none;
@@ -526,7 +526,7 @@ body {
   gap: 6px;
 }
 
-.btn-download:hover {
+.btn-print:hover {
   filter: brightness(0.96);
 }
 
@@ -663,7 +663,7 @@ body {
     max-height: 85vh;
   }
 }
-/*------------ botao imprimir -----------*/ 
+
 @media print {
   body {
     padding: 0;
