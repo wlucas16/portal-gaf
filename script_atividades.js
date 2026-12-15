@@ -81,7 +81,12 @@ const ACTIVITIES_CATALOG = [
       "https://lh3.googleusercontent.com/d/1Rb0KXETNRzQYSie9HhlqWdd5be-SWPTi",
       "https://lh3.googleusercontent.com/d/1Qqt177DuvdXs4hOFffhAT2O0Np1XY5y7",
       "https://lh3.googleusercontent.com/d/1-thm1vqnBloXOEyXzD0XWDEmyRQNinC_",
-      "https://lh3.googleusercontent.com/d/1wrW1Iw5o1N8k2GyBtflK3CXOMxv9P_F_"
+      "https://lh3.googleusercontent.com/d/1wrW1Iw5o1N8k2GyBtflK3CXOMxv9P_F_",
+      "https://lh3.googleusercontent.com/d/12Sj0YXUCiAL-gpkGJeF7800He3tJ8com",
+       "https://lh3.googleusercontent.com/d/1lUqZIXezXusTbd_LJK1rJZJki76pNgJl",
+       "https://lh3.googleusercontent.com/d/10pUo7xxtAp_3JV9e6oFIOqnBtwjXVl6-",
+       "https://lh3.googleusercontent.com/d/1uhwRh8ISXcfXeriMI1Kd1oZaPwdBCcWp"
+       /*"https://lh3.googleusercontent.com/d/1uhwRh8ISXcfXeriMI1Kd1oZaPwdBCcWp" */
     ],
     summary: "Programação de horas-máquina, horímetro e atendimentos aos produtores.",
     details: "Alinhamento da escala de serviços de gradeação com operadores, validação de horímetros e priorização de atendimentos conforme ordem e viabilidade técnica.",
