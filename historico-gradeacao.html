@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histórico de Gradeações | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  body {
+    background: transparent;
+    padding: 4px 2px 32px;
+  }
+
+  /* Barra de filtros e busca */
+  .history-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .history-search {
+    width: min(320px, 100%);
+    height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  /* Grade compacta (4 cards por linha em desktop para comportar muitos registros) */
+  .gradeacao-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .gradeacao-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow);
+    transition: transform .2s, border-color .2s;
+  }
+
+  .gradeacao-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--yellow);
+  }
+
+  /* Área superior com Iframe do Google Maps ajustado ao card */
+  .card-map-wrap {
+    position: relative;
+    width: 100%;
+    height: 160px;
+    background: var(--blue-light);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-map-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+
+  /* Badges sobre o mapa (igual à foto de referência) */
+  .badge-date {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(28, 40, 105, 0.92);
+    color: #ffffff;
+    font-size: 10.5px;
+    font-weight: bold;
+    padding: 5px 10px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.25);
+    pointer-events: none;
+  }
+
+  .badge-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #ffffff;
+    color: var(--blue);
+    font-size: 9.5px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    box-shadow: 0 2px 6px rgba(0,0,0,.2);
+    pointer-events: none;
+  }
+
+  /* Corpo compacto do card */
+  .card-body {
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .card-body h3 {
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .card-date-line {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--muted);
+    margin-bottom: 7px;
+  }
+
+  .card-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin-bottom: 12px;
+    flex: 1;
+  }
+
+  /* Galeria de miniaturas dentro do card */
+  .gallery-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px;
+    margin-bottom: 12px;
+  }
+
+  .gallery-label {
+    display: block;
+    font-size: 9.5px;
+    font-weight: bold;
+    color: var(--muted);
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+
+  .gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .thumb-btn {
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    padding: 0;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .thumb-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform .2s;
+  }
+
+  .thumb-btn:hover img {
+    transform: scale(1.08);
+  }
+
+  /* Botões inferiores do card */
+  .card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-card {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: bold;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: .2s;
+  }
+
+  .btn-card-primary {
+    background: var(--blue);
+    color: var(--white);
+    border-color: var(--blue);
+  }
+
+  .btn-card-primary:hover {
+    background: var(--blue-dark);
+  }
+
+  .btn-card-outline {
+    background: var(--surface);
+    color: var(--blue);
+  }
+
+  body.dark .btn-card-outline {
+    color: var(--white);
+  }
+
+  .btn-card-outline:hover {
+    border-color: var(--yellow);
+    background: var(--blue-light);
+  }
+
+  /* =====================================
+     MODAL DE VISUALIZAÇÃO DE FOTO E FICHA
+  ===================================== */
+  .photo-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 20, 38, 0.82);
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .photo-modal[hidden] {
+    display: none !important;
+  }
+
+  .modal-dialog {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: min(820px, 100%);
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 18px 45px rgba(0,0,0,.45);
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--blue);
+    color: #ffffff;
+    border-bottom: 4px solid var(--yellow);
+  }
+
+  .modal-header h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  .modal-header small {
+    display: block;
+    font-size: 11px;
+    opacity: .85;
+    margin-top: 2px;
+  }
+
+  .modal-header-actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .modal-action-btn {
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: bold;
+    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.14);
+    color: #ffffff;
+  }
+
+  .modal-action-btn:hover {
+    background: rgba(255,255,255,.26);
+  }
+
+  .modal-action-btn.btn-close-modal {
+    background: #dc2626;
+    border-color: #dc2626;
+  }
+
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .modal-stage {
+    position: relative;
+    background: #0f1426;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 340px;
+    max-height: 55vh;
+    overflow: hidden;
+  }
+
+  .modal-stage img {
+    max-width: 100%;
+    max-height: 55vh;
+    object-fit: contain;
+    display: block;
+  }
+
+  .nav-photo-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(40, 53, 135, 0.88);
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    display: grid;
+    place-items: center;
+  }
+
+  .nav-photo-btn:hover {
+    background: var(--yellow);
+    color: var(--blue-dark);
+  }
+
+  .nav-photo-btn.prev { left: 12px; }
+  .nav-photo-btn.next { right: 12px; }
+
+  .modal-thumbs-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .modal-strip-item {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid transparent;
+    padding: 0;
+    flex-shrink: 0;
+    opacity: .65;
+  }
+
+  .modal-strip-item.active {
+    border-color: var(--yellow);
+    opacity: 1;
+  }
+
+  .modal-strip-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .modal-caption {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* Responsividade */
+  @media (max-width: 1280px) {
+    .gradeacao-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 900px) {
+    .gradeacao-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 560px) {
+    .gradeacao-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Estilo dedicado de Impressão */
+  @media print {
+    body * { visibility: hidden; }
+    #photoModal, #photoModal * { visibility: visible; }
+    #photoModal {
+      position: static;
+      background: #ffffff;
+      padding: 0;
+    }
+    .modal-dialog {
+      box-shadow: none;
+      border: 0;
+      width: 100%;
+      max-height: none;
+    }
+    .modal-header-actions, .nav-photo-btn, .modal-thumbs-strip {
+      display: none !important;
+    }
+    .modal-stage {
+      background: #ffffff;
+      max-height: none;
+    }
+    .modal-stage img {
+      max-height: 75vh;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- BARRA DE FILTRO E PESQUISA -->
+  <div class="history-toolbar">
+    <div class="filters" style="margin-bottom:0;" id="tagFilters">
+      <button class="filter-btn active" data-tag="todos">Todos</button>
+      <button class="filter-btn" data-tag="GRADEAÇÃO">Gradeação</button>
+      <button class="filter-btn" data-tag="SUBSOLAGEM">Subsolagem</button>
+      <button class="filter-btn" data-tag="CANTEIROS">Canteiros</button>
+    </div>
+
+    <input
+      type="search"
+      id="searchInput"
+      class="history-search"
+      placeholder="Buscar por produtor, chácara, região ou data..."
+      aria-label="Buscar histórico de gradeação"
+    >
+  </div>
+
+  <!-- GRADE DE REGISTROS -->
+  <section class="gradeacao-grid" id="recordsGrid"></section>
+
+  <!-- MODAL VISUALIZAR / IMPRIMIR / FECHAR -->
+  <div class="photo-modal" id="photoModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Registro de Gradeação</h2>
+          <small id="modalMeta">Data • Tag</small>
+        </div>
+        <div class="modal-header-actions">
+          <button type="button" class="modal-action-btn" id="btnModalView" title="Abrir imagem original">
+            🔍 Visualizar
+          </button>
+          <button type="button" class="modal-action-btn" id="btnModalPrint">
+            🖨️ Imprimir
+          </button>
+          <button type="button" class="modal-action-btn btn-close-modal" id="btnModalClose">
+            ✕ Fechar
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-stage">
+          <button type="button" class="nav-photo-btn prev" id="btnPrevPhoto" aria-label="Foto anterior">‹</button>
+          <img id="modalMainImg" src="" alt="Foto do serviço de gradeação">
+          <button type="button" class="nav-photo-btn next" id="btnNextPhoto" aria-label="Próxima foto">›</button>
+        </div>
+
+        <div class="modal-thumbs-strip" id="modalThumbsStrip"></div>
+        <p class="modal-caption" id="modalDescription"></p>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* =========================================================
+     1. BASE DE DADOS DOS REGISTROS DE GRADEAÇÃO
+     Para cada atendimento, basta duplicar um bloco abaixo e
+     colar o link "src" do iframe do Google Maps e as fotos.
+  ========================================================= */
+  const gradeacaoRecords = [
+    {
+      id: 1,
+      date: "28/11/2026",
+      tag: "GRADEAÇÃO",
+      title: "Chácara São José – Região do Anhanduí",
+      description: "Preparo de solo com grade aradora em área de 2,5 hectares para plantio de mandioca e hortaliças.",
+      mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3759.269354863761!2d-54.64428014341848!3d-20.540157762606015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjDCsDMyJzI0LjYiUyA1NMKwMzgnMzEuNiJX!5e1!3m2!1spt-BR!2sbr!4v1797428436796!5m2!1spt-BR!2sbr",
+      mapExternalUrl: "https://www.google.com/maps?q=-20.540158,-54.642111",
+      photos: [
+        "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80"
+      ]
+    },
+    {
+      id: 2,
+      date: "25/11/2026",
+      tag: "GRADEAÇÃO",
+      title: "Assentamento Três Corações – Lote 14",
+      description: "Gradeação niveladora e incorporação de calcário para implantação de roça de milho verde.",
+      mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3759.269354863761!2d-54.64428014341848!3d-20.540157762606015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjDCsDMyJzI0LjYiUyA1NMKwMzgnMzEuNiJX!5e1!3m2!1spt-BR!2sbr!4v1797428436796!5m2!1spt-BR!2sbr",
+      mapExternalUrl: "https://www.google.com/maps?q=-20.540158,-54.642111",
+      photos: [
+        "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=900&q=80"
+      ]
+    },
+    {
+      id: 3,
+      date: "21/11/2026",
+      tag: "SUBSOLAGEM",
+      title: "Comunidade Aguão – Propriedade Santa Luzia",
+      description: "Descompactação do solo e preparo de área para cultivo de folhosas e legumes.",
+      mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3759.269354863761!2d-54.64428014341848!3d-20.540157762606015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjDCsDMyJzI0LjYiUyA1NMKwMzgnMzEuNiJX!5e1!3m2!1spt-BR!2sbr!4v1797428436796!5m2!1spt-BR!2sbr",
+      mapExternalUrl: "https://www.google.com/maps?q=-20.540158,-54.642111",
+      photos: [
+        "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=900&q=80"
+      ]
+    },
+    {
+      id: 4,
+      date: "18/11/2026",
+      tag: "CANTEIROS",
+      title: "Horta Comunitária – Bairro Moreninhas",
+      description: "Levantamento de canteiros mecanizados com encanteirador da patrulha agrícola.",
+      mapEmbedUrl: "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3759.269354863761!2d-54.64428014341848!3d-20.540157762606015!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjDCsDMyJzI0LjYiUyA1NMKwMzgnMzEuNiJX!5e1!3m2!1spt-BR!2sbr!4v1797428436796!5m2!1spt-BR!2sbr",
+      mapExternalUrl: "https://www.google.com/maps?q=-20.540158,-54.642111",
+      photos: [
+        "https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1625246333195-78d9c38ad449?auto=format&fit=crop&w=900&q=80"
+      ]
+    }
+  ];
+
+  /* =========================================================
+     2. SINCRONIZAÇÃO DE TEMA E ALTURA COM O PORTAL
+  ========================================================= */
+  function syncTheme() {
+    try {
+      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
+                     window.parent.document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", isDark);
+    } catch (e) {}
+  }
+  syncTheme();
+  window.addEventListener("storage", syncTheme);
+
+  function notifyParentHeight() {
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: document.documentElement.scrollHeight
+    }, "*");
+  }
+
+  /* =========================================================
+     3. RENDERIZAÇÃO DOS CARDS
+  ========================================================= */
+  const recordsGrid = document.getElementById("recordsGrid");
+  const searchInput = document.getElementById("searchInput");
+  let activeTag = "todos";
+
+  function renderRecords() {
+    const query = searchInput.value.toLocaleLowerCase("pt-BR").trim();
+    recordsGrid.replaceChildren();
+
+    const filtered = gradeacaoRecords.filter(rec => {
+      const matchTag = activeTag === "todos" || rec.tag === activeTag;
+      const matchSearch =
+        rec.title.toLocaleLowerCase("pt-BR").includes(query) ||
+        rec.description.toLocaleLowerCase("pt-BR").includes(query) ||
+        rec.date.includes(query) ||
+        rec.tag.toLocaleLowerCase("pt-BR").includes(query);
+      return matchTag && matchSearch;
+    });
+
+    if (filtered.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "no-results";
+      empty.textContent = "Nenhum registro de gradeação encontrado.";
+      recordsGrid.appendChild(empty);
+      notifyParentHeight();
+      return;
+    }
+
+    filtered.forEach(rec => {
+      const card = document.createElement("article");
+      card.className = "gradeacao-card";
+
+      const thumbsHtml = rec.photos.slice(0, 4).map((photoUrl, idx) => `
+        <button type="button" class="thumb-btn" data-rec-id="${rec.id}" data-photo-idx="${idx}" title="Clique para ampliar foto ${idx + 1}">
+          <img src="${photoUrl}" alt="Foto ${idx + 1} - ${rec.title}" loading="lazy">
+        </button>
+      `).join("");
+
+      card.innerHTML = `
+        <div class="card-map-wrap">
+          <iframe
+            src="${rec.mapEmbedUrl}"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            title="Localização - ${rec.title}"
+          ></iframe>
+          <span class="badge-date">📅 ${rec.date}</span>
+          <span class="badge-tag">${rec.tag}</span>
+        </div>
+
+        <div class="card-body">
+          <h3>${rec.title}</h3>
+          <div class="card-date-line">Data: ${rec.date}</div>
+          <p class="card-desc">${rec.description}</p>
+
+          <div class="gallery-box">
+            <span class="gallery-label">Galeria de Fotos (${rec.photos.length})</span>
+            <div class="gallery-thumbs">
+              ${thumbsHtml}
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <a href="${rec.mapExternalUrl}" target="_blank" rel="noopener noreferrer" class="btn-card btn-card-primary">
+              Acessar Mapa
+            </a>
+            <button type="button" class="btn-card btn-card-outline" data-open-gallery="${rec.id}">
+              Visualizar
+            </button>
+          </div>
+        </div>
+      `;
+
+      // Clique em qualquer miniatura da galeria abre direto naquela foto
+      card.querySelectorAll(".thumb-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openPhotoModal(rec.id, Number(btn.dataset.photoIdx));
+        });
+      });
+
+      // Clique no botão "Visualizar" abre o modal na primeira foto
+      card.querySelector("[data-open-gallery]").addEventListener("click", () => {
+        openPhotoModal(rec.id, 0);
+      });
+
+      recordsGrid.appendChild(card);
+    });
+
+    notifyParentHeight();
+  }
+
+  /* =========================================================
+     4. MODAL DE FOTO (VISUALIZAR / IMPRIMIR / FECHAR)
+  ========================================================= */
+  const photoModal = document.getElementById("photoModal");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalMeta = document.getElementById("modalMeta");
+  const modalMainImg = document.getElementById("modalMainImg");
+  const modalDescription = document.getElementById("modalDescription");
+  const modalThumbsStrip = document.getElementById("modalThumbsStrip");
+
+  let currentRecord = null;
+  let currentPhotoIndex = 0;
+
+  function openPhotoModal(recordId, photoIndex = 0) {
+    currentRecord = gradeacaoRecords.find(r => r.id === recordId);
+    if (!currentRecord || !currentRecord.photos.length) return;
+
+    currentPhotoIndex = photoIndex;
+    updateModalView();
+    photoModal.hidden = false;
+  }
+
+  function updateModalView() {
+    if (!currentRecord) return;
+    const total = currentRecord.photos.length;
+    const activeUrl = currentRecord.photos[currentPhotoIndex];
+
+    modalTitle.textContent = currentRecord.title;
+    modalMeta.textContent = `Data: ${currentRecord.date} • ${currentRecord.tag} • Foto ${currentPhotoIndex + 1} de ${total}`;
+    modalMainImg.src = activeUrl;
+    modalDescription.textContent = currentRecord.description;
+
+    modalThumbsStrip.replaceChildren();
+    currentRecord.photos.forEach((url, idx) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "modal-strip-item" + (idx === currentPhotoIndex ? " active" : "");
+      item.innerHTML = `<img src="${url}" alt="Miniatura ${idx + 1}">`;
+      item.addEventListener("click", () => {
+        currentPhotoIndex = idx;
+        updateModalView();
+      });
+      modalThumbsStrip.appendChild(item);
+    });
+  }
+
+  function closePhotoModal() {
+    photoModal.hidden = true;
+    modalMainImg.src = "";
+  }
+
+  // Botão Visualizar (abre a foto em resolução máxima em nova aba)
+  document.getElementById("btnModalView").addEventListener("click", () => {
+    if (modalMainImg.src) {
+      window.open(modalMainImg.src, "_blank", "noopener,noreferrer");
+    }
+  });
+
+  // Botão Imprimir
+  document.getElementById("btnModalPrint").addEventListener("click", () => {
+    window.print();
+  });
+
+  // Botão Fechar
+  document.getElementById("btnModalClose").addEventListener("click", closePhotoModal);
+
+  // Navegação anterior/próxima foto
+  document.getElementById("btnPrevPhoto").addEventListener("click", () => {
+    if (!currentRecord) return;
+    currentPhotoIndex = (currentPhotoIndex - 1 + currentRecord.photos.length) % currentRecord.photos.length;
+    updateModalView();
+  });
+
+  document.getElementById("btnNextPhoto").addEventListener("click", () => {
+    if (!currentRecord) return;
+    currentPhotoIndex = (currentPhotoIndex + 1) % currentRecord.photos.length;
+    updateModalView();
+  });
+
+  // Fechar ao clicar fora do diálogo ou apertar ESC / Setas do teclado
+  photoModal.addEventListener("click", e => {
+    if (e.target === photoModal) closePhotoModal();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (photoModal.hidden) return;
+    if (e.key === "Escape") closePhotoModal();
+    if (e.key === "ArrowLeft") document.getElementById("btnPrevPhoto").click();
+    if (e.key === "ArrowRight") document.getElementById("btnNextPhoto").click();
+  });
+
+  // Filtros e busca
+  document.querySelectorAll("#tagFilters .filter-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("#tagFilters .filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTag = btn.dataset.tag;
+      renderRecords();
+    });
+  });
+
+  searchInput.addEventListener("input", renderRecords);
+  window.addEventListener("load", notifyParentHeight);
+  window.addEventListener("resize", notifyParentHeight);
+
+  renderRecords();
+</script>
+</body>
+</html>
