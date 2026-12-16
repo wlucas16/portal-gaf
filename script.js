@@ -59,7 +59,17 @@ const modules = [
     reportTitle: "Relatório de Gradeação – Serviços de Trator",
     reportSlug: "relatorio-gradeacao-trator"
   },
-
+  {
+    icon: "📸",
+    title: "Histórico de Gradeações – Fotos e Mapas",
+    description: "Registro fotográfico georreferenciado dos atendimentos da Patrulha Agrícola Mecanizada.",
+    category: "gestao",
+    url: "#historico-gradeacao",
+    internalReport: true,
+    reportFile: "./historico-gradeacao.html",
+    reportTitle: "Histórico Fotográfico de Gradeações",
+    reportSlug: "historico-gradeacao"
+  },
   {
     icon: "📊",
     title: "Relatório Geral PAA – Total dos Produtos",
