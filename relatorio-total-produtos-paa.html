@@ -31,12 +31,112 @@
         ::-webkit-scrollbar-thumb:hover {
             background: #94a3b8;
         }
+
+        /* Configurações específicas para impressão em folha A4 sem cortes horizontais */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            html, body {
+                width: 100% !important;
+                max-width: 100% !important;
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .main-wrapper {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .print-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 12px !important;
+                margin-bottom: 12px !important;
+                border-radius: 10px !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            /* Força os grids a ficarem lado a lado na folha impressa */
+            .print-grid-12 {
+                display: grid !important;
+                grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+                gap: 10px !important;
+            }
+            .print-col-8 {
+                grid-column: span 8 / span 8 !important;
+            }
+            .print-col-4 {
+                grid-column: span 4 / span 4 !important;
+            }
+            .print-grid-3 {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
+            .print-grid-4 {
+                display: grid !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+            }
+            /* Ajusta larguras mínimas e scrollbars para caberem 100% na largura da folha */
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+            #communityChartContainer,
+            #chartContainer {
+                min-width: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+            }
+            canvas {
+                max-width: 100% !important;
+            }
+            .print-chart-section {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 12px !important;
+                margin-bottom: 0 !important;
+                border-radius: 10px !important;
+            }
+            .print-table-section {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                padding: 12px !important;
+                margin-top: 12px !important;
+                border-radius: 10px !important;
+                page-break-before: auto;
+            }
+            table.print-table {
+                width: 100% !important;
+                table-layout: fixed !important;
+                border-collapse: collapse !important;
+                font-size: 9px !important;
+            }
+            table.print-table th,
+            table.print-table td {
+                padding: 3px 6px !important;
+                word-wrap: break-word !important;
+            }
+            table.print-table tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
 
-<div class="max-w-7xl mx-auto px-4 py-8">
-    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<div class="main-wrapper max-w-7xl mx-auto px-4 py-8">
+    <header class="print-card mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
             <div class="flex items-center gap-2 text-indigo-600 font-semibold text-sm mb-1">
                 <i data-lucide="sprout" class="w-4 h-4"></i>
@@ -45,24 +145,24 @@
             <h1 class="text-2xl md:text-3xl font-bold text-slate-900">RELATÓRIO GERAL E TOTAL DOS PRODUTOS</h1>
             <p class="text-slate-500 text-sm mt-1">Visão integrada dos produtores cadastrados e balanço de produção por produto (Convencional vs. Orgânico).</p>
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button onclick="exportChart()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                Exportar Gráfico
+        <div class="no-print flex flex-wrap items-center gap-3">
+            <button onclick="printReport()" class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition shadow-sm cursor-pointer">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir
             </button>
         </div>
     </header>
 
     <!-- PANEL: PRODUCERS DEMOGRAPHICS -->
-    <div class="bg-gradient-to-br from-white to-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+    <div class="print-card bg-gradient-to-br from-white to-slate-50 p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
         <div class="flex items-center gap-2 text-slate-900 font-bold text-lg mb-4">
             <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
             <span>PERFIL DOS PRODUTORES CADASTRADOS</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+        <div class="print-grid-12 grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <!-- Total & Gender Breakdown Cards -->
-            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="print-col-8 print-grid-3 md:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <!-- Total Card -->
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
                     <div class="absolute top-0 right-0 w-16 h-16 bg-indigo-50 rounded-bl-full flex items-start justify-end p-2 text-indigo-400">
@@ -101,7 +201,7 @@
             </div>
 
             <!-- Gender Distribution Donut Chart -->
-            <div class="md:col-span-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center">
+            <div class="print-col-4 md:col-span-4 bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col items-center justify-center">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Proporção por Gênero</span>
                 <div class="relative w-36 h-36">
                     <canvas id="genderChart"></canvas>
@@ -111,7 +211,7 @@
     </div>
 
     <!-- PANEL: COMMUNITIES DISTRIBUTION -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+    <div class="print-card bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
             <div>
                 <div class="flex items-center gap-2 text-slate-900 font-bold text-lg">
@@ -127,14 +227,14 @@
         </div>
 
         <div class="relative w-full overflow-x-auto">
-            <div id="communityChartContainer" class="relative min-w-[650px] w-full" style="height: 480px;">
+            <div id="communityChartContainer" class="relative min-w-[650px] w-full" style="height: 440px;">
                 <canvas id="communityChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- METRIC SUMMARY CARDS -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="print-card print-grid-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm relative overflow-hidden">
             <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quantidade Convencional</span>
             <div class="text-xl font-bold text-blue-600 mt-1" id="stat-convencional">0,00</div>
@@ -175,7 +275,7 @@
     </div>
 
     <!-- FILTER BAR -->
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+    <div class="no-print bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
         <div class="relative w-full md:w-96">
             <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
             <input type="text" id="searchInput" placeholder="Buscar produto..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
@@ -189,7 +289,7 @@
     </div>
 
     <!-- MAIN CHART CONTAINER -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+    <div class="print-chart-section bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
             <div>
                 <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
@@ -215,6 +315,44 @@
             <div id="chartContainer" class="relative min-w-[700px] w-full" style="height: 1800px;">
                 <canvas id="productsChart"></canvas>
             </div>
+        </div>
+    </div>
+
+    <!-- TABELA CONSOLIDADA DE PRODUTOS (ENCAIXADA NA FOLHA) -->
+    <div class="print-table-section bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-slate-100 pb-4">
+            <div>
+                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+                    <i data-lucide="table" class="w-5 h-5 text-indigo-600"></i>
+                    TABELA DETALHADA DE PRODUTOS (CONVENCIONAL VS. ORGÂNICO)
+                </h2>
+                <p class="text-xs text-slate-500 mt-0.5">Relação completa dos itens cadastrados e seus respectivos volumes físicos.</p>
+            </div>
+        </div>
+
+        <div class="w-full overflow-x-auto">
+            <table class="print-table w-full text-left border-collapse text-xs">
+                <thead>
+                    <tr class="bg-slate-100 text-slate-700 border-b border-slate-200 uppercase text-[11px] font-bold">
+                        <th class="py-2.5 px-3 w-[8%] text-center">#</th>
+                        <th class="py-2.5 px-3 w-[47%]">Produto</th>
+                        <th class="py-2.5 px-3 w-[15%] text-right text-blue-700">Convencional</th>
+                        <th class="py-2.5 px-3 w-[15%] text-right text-emerald-700">Orgânico</th>
+                        <th class="py-2.5 px-3 w-[15%] text-right text-indigo-700">Total Geral</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody" class="divide-y divide-slate-100">
+                    <!-- Preenchido via JavaScript -->
+                </tbody>
+                <tfoot class="bg-slate-50 border-t-2 border-slate-300 font-bold text-slate-900">
+                    <tr>
+                        <td colspan="2" class="py-2.5 px-3 text-right uppercase">Total Consolidado:</td>
+                        <td id="table-total-conv" class="py-2.5 px-3 text-right text-blue-700">0,00</td>
+                        <td id="table-total-org" class="py-2.5 px-3 text-right text-emerald-700">0,00</td>
+                        <td id="table-total-geral" class="py-2.5 px-3 text-right text-indigo-700">0,00</td>
+                    </tr>
+                </tfoot>
+            </table>
         </div>
     </div>
 </div>
@@ -374,10 +512,10 @@
                 datasets: [{
                     label: 'Quantidade de Produtores',
                     data: dataValues,
-                    backgroundColor: '#6366f1', // Indigo 500
-                    hoverBackgroundColor: '#4f46e5', // Indigo 600
+                    backgroundColor: '#6366f1',
+                    hoverBackgroundColor: '#4f46e5',
                     borderRadius: 6,
-                    barThickness: 20,
+                    barThickness: 18,
                     datalabels: {
                         anchor: 'end',
                         align: 'end',
@@ -396,12 +534,12 @@
                 }]
             },
             options: {
-                indexAxis: 'y', // Horizontal bars for clear community names
+                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
                 layout: {
                     padding: {
-                        right: 80
+                        right: 75
                     }
                 },
                 plugins: {
@@ -465,14 +603,40 @@
         document.getElementById('stat-total-geral').innerText = formatBR(totalGeral);
         document.getElementById('stat-max-val').innerText = formatBR(maxObj.total);
         document.getElementById('stat-max-prod').innerText = maxObj.produto;
+
+        // Atualiza rodapé da tabela
+        document.getElementById('table-total-conv').innerText = formatBR(totalConv);
+        document.getElementById('table-total-org').innerText = formatBR(totalOrg);
+        document.getElementById('table-total-geral').innerText = formatBR(totalGeral);
     }
 
-    function renderMainChart(filteredData) {
+    function renderProductsTable(filteredData) {
+        const tbody = document.getElementById('productsTableBody');
+        tbody.innerHTML = '';
+
+        filteredData.forEach((item, index) => {
+            const total = item.convencional + item.organico;
+            const tr = document.createElement('tr');
+            tr.className = index % 2 === 0 ? 'bg-white' : 'bg-slate-50/70';
+
+            tr.innerHTML = `
+                <td class="py-1.5 px-3 text-center text-slate-400 font-medium">${String(item.id).padStart(2, '0')}</td>
+                <td class="py-1.5 px-3 font-medium text-slate-800">${item.produto}</td>
+                <td class="py-1.5 px-3 text-right text-slate-600">${formatBR(item.convencional)}</td>
+                <td class="py-1.5 px-3 text-right text-slate-600">${formatBR(item.organico)}</td>
+                <td class="py-1.5 px-3 text-right font-semibold ${total > 0 ? 'text-indigo-700' : 'text-slate-400'}">${formatBR(total)}</td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderMainChart(filteredData, isPrinting = false) {
         const ctx = document.getElementById('productsChart').getContext('2d');
         
         // Dynamic container height adjustment for legible line spacing
         const container = document.getElementById('chartContainer');
-        const calculatedHeight = Math.max(450, filteredData.length * 28);
+        const rowHeight = isPrinting ? 18 : 28;
+        const calculatedHeight = Math.max(isPrinting ? 300 : 450, filteredData.length * rowHeight);
         container.style.height = `${calculatedHeight}px`;
 
         const labels = filteredData.map(d => d.produto);
@@ -496,10 +660,9 @@
                     {
                         label: 'Convencional',
                         data: dataConvencional,
-                        backgroundColor: '#3b82f6', // Blue
+                        backgroundColor: '#3b82f6',
                         hoverBackgroundColor: '#2563eb',
                         borderRadius: 0,
-                        // Turn off datalabels for individual datasets so we only print the combined total at the top/end
                         datalabels: {
                             display: false
                         }
@@ -507,23 +670,22 @@
                     {
                         label: 'Orgânico',
                         data: dataOrganico,
-                        backgroundColor: '#10b981', // Emerald Green
+                        backgroundColor: '#10b981',
                         hoverBackgroundColor: '#059669',
                         borderRadius: { topRight: 3, bottomRight: 3 },
-                        // Render total sum on the second dataset (stacked top)
                         datalabels: {
                             display: function(context) {
                                 const idx = context.dataIndex;
                                 const total = totals[idx];
-                                return total > 0; // Hide label if total is zero
+                                return total > 0;
                             },
                             anchor: 'end',
                             align: 'end',
-                            offset: 6,
+                            offset: 4,
                             color: '#1e293b',
                             font: {
                                 family: 'Inter',
-                                size: 11,
+                                size: isPrinting ? 9 : 11,
                                 weight: '600'
                             },
                             formatter: function(value, context) {
@@ -535,12 +697,13 @@
                 ]
             },
             options: {
-                indexAxis: 'y', // Horizontal bars
+                indexAxis: 'y',
                 responsive: true,
                 maintainAspectRatio: false,
+                animation: isPrinting ? false : undefined,
                 layout: {
                     padding: {
-                        right: 90 // Right padding prevents total numbers from clipping
+                        right: isPrinting ? 65 : 90
                     }
                 },
                 plugins: {
@@ -570,7 +733,7 @@
                         suggestedMax: maxTotal * 1.12,
                         grid: { color: '#f1f5f9' },
                         ticks: {
-                            font: { family: 'Inter', size: 11 },
+                            font: { family: 'Inter', size: isPrinting ? 9 : 11 },
                             color: '#64748b',
                             callback: function(value) {
                                 return value.toLocaleString('pt-BR');
@@ -581,7 +744,8 @@
                         stacked: true,
                         grid: { display: false },
                         ticks: {
-                            font: { family: 'Inter', size: 11, weight: '500' },
+                            autoSkip: false,
+                            font: { family: 'Inter', size: isPrinting ? 9 : 11, weight: '500' },
                             color: '#334155'
                         }
                     }
@@ -590,48 +754,83 @@
         });
 
         updateMetrics(filteredData);
+        renderProductsTable(filteredData);
     }
 
-    // Filter Logic
-    function applyFilters() {
+    function getFilteredData() {
         const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
         const hideZero = document.getElementById('filterZero').checked;
 
-        const filtered = pdfProductsData.filter(item => {
+        return pdfProductsData.filter(item => {
             const sum = item.convencional + item.organico;
             const matchesSearch = item.produto.toLowerCase().includes(searchTerm);
             const matchesZero = hideZero ? sum > 0 : true;
             return matchesSearch && matchesZero;
         });
-
-        renderMainChart(filtered);
     }
 
-    // Export Chart Image function
-    function exportChart() {
-        if (!mainChartInstance) return;
-        const imageURI = mainChartInstance.toBase64Image();
-        const link = document.createElement('a');
-        link.download = 'PAA-Total-Produtos-Relatorio.png';
-        link.href = imageURI;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
+    // Filter Logic
+    function applyFilters(isPrinting = false) {
+        renderMainChart(getFilteredData(), isPrinting);
     }
+
+    // Prepara os gráficos e tabelas para caberem perfeitamente na largura da folha antes de imprimir
+    function prepareForPrint() {
+        const commContainer = document.getElementById('communityChartContainer');
+        if (commContainer) {
+            commContainer.style.minWidth = '0px';
+            commContainer.style.width = '100%';
+            commContainer.style.height = '340px';
+        }
+        const mainContainer = document.getElementById('chartContainer');
+        if (mainContainer) {
+            mainContainer.style.minWidth = '0px';
+            mainContainer.style.width = '100%';
+        }
+        applyFilters(true);
+        if (genderChartInstance) genderChartInstance.resize();
+        if (communityChartInstance) communityChartInstance.resize();
+        if (mainChartInstance) mainChartInstance.resize();
+    }
+
+    function restoreAfterPrint() {
+        const commContainer = document.getElementById('communityChartContainer');
+        if (commContainer) {
+            commContainer.style.minWidth = '650px';
+            commContainer.style.height = '440px';
+        }
+        const mainContainer = document.getElementById('chartContainer');
+        if (mainContainer) {
+            mainContainer.style.minWidth = '700px';
+        }
+        applyFilters(false);
+        if (genderChartInstance) genderChartInstance.resize();
+        if (communityChartInstance) communityChartInstance.resize();
+        if (mainChartInstance) mainChartInstance.resize();
+    }
+
+    function printReport() {
+        prepareForPrint();
+        setTimeout(() => {
+            window.print();
+        }, 150);
+    }
+
+    window.addEventListener('beforeprint', prepareForPrint);
+    window.addEventListener('afterprint', restoreAfterPrint);
 
     // Event Listeners
-    document.getElementById('searchInput').addEventListener('input', applyFilters);
-    document.getElementById('filterZero').addEventListener('change', applyFilters);
+    document.getElementById('searchInput').addEventListener('input', () => applyFilters(false));
+    document.getElementById('filterZero').addEventListener('change', () => applyFilters(false));
 
     // Initial load
     window.onload = function() {
         lucide.createIcons();
         initGenderChart();
         initCommunityChart();
-        renderMainChart(pdfProductsData);
+        renderMainChart(pdfProductsData, false);
     };
 </script>
-
 
 <script>
 (function () {
