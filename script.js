@@ -250,13 +250,13 @@ const modules = [
   },
 {
     icon: "📋",
-    title: "Relação de Produtores (Consulta e CSV)",
-    description: "Visualização em tabela dos produtores cadastrados com impressão e exportação em CSV.",
+    title: "Cadastro Geral de Produtores (Consulta e CSV)",
+    description: "Relação consolidada de 154 produtores rurais (Dez/2026) com filtros, impressão e exportação CSV.",
     category: "gestao",
     url: "#consulta-produtores",
     internalReport: true,
     reportFile: "./consulta-produtores.html",
-    reportTitle: "Relação de Produtores Rurais",
+    reportTitle: "Cadastro Geral de Produtores Rurais • Dez/2026",
     reportSlug: "consulta-produtores"
   }
 ];
