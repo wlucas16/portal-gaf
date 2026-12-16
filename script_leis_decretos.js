@@ -44,8 +44,8 @@ const LAWS_CATALOG = [
     tag: "LEGISLAÇÃO",
     title: "Legislação – Feiras Livres e Hortas Urbanas",
     description: "Regras de funcionamento, espaços públicos e comércio local.",
-    accessUrl: "",
-    fileUrl: "",
+    accessUrl: "https://www.campogrande.ms.gov.br/aaoc/conselhos/cmfl-conselho-municipal-das-feiras-livres/",
+    fileUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-7072-DE-2023.pdf?_gl=1*1382b0k*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTc0MjcxOTgkbzMyNCRnMSR0MTc5NzQyNzU3MiRqNjAkbDAkaDA.",
     downloadName: "legislacao-feiras-hortas.pdf"
   },
   {
@@ -77,8 +77,8 @@ const LAWS_CATALOG = [
     tag: "Decreto",
     title: "LEI n. 6.374 - Feiras Livres",
     description: "Institui o Conselho Municipal das Feiras Livres e dá outras providência.",
-    accessUrl: "",
-    fileUrl: "",
+    accessUrl: "https://www.campogrande.ms.gov.br/aaoc/conselhos/cmfl-conselho-municipal-das-feiras-livres/",
+    fileUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-6374-DE-2019.pdf?_gl=1*1yg9uqz*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTc0MjcxOTgkbzMyNCRnMSR0MTc5NzQyNzU3MiRqNjAkbDAkaDA.",
     downloadName: "lei-6374-feiras-livres.pdf"
   },
   {
@@ -88,8 +88,8 @@ const LAWS_CATALOG = [
     tag: "Conselho",
     title: "CMDRS",
     description: "Conselho Municipa Rural Sustentável",
-    accessUrl: "https://sites.google.com/view/portalgaf/atividades/conselhos#h.6wi45ueozhgh",
-    fileUrl: "https://sites.google.com/view/portalgaf/atividades/conselhos#h.6wi45ueozhgh",
+    accessUrl: "https://www.campogrande.ms.gov.br/aaoc/conselhos/cmdrs-conselho-municipal-rural-sustentavel/",
+    fileUrl: "https://cdn.campogrande.ms.gov.br/portal/prod/uploads/sites/136/2024/06/L-4477-DE-2007.pdf?_gl=1*jr5m9x*_ga*MTY3Njg0NDkxNy4xNzcwMTIxODU2*_ga_5GSFXRRENZ*czE3OTc0MjcxOTgkbzMyNCRnMSR0MTc5NzQyNzY3NyRqNjAkbDAkaDA.",
     downloadName: "cmdrs.pdf"
   },
   {
