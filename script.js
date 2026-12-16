@@ -248,7 +248,17 @@ const modules = [
     reportTitle: "Reuniões e Eventos",
     reportSlug: "reunioes-eventos"
   },
-
+{
+    icon: "📋",
+    title: "Relação de Produtores (Consulta e CSV)",
+    description: "Visualização em tabela dos produtores cadastrados com impressão e exportação em CSV.",
+    category: "gestao",
+    url: "#consulta-produtores",
+    internalReport: true,
+    reportFile: "./consulta-produtores.html",
+    reportTitle: "Relação de Produtores Rurais",
+    reportSlug: "consulta-produtores"
+  }
 ];
 
 
