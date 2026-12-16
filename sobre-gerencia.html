@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sobre a Gerência | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  body {
+    background: transparent;
+    padding: 4px 2px 36px;
+  }
+
+  /* Banner Institucional */
+  .about-hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(115deg, #283587, #394da5);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 32px 34px;
+    border-bottom: 5px solid var(--yellow);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .about-hero::after {
+    content: "🌾";
+    position: absolute;
+    right: 36px;
+    top: 14px;
+    font-size: 92px;
+    opacity: 0.14;
+    pointer-events: none;
+  }
+
+  .about-hero small {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    opacity: 0.9;
+    margin-bottom: 10px;
+  }
+
+  .about-hero h1 {
+    font-size: clamp(22px, 2.8vw, 30px);
+    line-height: 1.25;
+    margin-bottom: 12px;
+    max-width: 780px;
+  }
+
+  .about-hero p {
+    font-size: 13.5px;
+    line-height: 1.7;
+    opacity: 0.94;
+    max-width: 760px;
+  }
+
+  /* Blocos e Títulos de Seção */
+  .about-section-title {
+    font-size: 17px;
+    color: var(--text);
+    margin: 26px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Grade de Apresentação, Missão e Objetivos */
+  .purpose-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .info-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .info-card h2 {
+    font-size: 16px;
+    color: var(--blue);
+  }
+
+  body.dark .info-card h2 {
+    color: #ffffff;
+  }
+
+  .info-card p,
+  .info-card li {
+    font-size: 12.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .info-card ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Card das Gerências da Superintendência */
+  .gerencias-showcase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .gerencias-showcase-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .gerencias-showcase-head h3 {
+    font-size: 15px;
+    color: var(--blue);
+  }
+
+  body.dark .gerencias-showcase-head h3 {
+    color: #ffffff;
+  }
+
+  .decree-badge {
+    background: rgba(255, 204, 0, 0.22);
+    color: var(--blue);
+    font-size: 10.5px;
+    font-weight: bold;
+    padding: 5px 11px;
+    border-radius: 20px;
+  }
+
+  body.dark .decree-badge {
+    color: var(--yellow);
+  }
+
+  .gerencias-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .gerencia-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  body.dark .gerencia-item {
+    border-left-color: #6378db;
+  }
+
+  .gerencia-item.featured {
+    background: var(--blue-light);
+    border-color: var(--yellow);
+    border-left: 5px solid var(--blue);
+  }
+
+  body.dark .gerencia-item.featured {
+    border-left-color: var(--yellow);
+  }
+
+  .gerencia-item strong {
+    font-size: 13.5px;
+    color: var(--text);
+  }
+
+  .gerencia-item span {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* Competências da Gerência */
+  .competencias-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .comp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .comp-card h3 {
+    font-size: 14px;
+    color: var(--text);
+    margin-bottom: 5px;
+  }
+
+  .comp-card p {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* Contato + Mapa */
+  .contact-location-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .contact-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .contact-item strong {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 3px;
+  }
+
+  .contact-item span,
+  .contact-item a {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text);
+    line-height: 1.45;
+  }
+
+  .contact-item a:hover {
+    color: var(--blue);
+    text-decoration: underline;
+  }
+
+  body.dark .contact-item a:hover {
+    color: var(--yellow);
+  }
+
+  .map-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    min-height: 310px;
+  }
+
+  .map-card-header {
+    padding: 12px 16px;
+    background: var(--blue);
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--yellow);
+  }
+
+  .map-card iframe {
+    width: 100%;
+    flex: 1;
+    min-height: 270px;
+    border: 0;
+    display: block;
+  }
+
+  @media (max-width: 1024px) {
+    .purpose-grid,
+    .gerencias-cards-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .contact-location-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .purpose-grid,
+    .gerencias-cards-grid,
+    .competencias-grid {
+      grid-template-columns: 1fr;
+    }
+    .about-hero {
+      padding: 24px 20px;
+    }
+    .about-hero::after {
+      font-size: 62px;
+      right: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 1. APRESENTAÇÃO DO PORTAL E DA GERÊNCIA -->
+  <section class="about-hero">
+    <small>PREFEITURA MUNICIPAL DE CAMPO GRANDE • SEMADES</small>
+    <h1>Gerência de Agronegócio e Agricultura Familiar (GAF)</h1>
+    <p>
+      O <strong>Portal GAF</strong> é a plataforma digital integrada de inteligência operacional, transparência e gestão da Gerência de Agronegócio e Agricultura Familiar, vinculada à Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável (<strong>SEMADES</strong>). Este painel centraliza indicadores produtivos, acompanhamento de programas governamentais, atendimentos mecanizados, feiras livres, legislações e registros das ações desenvolvidas junto aos produtores rurais e urbanos da Capital.
+    </p>
+  </section>
+
+  <!-- 2. FUNÇÃO DO PAINEL, MISSÃO E OBJETIVOS -->
+  <h2 class="about-section-title">🎯 Propósito, Missão e Objetivos do Painel</h2>
+  <section class="purpose-grid">
+    <article class="info-card">
+      <div class="info-card-header">
+        <div class="module-icon">📊</div>
+        <h2>Função do Painel</h2>
+      </div>
+      <p>
+        Consolidar em um único ambiente acessível os dados cadastrais, relatórios estatísticos, cronogramas logísticos e registros fotográficos da equipe técnica, facilitando a tomada de decisão, a prestação de contas institucional e o acesso rápido às informações da agricultura familiar de Campo Grande.
+      </p>
+    </article>
+
+    <article class="info-card">
+      <div class="info-card-header">
+        <div class="module-icon">🌱</div>
+        <h2>Missão Institucional</h2>
+      </div>
+      <p>
+        Promover o desenvolvimento rural sustentável e o fortalecimento socioeconômico da agricultura familiar, das comunidades quilombolas, dos assentamentos e das hortas urbanas, garantindo assistência técnica, infraestrutura produtiva, acesso a mercados e segurança alimentar e nutricional.
+      </p>
+    </article>
+
+    <article class="info-card">
+      <div class="info-card-header">
+        <div class="module-icon">🚀</div>
+        <h2>Objetivos Estratégicos</h2>
+      </div>
+      <ul>
+        <li>Modernizar o acompanhamento dos programas de compras públicas (PAA Municipal e Quilombola).</li>
+        <li>Monitorar a mecanização agrícola e o apoio logístico às propriedades rurais.</li>
+        <li>Fomentar a comercialização direta em feiras livres e circuitos curtos.</li>
+        <li>Integrar capacitações técnicas e parcerias institucionais no campo e na cidade.</li>
+      </ul>
+    </article>
+  </section>
+
+  <!-- 3. GERÊNCIAS DA SUPERINTENDÊNCIA DE DESENVOLVIMENTO ECONÔMICO -->
+  <h2 class="about-section-title">🏛️ Estrutura de Gerências • Desenvolvimento Econômico (SEMADES)</h2>
+  <section class="gerencias-showcase">
+    <div class="gerencias-showcase-head">
+      <h3>Superintendência de Desenvolvimento Econômico e Unidades Vinculadas</h3>
+      <span class="decree-badge">Decreto n.º 16.330 / 2025</span>
+    </div>
+
+    <div class="gerencias-cards-grid">
+      <div class="gerencia-item featured">
+        <strong>🌾 Gerência de Agronegócio e Agricultura Familiar (GAF)</strong>
+        <span>Coordenação das políticas de fomento rural, agricultura familiar, PAA, patrulha agrícola mecanizada, hortas urbanas e feiras livres.</span>
+      </div>
+
+      <div class="gerencia-item">
+        <strong>🏭 Gerência de Indústria, Comércio e Serviços</strong>
+        <span>Atração de investimentos, incentivos fiscais e extrafiscais (PRODES) e fortalecimento dos polos empresariais de Campo Grande.</span>
+      </div>
+
+      <div class="gerencia-item">
+        <strong>✈️ Gerência de Turismo</strong>
+        <span>Planejamento turístico, promoção de roteiros locais, eventos estratégicos e fomento à cadeia produtiva do turismo sustentável.</span>
+      </div>
+
+      <div class="gerencia-item">
+        <strong>🤝 Gerência de Integração e Parcerias</strong>
+        <span>Articulação institucional com entidades públicas, privadas, conselhos municipais e órgãos de fomento ao desenvolvimento.</span>
+      </div>
+
+      <div class="gerencia-item">
+        <strong>💡 Gerência de Empreendedorismo</strong>
+        <span>Apoio ao micro e pequeno empreendedor, Sala do Empreendedor, incubadoras municipais e desburocratização de negócios.</span>
+      </div>
+
+      <div class="gerencia-item">
+        <strong>🏅 Serviço de Inspeção Municipal (SIM)</strong>
+        <span>Inspeção sanitária e certificação de produtos de origem animal e vegetal, agregando valor e segurança à agroindústria local.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. COMPETÊNCIAS E EIXOS DE ATUAÇÃO DA GAF -->
+  <h2 class="about-section-title">📋 Competências e Linhas de Ação da GAF</h2>
+  <section class="competencias-grid">
+    <div class="comp-card">
+      <div class="module-icon">📦</div>
+      <div>
+        <h3>Programa de Aquisição de Alimentos (PAA)</h3>
+        <p>Execução operacional, cadastro de agricultores familiares, controle de entregas, romaneios e notas fiscais nas modalidades Municipal e Quilombola, abastecendo entidades socioassistenciais.</p>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="module-icon">🚜</div>
+      <div>
+        <h3>Patrulha Agrícola Mecanizada</h3>
+        <p>Planejamento e execução de serviços de gradeação, subsolagem e levantamento de canteiros mecanizados com tratores e implementos agrícolas nas comunidades rurais e cinturão verde.</p>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="module-icon">🥬</div>
+      <div>
+        <h3>Hortas Urbanas e Entrega de Mudas</h3>
+        <p>Implantação, revitalização e acompanhamento técnico de hortas comunitárias, escolares e institucionais, com distribuição de mudas, bandejas e insumos.</p>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="module-icon">🛒</div>
+      <div>
+        <h3>Feiras Livres e Comercialização</h3>
+        <p>Mapeamento, cadastramento de feirantes, organização de espaços e incentivo à comercialização direta da produção hortifrutigranjeira e artesanal nos bairros.</p>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="module-icon">🩺</div>
+      <div>
+        <h3>Mutirão Agro Social e Inclusão Produtiva</h3>
+        <p>Coordenação de ações itinerantes nas comunidades rurais e assentamentos levando serviços de cidadania, orientação técnica, regularização cadastral e saúde.</p>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <div class="module-icon">🎓</div>
+      <div>
+        <h3>Capacitação Rural e Cadastro do Produtor</h3>
+        <p>Gestão do Cadastro Municipal do Produtor Rural, emissão de declarações e promoção de cursos e qualificação técnica em parceria com SENAR, Agraer e instituições de ensino.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CONTATO E LOCALIZAÇÃO -->
+  <h2 class="about-section-title">📍 Contatos e Localização Institucional</h2>
+  <section class="contact-location-grid">
+    <div class="contact-list">
+      <div class="contact-item">
+        <div class="module-icon">🏢</div>
+        <div>
+          <strong>Endereço Institucional (SEMADES)</strong>
+          <span>Av. Afonso Pena, 3297 – Centro (Edifício Marrakesh)<br>Campo Grande – MS • CEP 79002-075</span>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="module-icon">📞</div>
+        <div>
+          <strong>Telefone / Atendimento</strong>
+          <span>(67) 4042-1323 • Ramal 2743</span>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="module-icon">✉️</div>
+        <div>
+          <strong>E-mail Oficial</strong>
+          <a href="mailto:gabinete@semades.campogrande.ms.gov.br">gabinete@semades.campogrande.ms.gov.br</a>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <div class="module-icon">🌐</div>
+        <div>
+          <strong>Portal Oficial da Secretaria</strong>
+          <a href="https://www.campogrande.ms.gov.br/semades/" target="_blank" rel="noopener noreferrer">
+            www.campogrande.ms.gov.br/semades
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-card">
+      <div class="map-card-header">
+        <span>🗺️ Localização • Sede SEMADES (Av. Afonso Pena, 3297)</span>
+        <a href="https://www.google.com/maps/search/?api=1&query=Av.+Afonso+Pena,+3297+-+Centro,+Campo+Grande+-+MS" target="_blank" rel="noopener noreferrer" style="color: var(--yellow); font-size: 11px;">
+          Abrir no Maps ↗
+        </a>
+      </div>
+      <iframe
+        src="https://www.google.com/maps?q=Av.%20Afonso%20Pena%2C%203297%20-%20Centro%2C%20Campo%20Grande%20-%20MS&output=embed"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="strict-origin-when-cross-origin"
+        title="Localização da SEMADES - Av. Afonso Pena, 3297, Campo Grande - MS"
+      ></iframe>
+    </div>
+  </section>
+
+<script>
+  // Sincroniza tema claro/escuro com o Portal GAF
+  function syncTheme() {
+    try {
+      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
+                     window.parent.document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", isDark);
+    } catch (e) {}
+  }
+  syncTheme();
+  window.addEventListener("storage", syncTheme);
+
+  // Ajusta automaticamente a altura do iframe no index.html
+  function notifyHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: height
+    }, "*");
+  }
+
+  window.addEventListener("load", () => {
+    notifyHeight();
+    setTimeout(notifyHeight, 300);
+  });
+  window.addEventListener("resize", notifyHeight);
+</script>
+</body>
+</html>
