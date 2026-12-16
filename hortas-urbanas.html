@@ -63,7 +63,7 @@
                 <i data-lucide="boxes" class="w-6 h-6"></i>
             </div>
             <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Total de Bandejas</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-bandejas">854</div>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-bandejas">894</div>
             <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
                 <span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-md">100%</span>
                 <span>meta do período</span>
@@ -76,7 +76,7 @@
                 <i data-lucide="plant" class="w-6 h-6"></i>
             </div>
             <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Total de Mudas</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-mudas">175.000</div>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-mudas">183.000</div>
             <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
                 <span class="font-medium text-blue-600">200 mudas</span> por bandeja
             </div>
@@ -88,7 +88,7 @@
                 <i data-lucide="truck" class="w-6 h-6"></i>
             </div>
             <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Entregas / Beneficiários</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-entregas">116</div>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-entregas">121</div>
             <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
                 <span class="font-medium text-amber-600">Média ~10.4</span> prod./mês
             </div>
@@ -100,9 +100,9 @@
                 <i data-lucide="calendar-range" class="w-6 h-6"></i>
             </div>
             <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Meses Ativos</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-meses">11</div>
+            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-meses">12</div>
             <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span>Janeiro a Novembro 2026</span>
+                <span>Janeiro a Dezembro 2026</span>
             </div>
         </div>
     </div>
@@ -149,7 +149,7 @@
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeBandejas"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span class="text-base font-extrabold text-slate-800">854</span>
+                            <span class="text-base font-extrabold text-slate-800">894</span>
                             <span class="text-[9px] text-slate-400 font-semibold uppercase">Bandejas</span>
                         </div>
                     </div>
@@ -161,7 +161,7 @@
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeMudas"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span class="text-xs font-extrabold text-slate-800">175K</span>
+                            <span class="text-xs font-extrabold text-slate-800">183K</span>
                             <span class="text-[9px] text-slate-400 font-semibold uppercase">Mudas</span>
                         </div>
                     </div>
@@ -173,7 +173,7 @@
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeEntregas"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span class="text-base font-extrabold text-slate-800">116</span>
+                            <span class="text-base font-extrabold text-slate-800">121</span>
                             <span class="text-[9px] text-slate-400 font-semibold uppercase">Entregas</span>
                         </div>
                     </div>
@@ -185,7 +185,7 @@
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeMeses"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                            <span class="text-base font-extrabold text-slate-800">11/12</span>
+                            <span class="text-base font-extrabold text-slate-800">12/12</span>
                             <span class="text-[9px] text-slate-400 font-semibold uppercase">Meses</span>
                         </div>
                     </div>
@@ -205,7 +205,7 @@
                         <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-emerald-600"></i>
                         TOTAL DE BANDEJAS POR PRODUTO
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Volume físico acumulado em bandejas no período (Jan-Ago).</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Volume físico acumulado em bandejas no período (Jan-Dez).</p>
                 </div>
                 <span class="bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-lg">
                     10 Produtos Mapeados
@@ -290,8 +290,8 @@
                 <tfoot>
                     <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200 text-sm">
                         <td class="py-3.5 px-4" colspan="2">TOTAL GERAL</td>
-                        <td class="py-3.5 px-4 text-center text-emerald-600" id="table-total-bandejas">854</td>
-                        <td class="py-3.5 px-4 text-center text-blue-600" id="table-total-mudas">175.000</td>
+                        <td class="py-3.5 px-4 text-center text-emerald-600" id="table-total-bandejas">894</td>
+                        <td class="py-3.5 px-4 text-center text-blue-600" id="table-total-mudas">183.000</td>
                         <td class="py-3.5 px-4 text-center">100,00%</td>
                         <td class="py-3.5 px-4 text-right text-slate-700">76,25 band./mês</td>
                     </tr>
