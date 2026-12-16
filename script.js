@@ -3,7 +3,17 @@
 ===================================== */
 
 const modules = [
-
+  {
+    icon: "🏛️",
+    title: "Sobre a Gerência",
+    description: "Apresentação institucional da GAF/SEMADES, missão, competências, estrutura de gerências e localização.",
+    category: "documentos",
+    url: "#sobre-gerencia",
+    internalReport: true,
+    reportFile: "./sobre-gerencia.html",
+    reportTitle: "Sobre a Gerência • GAF / SEMADES",
+    reportSlug: "sobre-gerencia"
+  },
   {
     icon: "👨‍🌾",
     title: "Produtores Rurais",
