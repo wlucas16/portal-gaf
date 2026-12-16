@@ -15,6 +15,90 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* =====================================
+           CONFIGURAÇÃO DE IMPRESSÃO (A4)
+        ===================================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #0f172a !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            /* Oculta botões de filtro, busca e ação na impressão */
+            .no-print {
+                display: none !important;
+            }
+
+            .max-w-7xl {
+                max-width: 100% !important;
+                padding: 0 !important;
+            }
+
+            /* Compacta cabeçalho e espaçamentos para caber melhor nas páginas */
+            header {
+                padding: 12px 16px !important;
+                margin-bottom: 12px !important;
+                box-shadow: none !important;
+            }
+
+            header h1 {
+                font-size: 18px !important;
+            }
+
+            .grid {
+                gap: 10px !important;
+                margin-bottom: 14px !important;
+            }
+
+            /* Mantém 4 cards na mesma linha na impressão */
+            .print-grid-4 {
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            }
+
+            /* Mantém 2 gráficos lado a lado na impressão */
+            .print-grid-2 {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+
+            /* Evita que um gráfico ou tabela seja cortado ao meio entre páginas */
+            .print-avoid-break {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                box-shadow: none !important;
+                padding: 12px !important;
+            }
+
+            /* Ajusta altura dos gráficos para caberem na folha A4 */
+            .print-chart-box {
+                height: 210px !important;
+            }
+
+            /* Remove rolagem horizontal e ajusta largura do gráfico de produtos */
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+
+            #productsChartContainer {
+                min-width: 100% !important;
+                width: 100% !important;
+            }
+
+            table {
+                font-size: 11px !important;
+            }
+
+            th, td {
+                padding: 6px 8px !important;
+            }
+        } 
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen">
@@ -22,15 +106,7 @@
 <div class="max-w-7xl mx-auto px-4 py-8">
     <!-- CABEÇALHO -->
     <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-indigo-600 font-semibold text-xs sm:text-sm mb-1">
-                <i data-lucide="sprout" class="w-4 h-4"></i>
-                <span>ANÁLISE LONGITUDINAL • PROGRAMA DE AQUISIÇÃO DE ALIMENTOS (PAA 2024–2026)</span>
-            </div>
-            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">EVOLUÇÃO DO PAA (2024 A 2026) POR CRITÉRIOS</h1>
-            <p class="text-slate-500 text-sm mt-1">Comparativo consolidado de produtores, gênero, comunidades, produção física (convencional/orgânico), valores e operação.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 no-print">
             <button data-cycle="all" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
                 Todos (2024–2026)
             </button>
@@ -46,6 +122,10 @@
             <button onclick="exportProductsChart()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm">
                 <i data-lucide="download" class="w-4 h-4"></i>
                 Exportar PNG
+            </button>
+            <button onclick="printReport()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                Imprimir
             </button>
         </div>
     </header>
@@ -672,10 +752,65 @@
 
     function exportProductsChart() {
         if (!productsChartInstance) return;
+
+        const sourceCanvas = productsChartInstance.canvas;
+        const padding = 32;
+        const headerHeight = 64;
+
+        // Cria um canvas temporário com fundo branco e cabeçalho
+        const exportCanvas = document.createElement('canvas');
+        exportCanvas.width = sourceCanvas.width + padding * 2;
+        exportCanvas.height = sourceCanvas.height + headerHeight + padding * 2;
+
+        const ctx = exportCanvas.getContext('2d');
+
+        // 1. Fundo branco sólido
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+
+        // 2. Título e ciclo selecionado no topo da imagem PNG
+        const cycleLabel = activeCycle === 'all'
+            ? 'Todos os Ciclos (2024 a 2026)'
+            : cyclesData[activeCycle].label;
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 20px Inter, Arial, sans-serif';
+        ctx.fillText('EVOLUÇÃO DO PAA — QUANTIDADE POR PRODUTO', padding, padding + 22);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '14px Inter, Arial, sans-serif';
+        ctx.fillText(`Recorte: ${cycleLabel} • Programa de Aquisição de Alimentos (GAF/SEMADES)`, padding, padding + 46);
+
+        // 3. Desenha o gráfico original sobre o fundo branco
+        ctx.drawImage(sourceCanvas, padding, padding + headerHeight);
+
+        // 4. Dispara o download do PNG
         const link = document.createElement('a');
-        link.download = `TCC-PAA-Evolucao-${activeCycle}.png`;
-        link.href = productsChartInstance.toBase64Image();
+        link.download = `PAA-Produtos-${activeCycle}.png`;
+        link.href = exportCanvas.toDataURL('image/png', 1.0);
         link.click();
+    }
+
+    function printReport() {
+        // Ajusta temporariamente o gráfico de produtos para caber na largura A4
+        const container = document.getElementById('productsChartContainer');
+        const prevHeight = container.style.height;
+        const rowsCount = productsChartInstance ? productsChartInstance.data.labels.length : 30;
+        container.style.height = `${Math.max(360, rowsCount * 17)}px`;
+
+        if (productsChartInstance) {
+            productsChartInstance.resize();
+        }
+
+        // Redimensiona todos os gráficos ativos para a largura de impressão
+        Object.values(Chart.instances).forEach(chart => chart.resize());
+
+        setTimeout(() => {
+            window.print();
+            // Restaura a altura original na tela após fechar a janela de impressão
+            container.style.height = prevHeight;
+            Object.values(Chart.instances).forEach(chart => chart.resize());
+        }, 250);
     }
 
     document.querySelectorAll('.cycle-btn').forEach(btn => {
