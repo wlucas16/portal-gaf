@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TCC — Evolução do PAA (2024 a 2026) | Dashboard Consolidado</title>
+    <title>Evolução do PAA (2024 a 2026) | Dashboard Consolidado</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
@@ -107,11 +107,12 @@
     <!-- CABEÇALHO -->
     <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
         <div class="flex flex-wrap items-center gap-2 no-print">
+            <H3>Evolução Gráfico do PAB(Programa Alimenta Brasil)/PAA(Programa de Aquisição de Alimentos)</H3>
             <button data-cycle="all" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
                 Todos (2024–2026)
             </button>
             <button data-cycle="2024" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                CPA / Base 2024
+                PAB / Base 2024
             </button>
             <button data-cycle="2025" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
                 PAA 2025
@@ -223,9 +224,9 @@
         <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
             <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
                 <i data-lucide="trending-up" class="w-5 h-5 text-indigo-600"></i>
-                <span>SÉRIE MENSAL CPA 2024: PAGAMENTOS, ROMANEIOS E NFs</span>
+                <span>SÉRIE MENSAL PAB 2024: PAGAMENTOS, ROMANEIOS E NFs</span>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Detalhamento mensal disponível no relatório CPA 2024 (Jan a Nov).</p>
+            <p class="text-xs text-slate-500 mb-4">Detalhamento mensal disponível no relatório PAB 2024 (Jan a Nov).</p>
             <div class="relative w-full" style="height: 320px;">
                 <canvas id="cpaMonthlyChart"></canvas>
             </div>
@@ -275,7 +276,7 @@
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
                         <th class="py-3 px-5">Critério</th>
-                        <th class="py-3 px-5 text-right">CPA / Base 2024</th>
+                        <th class="py-3 px-5 text-right">PAB / Base 2024</th>
                         <th class="py-3 px-5 text-right">PAA 2025</th>
                         <th class="py-3 px-5 text-right">PAA 2026-27</th>
                         <th class="py-3 px-5">Nota de Consistência</th>
@@ -291,7 +292,7 @@
     // --- BASES PADRONIZADAS POR CICLO ---
     const cyclesData = {
         '2024': {
-            label: 'CPA / Base 2024',
+            label: 'PAB / Base 2024',
             produtoresTotal: 109,
             homens: 72,
             mulheres: 37,
@@ -542,7 +543,7 @@
             type: 'bar',
             plugins: [ChartDataLabels],
             data: {
-                labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
+                labels: ['PAB / Base 2024', 'PAA 2025', 'PAA 2026-27'],
                 datasets: [
                     { label: 'Homens (%)', data: [66.06, 38.75, 21.62], backgroundColor: '#60a5fa' },
                     { label: 'Mulheres (%)', data: [33.94, 61.25, 78.38], backgroundColor: '#f472b6' }
@@ -571,7 +572,7 @@
             type: 'bar',
             plugins: [ChartDataLabels],
             data: {
-                labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
+                labels: ['PAB / Base 2024', 'PAA 2025', 'PAA 2026-27'],
                 datasets: [
                     { label: 'Convencional', data: [t24.conv, t25.conv, t26.conv], backgroundColor: '#2563eb' },
                     { label: 'Orgânico', data: [t24.org, t25.org, t26.org], backgroundColor: '#10b981' }
@@ -595,7 +596,7 @@
             type: 'bar',
             plugins: [ChartDataLabels],
             data: {
-                labels: ['CPA 2024 (Pago Jan–Nov)', 'PAA 2025 (Declarado)', 'PAA 2026-27 (Declarado)'],
+                labels: ['PAB 2024 (Pago Jan–Nov)', 'PAA 2025 (Declarado)', 'PAA 2026-27 (Declarado)'],
                 datasets: [{
                     label: 'Valor (R$)',
                     data: [1299908.95, 505261.51, 499990.76],
