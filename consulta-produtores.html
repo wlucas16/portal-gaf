@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Consulta de Produtores Rurais | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
+<style>
+  body {
+    background: transparent;
+    padding: 4px 2px 36px;
+  }
+
+  /* Cabeçalho / Barra de Ações */
+  .toolbar-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+
+  .toolbar-title h2 {
+    font-size: 17px;
+    color: var(--blue);
+    margin-bottom: 3px;
+  }
+
+  body.dark .toolbar-title h2 {
+    color: #ffffff;
+  }
+
+  .toolbar-title p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: bold;
+    border: 1px solid var(--border);
+    transition: .2s;
+  }
+
+  .btn-csv {
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
+  }
+
+  .btn-csv:hover {
+    background: #166534;
+  }
+
+  .btn-print {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  .btn-print:hover {
+    background: var(--blue-dark);
+  }
+
+  /* Indicadores rápidos */
+  .mini-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .mini-stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mini-stat-card small {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .mini-stat-card strong {
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  /* Filtros da Tabela */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .filters-bar input,
+  .filters-bar select {
+    height: 38px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .filters-bar input {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .filters-bar select {
+    min-width: 200px;
+  }
+
+  /* Tabela */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .print-only-header {
+    display: none;
+  }
+
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+  }
+
+  thead {
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  thead th {
+    padding: 12px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .15s;
+  }
+
+  tbody tr:hover {
+    background: var(--blue-light);
+  }
+
+  tbody td {
+    padding: 11px 14px;
+    color: var(--text);
+    vertical-align: middle;
+  }
+
+  .badge-comm {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: bold;
+    background: rgba(255, 204, 0, 0.22);
+    color: var(--blue);
+  }
+
+  body.dark .badge-comm {
+    color: var(--yellow);
+  }
+
+  .empty-state {
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  @media (max-width: 760px) {
+    .mini-stats {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* =====================================
+     IMPRESSÃO FOCADA NA TABELA
+  ===================================== */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0 !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .table-card {
+      border: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    .print-only-header {
+      display: block !important;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #283587;
+    }
+
+    .print-only-header h1 {
+      font-size: 16px;
+      color: #283587;
+      margin-bottom: 2px;
+    }
+
+    .print-only-header p {
+      font-size: 11px;
+      color: #475569;
+    }
+
+    .table-responsive {
+      overflow: visible !important;
+    }
+
+    table {
+      font-size: 10px !important;
+    }
+
+    thead {
+      background: #283587 !important;
+      color: #ffffff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    thead th, tbody td {
+      padding: 6px 8px !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    thead th {
+      color: #ffffff !important;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR COM EXPORTAR CSV E IMPRIMIR -->
+  <div class="toolbar-box no-print">
+    <div class="toolbar-title">
+      <h2>Relação Geral de Produtores Rurais (Consulta e Exportação)</h2>
+      <p>Base sincronizada com o cadastro oficial da Gerência de Agronegócio e Agricultura Familiar (GAF).</p>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" id="btnExportCsv" class="btn-action btn-csv">
+        📥 Exportar CSV
+      </button>
+      <button type="button" id="btnPrintTable" class="btn-action btn-print">
+        🖨️ Imprimir Tabela
+      </button>
+    </div>
+  </div>
+
+  <!-- RESUMO NUMÉRICO -->
+  <div class="mini-stats no-print">
+    <div class="mini-stat-card">
+      <div>
+        <small>Total Cadastrado</small>
+        <strong id="statTotal">0</strong>
+      </div>
+      <span class="module-icon">👨‍🌾</span>
+    </div>
+
+    <div class="mini-stat-card">
+      <div>
+        <small>Exibidos no Filtro</small>
+        <strong id="statFiltered">0</strong>
+      </div>
+      <span class="module-icon">📋</span>
+    </div>
+
+    <div class="mini-stat-card">
+      <div>
+        <small>Comunidades / Regiões</small>
+        <strong id="statCommunities">0</strong>
+      </div>
+      <span class="module-icon">📍</span>
+    </div>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="filters-bar no-print">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="Pesquisar por nome, comunidade, produto, telefone ou documento..."
+      aria-label="Pesquisar produtores"
+    >
+
+    <select id="communityFilter" aria-label="Filtrar por comunidade">
+      <option value="">Todas as comunidades</option>
+    </select>
+  </div>
+
+  <!-- TABELA DE PRODUTORES -->
+  <div class="table-card">
+    <div class="print-only-header">
+      <h1>PORTAL GAF • RELAÇÃO DE PRODUTORES RURAIS CADASTRADOS</h1>
+      <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
+    </div>
+
+    <div class="table-responsive">
+      <table id="producersTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nome do Produtor(a)</th>
+            <th>Comunidade / Região</th>
+            <th>Propriedade / Lote</th>
+            <th>Telefone / Contato</th>
+            <th>Principais Produtos / Atividade</th>
+            <th>CAF / DAP</th>
+          </tr>
+        </thead>
+        <tbody id="producersTbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+  const STORAGE_KEY = "gaf_produtores_rurais_v1";
+  let allProducers = [];
+  let filteredProducers = [];
+
+  /* =========================================================
+     1. SINCRONIZAÇÃO DE TEMA E ALTURA COM O INDEX.HTML
+  ========================================================= */
+  function syncTheme() {
+    try {
+      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
+                     window.parent.document.body.classList.contains("dark");
+      document.body.classList.toggle("dark", isDark);
+    } catch (e) {}
+  }
+  syncTheme();
+  window.addEventListener("storage", syncTheme);
+
+  function notifyParentHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    window.parent.postMessage({
+      type: "gaf-embedded-report-height",
+      height: height
+    }, "*");
+  }
+
+  /* =========================================================
+     2. CARREGAMENTO DA MESMA BASE DO PRODUTORES.HTML
+  ========================================================= */
+  function normalizeProducer(p, index) {
+    return {
+      id: p.id || index + 1,
+      nome: p.nome || p.name || p.produtor || "-",
+      comunidade: p.comunidade || p.regiao || p.assentamento || p.localidade || "Não informada",
+      propriedade: p.propriedade || p.chacara || p.lote || p.endereco || "-",
+      telefone: p.telefone || p.celular || p.contato || "-",
+      produtos: Array.isArray(p.produtos)
+        ? p.produtos.join(", ")
+        : (p.produtos || p.atividade || p.producao || p.culturas || "-"),
+      documento: p.caf || p.dap || p.cpf || p.documento || "-"
+    };
+  }
+
+  async function loadProducersData() {
+    // 1. Tenta ler diretamente do localStorage compartilhado com produtores.html
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          allProducers = parsed.map(normalizeProducer);
+          initPageData();
+          return;
+        }
+      }
+    } catch (e) {}
+
+    // 2. Fallback: caso ainda não tenha sido aberto, extrai o array inicial de ./produtores.html
+    try {
+      const res = await fetch("./produtores.html", { cache: "no-cache" });
+      if (res.ok) {
+        const html = await res.text();
+        const match = html.match(/(?:const|let|var)\s+(?:initialProducers|produtoresIniciais|defaultProducers|produtores)\s*=\s*(\[[\s\S]*?\]);/);
+        if (match && match[1]) {
+          const extracted = Function(`"use strict"; return (${match[1]});`)();
+          if (Array.isArray(extracted)) {
+            allProducers = extracted.map(normalizeProducer);
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Não foi possível carregar dados iniciais de produtores.html:", err);
+    }
+
+    initPageData();
+  }
+
+  function initPageData() {
+    // Ordena alfabeticamente por nome
+    allProducers.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+    // Popula filtro de comunidades
+    const select = document.getElementById("communityFilter");
+    const communities = [...new Set(allProducers.map(p => p.comunidade).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+    select.innerHTML = `<option value="">Todas as comunidades (${communities.length})</option>` +
+      communities.map(c => `<option value="${c}">${c}</option>`).join("");
+
+    document.getElementById("statTotal").textContent = allProducers.length;
+    document.getElementById("statCommunities").textContent = communities.length;
+
+    applyFilters();
+  }
+
+  /* =========================================================
+     3. FILTROS E RENDERIZAÇÃO DA TABELA
+  ========================================================= */
+  function applyFilters() {
+    const query = document.getElementById("searchInput").value.toLocaleLowerCase("pt-BR").trim();
+    const comm = document.getElementById("communityFilter").value;
+
+    filteredProducers = allProducers.filter(p => {
+      const matchComm = !comm || p.comunidade === comm;
+      const matchText = !query ||
+        p.nome.toLocaleLowerCase("pt-BR").includes(query) ||
+        p.comunidade.toLocaleLowerCase("pt-BR").includes(query) ||
+        p.propriedade.toLocaleLowerCase("pt-BR").includes(query) ||
+        p.telefone.toLocaleLowerCase("pt-BR").includes(query) ||
+        p.produtos.toLocaleLowerCase("pt-BR").includes(query) ||
+        p.documento.toLocaleLowerCase("pt-BR").includes(query);
+      return matchComm && matchText;
+    });
+
+    document.getElementById("statFiltered").textContent = filteredProducers.length;
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById("producersTbody");
+    tbody.replaceChildren();
+
+    if (filteredProducers.length === 0) {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td colspan="7" class="empty-state">Nenhum produtor encontrado com os filtros informados.</td>`;
+      tbody.appendChild(tr);
+      notifyParentHeight();
+      return;
+    }
+
+    filteredProducers.forEach((p, idx) => {
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td><strong>${idx + 1}</strong></td>
+        <td><strong>${escapeHtml(p.nome)}</strong></td>
+        <td><span class="badge-comm">${escapeHtml(p.comunidade)}</span></td>
+        <td>${escapeHtml(p.propriedade)}</td>
+        <td style="white-space:nowrap;">${escapeHtml(p.telefone)}</td>
+        <td>${escapeHtml(p.produtos)}</td>
+        <td style="white-space:nowrap;">${escapeHtml(p.documento)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    notifyParentHeight();
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text ?? "";
+    return div.innerHTML;
+  }
+
+  /* =========================================================
+     4. EXPORTAR CSV E IMPRIMIR TABELA
+  ========================================================= */
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    if (!filteredProducers.length) return;
+
+    const headers = [
+      "Nº",
+      "Nome do Produtor",
+      "Comunidade / Região",
+      "Propriedade / Lote",
+      "Telefone / Contato",
+      "Produtos / Atividade",
+      "CAF / DAP"
+    ];
+
+    const escapeCsv = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+    const lines = [
+      headers.map(escapeCsv).join(";"),
+      ...filteredProducers.map((p, i) => [
+        i + 1,
+        p.nome,
+        p.comunidade,
+        p.propriedade,
+        p.telefone,
+        p.produtos,
+        p.documento
+      ].map(escapeCsv).join(";"))
+    ];
+
+    // BOM UTF-8 (\uFEFF) garante acentuação correta ao abrir direto no Excel
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    const today = new Date().toISOString().slice(0, 10);
+
+    link.href = url;
+    link.download = `produtores-rurais-gaf-${today}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btnPrintTable").addEventListener("click", () => {
+    const now = new Date().toLocaleString("pt-BR");
+    document.getElementById("printMeta").textContent =
+      `Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Total exibido: ${filteredProducers.length} produtor(es) • Emitido em ${now}`;
+    window.print();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", applyFilters);
+  document.getElementById("communityFilter").addEventListener("change", applyFilters);
+
+  // Atualiza automaticamente se a base for alterada em outra aba
+  window.addEventListener("storage", e => {
+    if (e.key === STORAGE_KEY) loadProducersData();
+  });
+
+  window.addEventListener("load", notifyParentHeight);
+  window.addEventListener("resize", notifyParentHeight);
+
+  loadProducersData();
+</script>
+</body>
+</html>
