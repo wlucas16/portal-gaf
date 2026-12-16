@@ -11,24 +11,25 @@
         { mes: "Setembro", beneficiarios: 10, bandejas: 100, mudas: 16000 },
         { mes: "Outubro", beneficiarios: 14, bandejas: 80, mudas: 16000 },
         { mes: "Novembro", beneficiarios: 9, bandejas: 80, mudas: 16000 },
+        { mes: "Dezembro", beneficiarios: 5, bandejas: 40, mudas: 8000 }
         //{ mes: "Dezembro", beneficiarios: 0, bandejas: 0, mudas: 0 }
     ];
 
     const productsData = [
-        { nome: "Alface Crespa", bandejas: 117, mensal: [13, 12, 14, 14, 16, 16, 23, 18,18,18,12], cor: "#10b981" },
-        { nome: "Cebolinha", bandejas: 86, mensal: [8,11,9,13,11,13,7,14,7,14,7], cor: "#059669" },
-        { nome: "Salsa", bandejas: 83, mensal: [8,9,8,11,9,11,11,11,11,11,8], cor: "#047857" },
-        { nome: "Alface Americana", bandejas: 81, mensal: [6,7,8,9,11,13,20,8,15,8,15], cor: "#3b82f6" },
-        { nome: "Coentro", bandejas: 75, mensal: [9,8,10,9,10,9,9,13,9,13,8], cor: "#065f46" },
-        { nome: "Couve", bandejas: 56, mensal: [5, 6, 6, 6, 10, 8, 10, 8,8], cor: "#15803d" },
-        { nome: "Rúcula", bandejas: 52, mensal: [4,6,5,7,6,5,8,8,8,8,5], cor: "#166534" },
-        { nome: "Almeirão", bandejas: 34, mensal: [4,3,5,3,5,3,7,5,7,5,3], cor: "#84cc16" },
-        { nome: "Alface Lisa", bandejas: 16, mensal: [0,0,0,0,0,2,2,0,3,0], cor: "#60a5fa" },
-        { nome: "Alface Roxa", bandejas: 10, mensal: [0,0,0,0,0,1,0,0,0,0,0], cor: "#a855f7" }
+        { nome: "Alface Crespa", bandejas: 117, mensal: [13, 12, 14, 14, 16, 16, 23, 18,18,18,12,8], cor: "#10b981" },
+        { nome: "Cebolinha", bandejas: 86, mensal: [8,11,9,13,11,13,7,14,7,14,7,5], cor: "#059669" },
+        { nome: "Salsa", bandejas: 83, mensal: [8,9,8,11,9,11,11,11,11,11,8,4], cor: "#047857" },
+        { nome: "Alface Americana", bandejas: 81, mensal: [6,7,8,9,11,13,20,8,15,8,15,6], cor: "#3b82f6" },
+        { nome: "Coentro", bandejas: 75, mensal: [9,8,10,9,10,9,9,13,9,13,8,6], cor: "#065f46" },
+        { nome: "Couve", bandejas: 56, mensal: [5, 6, 6, 6, 10, 8, 10, 8,8,4], cor: "#15803d" },
+        { nome: "Rúcula", bandejas: 52, mensal: [4,6,5,7,6,5,8,8,8,8,5,4], cor: "#166534" },
+        { nome: "Almeirão", bandejas: 34, mensal: [4,3,5,3,5,3,7,5,7,5,3,3], cor: "#84cc16" },
+        { nome: "Alface Lisa", bandejas: 16, mensal: [0,0,0,0,0,2,2,0,3,0,0], cor: "#60a5fa" },
+        { nome: "Alface Roxa", bandejas: 10, mensal: [0,0,0,0,0,1,0,0,0,0,0,0], cor: "#a855f7" }
     ];
 
-    const totalBandejasGeral = 854;
-    const totalMudasGeral = 175000;
+    const totalBandejasGeral = 894;
+    const totalMudasGeral = 183000;
 
     // Helper Number Formatter (PT-BR)
     function formatBR(val, decimals = 0) {
