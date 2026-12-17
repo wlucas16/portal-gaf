@@ -3,447 +3,159 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Produtores Rurais | Portal GAF</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<title>Produtores Rurais Geral (Dez/2026) | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
 <style>
-  :root {
-    --blue: #283587;
-    --blue-dark: #1c2869;
-    --blue-light: #e9ecf9;
-    --yellow: #ffcc00;
-    --green: #16a34a;
-    --green-bg: #dcfce7;
-    --amber: #d97706;
-    --amber-bg: #fef3c7;
-    --red: #dc2626;
-    --red-bg: #fee2e2;
-    --bg: #f8fafc;
-    --surface: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --shadow: 0 4px 16px rgba(40, 53, 135, 0.06);
-  }
-
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
   body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    padding: 24px;
-    line-height: 1.5;
+    background: transparent;
+    padding: 4px 2px 36px;
   }
 
-  body.auth-locked {
-    overflow: hidden;
+  /* Barra Superior */
+  .toolbar-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
   }
 
-  .container {
-    max-width: 1480px;
-    margin: 0 auto;
-    transition: filter 0.25s ease;
+  .toolbar-title h2 {
+    font-size: 17px;
+    color: var(--blue);
+    margin-bottom: 3px;
   }
 
-  body.auth-locked .container {
-    filter: blur(6px);
-    pointer-events: none;
-    user-select: none;
+  body.dark .toolbar-title h2 {
+    color: #ffffff;
   }
 
-  /* MODAL BLOQUEIO INICIAL (ACESSO BLOQUEADO - SOMENTE ADMINISTRADOR) */
-  .auth-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.72);
-    backdrop-filter: blur(5px);
-    z-index: 9999;
+  .toolbar-title p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .toolbar-actions {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
   }
 
-  .auth-modal-backdrop.hidden {
-    display: none;
-  }
-
-  .auth-modal {
-    width: 100%;
-    max-width: 420px;
-    background: var(--surface);
-    border-radius: 16px;
-    border-top: 5px solid var(--blue);
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
-    overflow: hidden;
-    animation: modalFadeIn 0.2s ease-out;
-  }
-
-  @keyframes modalFadeIn {
-    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-
-  .auth-modal-header {
-    background: linear-gradient(120deg, var(--blue), var(--blue-dark));
-    color: #fff;
-    padding: 22px 24px;
-    border-bottom: 3px solid var(--yellow);
-  }
-
-  .auth-badge {
+  .btn-action {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    background: rgba(255, 204, 0, 0.2);
-    color: var(--yellow);
-    border: 1px solid rgba(255, 204, 0, 0.45);
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 0.6px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-  }
-
-  .auth-modal-header h3 {
-    font-size: 20px;
-    margin-bottom: 4px;
-  }
-
-  .auth-modal-header p {
-    font-size: 12.5px;
-    opacity: 0.9;
-  }
-
-  .auth-modal-body {
-    padding: 22px 24px;
-  }
-
-  .auth-field {
-    margin-bottom: 14px;
-  }
-
-  .auth-field label {
-    display: block;
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--blue-dark);
-    margin-bottom: 6px;
-  }
-
-  .auth-field input {
-    width: 100%;
-    height: 40px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13.5px;
-    color: var(--text);
-    background: var(--bg);
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s;
-  }
-
-  .auth-field input:focus {
-    border-color: var(--blue);
-    background: #fff;
-    box-shadow: 0 0 0 3px rgba(40, 53, 135, 0.12);
-  }
-
-  .auth-error {
-    display: none;
-    background: var(--red-bg);
-    color: var(--red);
-    border: 1px solid #fca5a5;
-    border-radius: 8px;
-    padding: 9px 12px;
-    font-size: 12px;
-    font-weight: bold;
-    margin-bottom: 14px;
-  }
-
-  .auth-error.visible {
-    display: block;
-  }
-
-  .auth-submit-btn {
-    width: 100%;
-    height: 42px;
-    border: none;
+    gap: 7px;
+    padding: 10px 16px;
     border-radius: 9px;
-    background: var(--blue);
-    color: #fff;
-    font-size: 13.5px;
+    font-size: 12.5px;
     font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: background 0.2s;
+    border: 1px solid var(--border);
+    transition: .2s;
   }
 
-  .auth-submit-btn:hover {
+  .btn-csv {
+    background: #15803d;
+    border-color: #15803d;
+    color: #ffffff;
+  }
+
+  .btn-csv:hover {
+    background: #166534;
+  }
+
+  .btn-print {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  .btn-print:hover {
     background: var(--blue-dark);
   }
 
-  .auth-hint {
-    margin-top: 12px;
-    font-size: 11.5px;
-    color: var(--muted);
-    text-align: center;
-  }
-
-  /* CABEÇALHO DO PAINEL */
-  .header-banner {
-    background: linear-gradient(115deg, var(--blue), #394da5);
-    color: #fff;
-    padding: 28px 32px;
-    border-radius: 14px;
-    border-bottom: 4px solid var(--yellow);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .header-banner small {
-    font-size: 11px;
-    letter-spacing: 1px;
-    opacity: 0.85;
-    display: block;
-    margin-bottom: 6px;
-  }
-
-  .header-banner h2 {
-    font-size: clamp(20px, 2.5vw, 26px);
-  }
-
-  .header-banner p {
-    font-size: 13px;
-    opacity: 0.9;
-    margin-top: 4px;
-  }
-
-  .header-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-
-  .admin-status-pill {
-    background: rgba(22, 163, 74, 0.2);
-    color: #dcfce7;
-    border: 1px solid rgba(134, 239, 172, 0.45);
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: bold;
-  }
-
-  .btn {
-    border: none;
-    border-radius: 9px;
-    padding: 10px 16px;
-    font-size: 13px;
-    font-weight: bold;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: 0.2s;
-  }
-
-  .btn-outline {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-  }
-
-  .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.24);
-  }
-
-  .btn-yellow {
-    background: var(--yellow);
-    color: var(--blue-dark);
-  }
-
-  .btn-yellow:hover {
-    background: #eab308;
-  }
-
-  /* CARDS KPI */
-  .kpi-grid {
+  /* Cards de Indicadores */
+  .mini-stats {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-  }
-
-  .kpi-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-  }
-
-  .kpi-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(255, 204, 0, 0.2);
-    display: grid;
-    place-items: center;
-    font-size: 20px;
-  }
-
-  .kpi-badge {
-    font-size: 10px;
-    font-weight: bold;
-    color: var(--muted);
-    letter-spacing: 0.8px;
-  }
-
-  .kpi-card h3 {
-    font-size: 28px;
-    color: var(--blue);
-    margin-bottom: 4px;
-  }
-
-  .kpi-card p {
-    font-size: 12px;
-    color: var(--muted);
-  }
-
-  /* GRÁFICOS CHART.JS */
-  .charts-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr 1fr;
-    gap: 16px;
-    margin-bottom: 24px;
-  }
-
-  .chart-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .chart-card h4 {
-    font-size: 14px;
-    color: var(--blue);
-    margin-bottom: 4px;
-  }
-
-  .chart-card span {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 14px;
-  }
-
-  .chart-wrapper {
-    position: relative;
-    height: 230px;
-    width: 100%;
-  }
-
-  /* FILTROS E TABELA */
-  .table-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px;
-    box-shadow: var(--shadow);
-  }
-
-  .table-locked-box {
-    border: 1px dashed #cbd5e1;
-    background: #f8fafc;
-    border-radius: 12px;
-    padding: 36px 20px;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .table-locked-box.hidden {
-    display: none;
-  }
-
-  .table-unlocked-content.hidden {
-    display: none;
-  }
-
-  .table-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
     margin-bottom: 18px;
   }
 
-  .filters-group {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    flex: 1;
-  }
-
-  .control-input,
-  .control-select {
-    height: 38px;
-    padding: 0 12px;
+  .mini-stat-card {
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text);
-    background: var(--bg);
-    outline: none;
+    border-radius: 12px;
+    padding: 15px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
   }
 
-  .control-input {
-    min-width: 240px;
-    flex: 1;
-    max-width: 340px;
-  }
-
-  .control-input:focus,
-  .control-select:focus {
-    border-color: var(--blue);
-  }
-
-  .lgpd-notice {
+  .mini-stat-card small {
+    display: block;
     font-size: 11px;
     color: var(--muted);
-    background: var(--blue-light);
-    padding: 6px 12px;
-    border-radius: 6px;
-    border-left: 3px solid var(--blue);
+    margin-bottom: 4px;
+  }
+
+  .mini-stat-card strong {
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  /* Barra de Filtros */
+  .filters-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .filters-bar input,
+  .filters-bar select {
+    height: 38px;
+    padding: 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 12.5px;
+  }
+
+  .filters-bar input {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .filters-bar select {
+    min-width: 175px;
+  }
+
+  /* Tabela */
+  .table-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  .print-only-header {
+    display: none;
   }
 
   .table-responsive {
@@ -454,281 +166,280 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: 12px;
     text-align: left;
   }
 
+  thead {
+    background: var(--blue);
+    color: #ffffff;
+  }
+
   thead th {
-    background: var(--blue-light);
-    color: var(--blue-dark);
-    font-weight: bold;
-    padding: 12px 14px;
-    border-bottom: 2px solid var(--border);
+    padding: 12px 12px;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
     white-space: nowrap;
   }
 
-  tbody td {
-    padding: 12px 14px;
+  tbody tr {
     border-bottom: 1px solid var(--border);
-    vertical-align: middle;
+    transition: background .15s;
   }
 
   tbody tr:hover {
-    background: #f1f5f9;
+    background: var(--blue-light);
   }
 
-  .cpf-masked {
-    font-family: monospace;
-    color: var(--muted);
-    background: #f1f5f9;
-    padding: 3px 8px;
-    border-radius: 5px;
-    font-size: 12px;
-    letter-spacing: 0.5px;
-    user-select: none;
+  tbody td {
+    padding: 10px 12px;
+    color: var(--text);
+    vertical-align: middle;
   }
 
-  .badge {
+  .badge-regiao {
     display: inline-block;
-    padding: 4px 10px;
-    border-radius: 20px;
-    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 14px;
+    font-size: 10.5px;
     font-weight: bold;
+    background: rgba(255, 204, 0, 0.24);
+    color: var(--blue);
     white-space: nowrap;
   }
 
-  .badge-caf-sim {
-    background: var(--green-bg);
-    color: var(--green);
+  body.dark .badge-regiao {
+    color: var(--yellow);
   }
 
-  .badge-caf-nao {
-    background: var(--amber-bg);
-    color: var(--amber);
+  .badge-sim {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    font-weight: bold;
+    background: #dcfce7;
+    color: #166534;
   }
 
-  .badge-patrulha-sim {
-    background: var(--blue-light);
-    color: var(--blue);
-  }
-
-  .badge-patrulha-nao {
-    background: #f1f5f9;
+  .badge-nao {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 10.5px;
+    background: var(--bg);
     color: var(--muted);
+    border: 1px solid var(--border);
   }
 
-  .address-wrap {
-    display: inline-flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
+  .sub-info {
+    display: block;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 2px;
   }
 
-  .maps-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: var(--blue-light);
-    color: var(--blue);
-    font-size: 11px;
-    font-weight: bold;
-    text-decoration: none;
-    white-space: nowrap;
-    transition: 0.15s;
-  }
-
-  .maps-link:hover {
-    background: var(--blue);
-    color: #fff;
+  .empty-state {
+    padding: 32px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
   }
 
   @media (max-width: 1024px) {
-    .kpi-grid {
+    .mini-stats {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .charts-grid {
-      grid-template-columns: 1fr;
     }
   }
 
   @media (max-width: 600px) {
-    body {
-      padding: 14px;
-    }
-    .kpi-grid {
+    .mini-stats {
       grid-template-columns: 1fr;
+    }
+  }
+
+  /* =====================================
+     IMPRESSÃO FOCADA NA TABELA (A4 PAISAGEM)
+  ===================================== */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
+    body {
+      background: #ffffff !important;
+      color: #000000 !important;
+      padding: 0 !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .table-card {
+      border: 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+    }
+
+    .print-only-header {
+      display: block !important;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #283587;
+    }
+
+    .print-only-header h1 {
+      font-size: 15px;
+      color: #283587;
+      margin-bottom: 2px;
+    }
+
+    .print-only-header p {
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    .table-responsive {
+      overflow: visible !important;
+    }
+
+    table {
+      font-size: 9.5px !important;
+    }
+
+    thead {
+      background: #283587 !important;
+      color: #ffffff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    thead th, tbody td {
+      padding: 5px 6px !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    thead th {
+      color: #ffffff !important;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
   }
 </style>
 </head>
-<body class="auth-locked">
+<body>
 
-<!-- JANELA INICIAL DE BLOQUEIO: ACESSO BLOQUEADO, SOMENTE ADMINISTRADOR -->
-<div class="auth-modal-backdrop" id="authModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-  <div class="auth-modal">
-    <div class="auth-modal-header">
-      <div class="auth-badge">🔒 Acesso Bloqueado • Somente Administrador</div>
-      <h3 id="authModalTitle">Autenticação do Administrador</h3>
-      <p>Informe o login e a senha para desbloquear a visualização da página e da tabela de produtores.</p>
+  <!-- BARRA SUPERIOR -->
+  <div class="toolbar-box no-print">
+    <div class="toolbar-title">
+      <h2>Cadastro Geral de Produtores Rurais • Base Dezembro/2026</h2>
+      <p>Consulta consolidada da Gerência de Agronegócio e Agricultura Familiar (GAF/SEMADES).</p>
     </div>
-    <form class="auth-modal-body" id="adminLoginForm">
-      <div class="auth-field">
-        <label for="adminLogin">Login do Administrador</label>
-        <input type="text" id="adminLogin" name="adminLogin" placeholder="Digite o login" autocomplete="username" required>
-      </div>
-      <div class="auth-field">
-        <label for="adminPassword">Senha</label>
-        <input type="password" id="adminPassword" name="adminPassword" placeholder="Digite a senha" autocomplete="current-password" required>
-      </div>
-      <div class="auth-error" id="authErrorMsg">Login ou senha inválidos. Acesso restrito ao administrador.</div>
-      <button type="submit" class="auth-submit-btn">🔓 Desbloquear Página e Tabela</button>
-      <div class="auth-hint">Após autenticar, os gráficos ficam visíveis e a tabela inferior é liberada.</div>
-    </form>
-  </div>
-</div>
 
-<div class="container" id="mainPageContent">
-
-  <!-- CABEÇALHO -->
-  <div class="header-banner">
-    <div>
-      <small>SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</small>
-      <h2>Cadastro de Produtores Rurais</h2>
-      <p>Organizado por Status CAF, Localidade, Endereço, Contato e Atendimento da Patrulha Mecanizada</p>
-    </div>
-    <div class="header-actions">
-      <span class="admin-status-pill" id="adminStatusBadge">🔒 Bloqueado</span>
-      <button type="button" class="btn btn-yellow" id="btnOpenUnlockTable">🔓 Desbloquear Tabela</button>
-      <button type="button" class="btn btn-outline" id="btnExportCsv">📥 Exportar CSV</button>
-      <button type="button" class="btn btn-outline" id="btnLockAgain">🔒 Bloquear</button>
+    <div class="toolbar-actions">
+      <button type="button" id="btnExportCsv" class="btn-action btn-csv">
+        📥 Exportar CSV
+      </button>
+      <button type="button" id="btnPrintTable" class="btn-action btn-print">
+        🖨️ Imprimir Tabela
+      </button>
     </div>
   </div>
 
-  <!-- INDICADORES -->
-  <div class="kpi-grid">
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <span class="kpi-icon">👨‍🌾</span>
-        <span class="kpi-badge">GERAL</span>
+  <!-- INDICADORES DO CADASTRO -->
+  <div class="mini-stats no-print">
+    <div class="mini-stat-card">
+      <div>
+        <small>Total de Cadastros</small>
+        <strong id="statTotal">0</strong>
       </div>
-      <h3 id="kpiTotal">47</h3>
-      <p>Total de produtores cadastrados</p>
+      <span class="module-icon">👨‍🌾</span>
     </div>
 
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <span class="kpi-icon">✅</span>
-        <span class="kpi-badge">REGULARIDADE</span>
+    <div class="mini-stat-card">
+      <div>
+        <small>Exibidos no Filtro</small>
+        <strong id="statFiltered">0</strong>
       </div>
-      <h3 id="kpiComCaf">20</h3>
-      <p>Produtores com CAF ativo</p>
+      <span class="module-icon">📋</span>
     </div>
 
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <span class="kpi-icon">📄</span>
-        <span class="kpi-badge">PENDÊNCIA</span>
+    <div class="mini-stat-card">
+      <div>
+        <small>Pessoas Trab./Benef.</small>
+        <strong id="statPessoas">0</strong>
       </div>
-      <h3 id="kpiSemCaf">27</h3>
-      <p>Produtores sem CAF</p>
+      <span class="module-icon">👥</span>
     </div>
 
-    <div class="kpi-card">
-      <div class="kpi-top">
-        <span class="kpi-icon">🚜</span>
-        <span class="kpi-badge">ATENDIMENTO</span>
+    <div class="mini-stat-card">
+      <div>
+        <small>Agro Forte e Sustentável</small>
+        <strong id="statAgroForte">0</strong>
       </div>
-      <h3 id="kpiPatrulha">20</h3>
-      <p>Atendidos pela Patrulha Mecanizada</p>
+      <span class="module-icon">🌱</span>
     </div>
   </div>
 
-  <!-- GRÁFICOS CHART.JS (VISÍVEIS APÓS DESBLOQUEAR A PÁGINA) -->
-  <div class="charts-grid" id="chartsSection">
-    <div class="chart-card">
-      <h4>Produtores por Região / Localidade</h4>
-      <span>Distribuição geográfica dos cadastros em Campo Grande - MS</span>
-      <div class="chart-wrapper">
-        <canvas id="chartLocalidade"></canvas>
-      </div>
+  <!-- FILTROS -->
+  <div class="filters-bar no-print">
+    <input
+      type="search"
+      id="searchInput"
+      placeholder="Pesquisar por cadastro, nome, denominação, endereço, produção ou telefone..."
+      aria-label="Pesquisar produtores"
+    >
+
+    <select id="regiaoFilter" aria-label="Filtrar por região">
+      <option value="">Todas as regiões</option>
+    </select>
+
+    <select id="denominacaoFilter" aria-label="Filtrar por denominação">
+      <option value="">Todas as denominações</option>
+    </select>
+
+    <select id="programaFilter" aria-label="Filtrar por programa">
+      <option value="">Todos os programas</option>
+      <option value="agroForte">Agro Forte e Sustentável (Sim)</option>
+      <option value="agriUrbana">Agricultura Urbana (Sim)</option>
+    </select>
+  </div>
+
+  <!-- TABELA -->
+  <div class="table-card">
+    <div class="print-only-header">
+      <h1>PORTAL GAF • CADASTRO GERAL DE PRODUTORES RURAIS (DEZ/2026)</h1>
+      <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
     </div>
 
-    <div class="chart-card">
-      <h4>Situação do CAF</h4>
-      <span>Proporção Com CAF x Sem CAF</span>
-      <div class="chart-wrapper">
-        <canvas id="chartCaf"></canvas>
-      </div>
-    </div>
-
-    <div class="chart-card">
-      <h4>Patrulha Mecanizada</h4>
-      <span>Produtores atendidos x não atendidos</span>
-      <div class="chart-wrapper">
-        <canvas id="chartPatrulha"></canvas>
-      </div>
+    <div class="table-responsive">
+      <table id="producersTable">
+        <thead>
+          <tr>
+            <th>Nº</th>
+            <th>Data Cad.</th>
+            <th>Produtor / Instituição</th>
+            <th>Região</th>
+            <th>Denominação / Endereço</th>
+            <th>Produção Predominante</th>
+            <th>Área</th>
+            <th>Pessoas</th>
+            <th>Telefone</th>
+            <th>Agro Forte</th>
+          </tr>
+        </thead>
+        <tbody id="producersTbody"></tbody>
+      </table>
     </div>
   </div>
 
-  <!-- TABELA DE PRODUTORES (SOMENTE COM SENHA) -->
-  <div class="table-section" id="tableSection">
-    <div class="table-locked-box" id="tableLockedBox">
-      <div style="font-size: 28px;">🔐</div>
-      <h4 style="color: var(--blue-dark); font-size: 16px;">Tabela de Produtores Restrita ao Administrador</h4>
-      <p style="font-size: 13px; color: var(--muted); max-width: 480px;">
-        Os gráficos acima podem ser visualizados, mas a tabela completa com dados dos produtores só é exibida após a autenticação com login e senha de administrador.
-      </p>
-      <button type="button" class="btn btn-yellow" id="btnUnlockTableInline">🔑 Informar Login e Senha para Ver Tabela</button>
-    </div>
-
-    <div class="table-unlocked-content hidden" id="tableUnlockedContent">
-      <div class="table-controls">
-        <div class="filters-group">
-          <input type="search" id="filterSearch" class="control-input" placeholder="Buscar por nome, endereço ou telefone...">
-          <select id="filterCaf" class="control-select">
-            <option value="todos">Status CAF: Todos</option>
-            <option value="Com CAF">Com CAF</option>
-            <option value="Sem CAF">Sem CAF</option>
-          </select>
-          <select id="filterLocalidade" class="control-select">
-            <option value="todas">Localidade: Todas</option>
-          </select>
-          <select id="filterPatrulha" class="control-select">
-            <option value="todos">Patrulha: Todos</option>
-            <option value="Sim">Atendido (Sim)</option>
-            <option value="Não">Não atendido (Não)</option>
-          </select>
-        </div>
-        <div class="lgpd-notice">
-          🔒 <strong>LGPD:</strong> CPF oculto na visualização pública.
-        </div>
-      </div>
-
-      <div class="table-responsive">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Nome do Produtor</th>
-              <th>CPF</th>
-              <th>Status CAF</th>
-              <th>Endereço / Localização</th>
-              <th>Localidade</th>
-              <th>Telefone / Contato</th>
-              <th>Patrulha</th>
-            </tr>
-          </thead>
-          <tbody id="producersTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-
-</div>
-
-<!-- Script externo com os dados e a lógica de bloqueio/tabela -->
 <script src="Cadastro_geral_de_produtores_rurais.js"></script>
 </body>
 </html>
