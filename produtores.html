@@ -15,6 +15,8 @@
     --green-bg: #dcfce7;
     --amber: #d97706;
     --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
     --bg: #f8fafc;
     --surface: #ffffff;
     --text: #1e293b;
@@ -37,9 +39,165 @@
     line-height: 1.5;
   }
 
+  body.auth-locked {
+    overflow: hidden;
+  }
+
   .container {
     max-width: 1480px;
     margin: 0 auto;
+    transition: filter 0.25s ease;
+  }
+
+  body.auth-locked .container {
+    filter: blur(6px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* MODAL BLOQUEIO INICIAL (ACESSO BLOQUEADO - SOMENTE ADMINISTRADOR) */
+  .auth-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .auth-modal-backdrop.hidden {
+    display: none;
+  }
+
+  .auth-modal {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border-radius: 16px;
+    border-top: 5px solid var(--blue);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+    animation: modalFadeIn 0.2s ease-out;
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .auth-modal-header {
+    background: linear-gradient(120deg, var(--blue), var(--blue-dark));
+    color: #fff;
+    padding: 22px 24px;
+    border-bottom: 3px solid var(--yellow);
+  }
+
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 204, 0, 0.2);
+    color: var(--yellow);
+    border: 1px solid rgba(255, 204, 0, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .auth-modal-header h3 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .auth-modal-header p {
+    font-size: 12.5px;
+    opacity: 0.9;
+  }
+
+  .auth-modal-body {
+    padding: 22px 24px;
+  }
+
+  .auth-field {
+    margin-bottom: 14px;
+  }
+
+  .auth-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--blue-dark);
+    margin-bottom: 6px;
+  }
+
+  .auth-field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .auth-field input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(40, 53, 135, 0.12);
+  }
+
+  .auth-error {
+    display: none;
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 14px;
+  }
+
+  .auth-error.visible {
+    display: block;
+  }
+
+  .auth-submit-btn {
+    width: 100%;
+    height: 42px;
+    border: none;
+    border-radius: 9px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+
+  .auth-submit-btn:hover {
+    background: var(--blue-dark);
+  }
+
+  .auth-hint {
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
   }
 
   /* CABEÇALHO DO PAINEL */
@@ -79,6 +237,17 @@
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .admin-status-pill {
+    background: rgba(22, 163, 74, 0.2);
+    color: #dcfce7;
+    border: 1px solid rgba(134, 239, 172, 0.45);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
   }
 
   .btn {
@@ -102,6 +271,15 @@
 
   .btn-outline:hover {
     background: rgba(255, 255, 255, 0.24);
+  }
+
+  .btn-yellow {
+    background: var(--yellow);
+    color: var(--blue-dark);
+  }
+
+  .btn-yellow:hover {
+    background: #eab308;
   }
 
   /* CARDS KPI */
@@ -198,6 +376,26 @@
     border-radius: 12px;
     padding: 22px;
     box-shadow: var(--shadow);
+  }
+
+  .table-locked-box {
+    border: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 36px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .table-locked-box.hidden {
+    display: none;
+  }
+
+  .table-unlocked-content.hidden {
+    display: none;
   }
 
   .table-controls {
@@ -365,9 +563,33 @@
   }
 </style>
 </head>
-<body>
+<body class="auth-locked">
 
-<div class="container">
+<!-- JANELA INICIAL DE BLOQUEIO: ACESSO BLOQUEADO, SOMENTE ADMINISTRADOR -->
+<div class="auth-modal-backdrop" id="authModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="auth-modal">
+    <div class="auth-modal-header">
+      <div class="auth-badge">🔒 Acesso Bloqueado • Somente Administrador</div>
+      <h3 id="authModalTitle">Autenticação do Administrador</h3>
+      <p>Informe o login e a senha para desbloquear a visualização da página e da tabela de produtores.</p>
+    </div>
+    <form class="auth-modal-body" id="adminLoginForm">
+      <div class="auth-field">
+        <label for="adminLogin">Login do Administrador</label>
+        <input type="text" id="adminLogin" name="adminLogin" placeholder="Digite o login" autocomplete="username" required>
+      </div>
+      <div class="auth-field">
+        <label for="adminPassword">Senha</label>
+        <input type="password" id="adminPassword" name="adminPassword" placeholder="Digite a senha" autocomplete="current-password" required>
+      </div>
+      <div class="auth-error" id="authErrorMsg">Login ou senha inválidos. Acesso restrito ao administrador.</div>
+      <button type="submit" class="auth-submit-btn">🔓 Desbloquear Página e Tabela</button>
+      <div class="auth-hint">Após autenticar, os gráficos ficam visíveis e a tabela inferior é liberada.</div>
+    </form>
+  </div>
+</div>
+
+<div class="container" id="mainPageContent">
 
   <!-- CABEÇALHO -->
   <div class="header-banner">
@@ -377,7 +599,10 @@
       <p>Organizado por Status CAF, Localidade, Endereço, Contato e Atendimento da Patrulha Mecanizada</p>
     </div>
     <div class="header-actions">
+      <span class="admin-status-pill" id="adminStatusBadge">🔒 Bloqueado</span>
+      <button type="button" class="btn btn-yellow" id="btnOpenUnlockTable">🔓 Desbloquear Tabela</button>
       <button type="button" class="btn btn-outline" id="btnExportCsv">📥 Exportar CSV</button>
+      <button type="button" class="btn btn-outline" id="btnLockAgain">🔒 Bloquear</button>
     </div>
   </div>
 
@@ -420,8 +645,8 @@
     </div>
   </div>
 
-  <!-- GRÁFICOS CHART.JS -->
-  <div class="charts-grid">
+  <!-- GRÁFICOS CHART.JS (VISÍVEIS APÓS DESBLOQUEAR A PÁGINA) -->
+  <div class="charts-grid" id="chartsSection">
     <div class="chart-card">
       <h4>Produtores por Região / Localidade</h4>
       <span>Distribuição geográfica dos cadastros em Campo Grande - MS</span>
@@ -447,52 +672,72 @@
     </div>
   </div>
 
-  <!-- TABELA DE PRODUTORES -->
-  <div class="table-section">
-    <div class="table-controls">
-      <div class="filters-group">
-        <input type="search" id="filterSearch" class="control-input" placeholder="Buscar por nome, endereço ou telefone...">
-        <select id="filterCaf" class="control-select">
-          <option value="todos">Status CAF: Todos</option>
-          <option value="Com CAF">Com CAF</option>
-          <option value="Sem CAF">Sem CAF</option>
-        </select>
-        <select id="filterLocalidade" class="control-select">
-          <option value="todas">Localidade: Todas</option>
-        </select>
-        <select id="filterPatrulha" class="control-select">
-          <option value="todos">Patrulha: Todos</option>
-          <option value="Sim">Atendido (Sim)</option>
-          <option value="Não">Não atendido (Não)</option>
-        </select>
-      </div>
-      <div class="lgpd-notice">
-        🔒 <strong>LGPD:</strong> CPF oculto na visualização pública.
-      </div>
+  <!-- TABELA DE PRODUTORES (SOMENTE COM SENHA) -->
+  <div class="table-section" id="tableSection">
+    <div class="table-locked-box" id="tableLockedBox">
+      <div style="font-size: 28px;">🔐</div>
+      <h4 style="color: var(--blue-dark); font-size: 16px;">Tabela de Produtores Restrita ao Administrador</h4>
+      <p style="font-size: 13px; color: var(--muted); max-width: 480px;">
+        Os gráficos acima podem ser visualizados, mas a tabela completa com dados dos produtores só é exibida após a autenticação com login e senha de administrador.
+      </p>
+      <button type="button" class="btn btn-yellow" id="btnUnlockTableInline">🔑 Informar Login e Senha para Ver Tabela</button>
     </div>
 
-    <div class="table-responsive">
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Nome do Produtor</th>
-            <th>CPF</th>
-            <th>Status CAF</th>
-            <th>Endereço / Localização</th>
-            <th>Localidade</th>
-            <th>Telefone / Contato</th>
-            <th>Patrulha</th>
-          </tr>
-        </thead>
-        <tbody id="producersTableBody"></tbody>
-      </table>
+    <div class="table-unlocked-content hidden" id="tableUnlockedContent">
+      <div class="table-controls">
+        <div class="filters-group">
+          <input type="search" id="filterSearch" class="control-input" placeholder="Buscar por nome, endereço ou telefone...">
+          <select id="filterCaf" class="control-select">
+            <option value="todos">Status CAF: Todos</option>
+            <option value="Com CAF">Com CAF</option>
+            <option value="Sem CAF">Sem CAF</option>
+          </select>
+          <select id="filterLocalidade" class="control-select">
+            <option value="todas">Localidade: Todas</option>
+          </select>
+          <select id="filterPatrulha" class="control-select">
+            <option value="todos">Patrulha: Todos</option>
+            <option value="Sim">Atendido (Sim)</option>
+            <option value="Não">Não atendido (Não)</option>
+          </select>
+        </div>
+        <div class="lgpd-notice">
+          🔒 <strong>LGPD:</strong> CPF oculto na visualização pública.
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome do Produtor</th>
+              <th>CPF</th>
+              <th>Status CAF</th>
+              <th>Endereço / Localização</th>
+              <th>Localidade</th>
+              <th>Telefone / Contato</th>
+              <th>Patrulha</th>
+            </tr>
+          </thead>
+          <tbody id="producersTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
 </div>
 
 <script>
+// Credenciais de administrador (altere conforme necessário)
+const ADMIN_CREDENTIALS = {
+  login: "admin",
+  senha: "gaf@2026"
+};
+
+let isPageAuthenticated = false;
+let isTableAuthenticated = false;
+
 // Para adicionar o botão do Google Maps ao lado do endereço,
 // basta colar o link dentro do campo "maps" de cada produtor.
 const producers = [
@@ -548,6 +793,83 @@ const producers = [
 let chartLocInstance = null;
 let chartCafInstance = null;
 let chartPatInstance = null;
+
+function applyAccessState() {
+  const backdrop = document.getElementById("authModalBackdrop");
+  const statusBadge = document.getElementById("adminStatusBadge");
+  const btnOpenUnlockTable = document.getElementById("btnOpenUnlockTable");
+  const tableLockedBox = document.getElementById("tableLockedBox");
+  const tableUnlockedContent = document.getElementById("tableUnlockedContent");
+
+  if (!isPageAuthenticated) {
+    document.body.classList.add("auth-locked");
+    backdrop.classList.remove("hidden");
+    statusBadge.textContent = "🔒 Bloqueado";
+  } else {
+    document.body.classList.remove("auth-locked");
+    backdrop.classList.add("hidden");
+  }
+
+  if (isTableAuthenticated) {
+    statusBadge.textContent = "🔓 Administrador (Tabela Liberada)";
+    btnOpenUnlockTable.style.display = "none";
+    tableLockedBox.classList.add("hidden");
+    tableUnlockedContent.classList.remove("hidden");
+    renderTable();
+  } else {
+    if (isPageAuthenticated) {
+      statusBadge.textContent = "📊 Gráficos Liberados • Tabela Bloqueada";
+    }
+    btnOpenUnlockTable.style.display = "inline-flex";
+    tableLockedBox.classList.remove("hidden");
+    tableUnlockedContent.classList.add("hidden");
+  }
+
+  notifyParentHeight();
+}
+
+function openAuthModal(focusField = "adminLogin") {
+  document.getElementById("authErrorMsg").classList.remove("visible");
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("authModalBackdrop").classList.remove("hidden");
+  document.body.classList.add("auth-locked");
+  setTimeout(() => {
+    const el = document.getElementById(focusField);
+    if (el) el.focus();
+  }, 50);
+}
+
+document.getElementById("adminLoginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const loginInput = document.getElementById("adminLogin").value.trim();
+  const senhaInput = document.getElementById("adminPassword").value;
+  const errorEl = document.getElementById("authErrorMsg");
+
+  if (loginInput === ADMIN_CREDENTIALS.login && senhaInput === ADMIN_CREDENTIALS.senha) {
+    isPageAuthenticated = true;
+    isTableAuthenticated = true;
+    errorEl.classList.remove("visible");
+    applyAccessState();
+  } else {
+    errorEl.classList.add("visible");
+  }
+});
+
+document.getElementById("btnOpenUnlockTable").addEventListener("click", () => {
+  openAuthModal("adminPassword");
+});
+
+document.getElementById("btnUnlockTableInline").addEventListener("click", () => {
+  openAuthModal("adminPassword");
+});
+
+document.getElementById("btnLockAgain").addEventListener("click", () => {
+  isPageAuthenticated = false;
+  isTableAuthenticated = false;
+  document.getElementById("adminPassword").value = "";
+  document.getElementById("authErrorMsg").classList.remove("visible");
+  applyAccessState();
+});
 
 function maskCpfDisplay(cpf) {
   if (!cpf || cpf.toLowerCase().includes("não informado") || cpf === "-") {
@@ -670,6 +992,10 @@ function renderCharts() {
 }
 
 function renderTable() {
+  if (!isTableAuthenticated) {
+    return;
+  }
+
   const query = document.getElementById("filterSearch").value.toLowerCase().trim();
   const cafFilter = document.getElementById("filterCaf").value;
   const locFilter = document.getElementById("filterLocalidade").value;
@@ -730,6 +1056,11 @@ function renderTable() {
 
 /* EXPORTAR CSV */
 document.getElementById("btnExportCsv").addEventListener("click", () => {
+  if (!isTableAuthenticated) {
+    openAuthModal("adminPassword");
+    return;
+  }
+
   const headers = ["Item", "Nome do Produtor", "CPF", "Status CAF", "Endereço", "Link Maps", "Localidade", "Telefone / Contato", "Patrulha Mecanizada"];
   const rows = producers.map((p, i) => [
     i + 1,
@@ -777,7 +1108,7 @@ function refreshAll() {
   populateLocalidadeFilter();
   updateKPIs();
   renderCharts();
-  renderTable();
+  applyAccessState();
 }
 
 document.getElementById("filterSearch").addEventListener("input", renderTable);
@@ -795,4 +1126,3 @@ window.addEventListener("resize", notifyParentHeight);
 </script>
 </body>
 </html>
-```[cite: 8]
