@@ -3,159 +3,447 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Produtores Rurais Geral (Dez/2026) | Portal GAF</title>
-<link rel="stylesheet" href="./style.css">
+<title>Produtores Rurais | Portal GAF</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
-  body {
-    background: transparent;
-    padding: 4px 2px 36px;
+  :root {
+    --blue: #283587;
+    --blue-dark: #1c2869;
+    --blue-light: #e9ecf9;
+    --yellow: #ffcc00;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 16px rgba(40, 53, 135, 0.06);
   }
 
-  /* Barra Superior */
-  .toolbar-box {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding: 24px;
+    line-height: 1.5;
+  }
+
+  body.auth-locked {
+    overflow: hidden;
+  }
+
+  .container {
+    max-width: 1480px;
+    margin: 0 auto;
+    transition: filter 0.25s ease;
+  }
+
+  body.auth-locked .container {
+    filter: blur(6px);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* MODAL BLOQUEIO INICIAL (ACESSO BLOQUEADO - SOMENTE ADMINISTRADOR) */
+  .auth-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.72);
+    backdrop-filter: blur(5px);
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .auth-modal-backdrop.hidden {
+    display: none;
+  }
+
+  .auth-modal {
+    width: 100%;
+    max-width: 420px;
     background: var(--surface);
+    border-radius: 16px;
+    border-top: 5px solid var(--blue);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+    overflow: hidden;
+    animation: modalFadeIn 0.2s ease-out;
+  }
+
+  @keyframes modalFadeIn {
+    from { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .auth-modal-header {
+    background: linear-gradient(120deg, var(--blue), var(--blue-dark));
+    color: #fff;
+    padding: 22px 24px;
+    border-bottom: 3px solid var(--yellow);
+  }
+
+  .auth-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 204, 0, 0.2);
+    color: var(--yellow);
+    border: 1px solid rgba(255, 204, 0, 0.45);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .auth-modal-header h3 {
+    font-size: 20px;
+    margin-bottom: 4px;
+  }
+
+  .auth-modal-header p {
+    font-size: 12.5px;
+    opacity: 0.9;
+  }
+
+  .auth-modal-body {
+    padding: 22px 24px;
+  }
+
+  .auth-field {
+    margin-bottom: 14px;
+  }
+
+  .auth-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--blue-dark);
+    margin-bottom: 6px;
+  }
+
+  .auth-field input {
+    width: 100%;
+    height: 40px;
+    padding: 0 12px;
     border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .auth-field input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(40, 53, 135, 0.12);
+  }
+
+  .auth-error {
+    display: none;
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #fca5a5;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 14px;
+  }
+
+  .auth-error.visible {
+    display: block;
+  }
+
+  .auth-submit-btn {
+    width: 100%;
+    height: 42px;
+    border: none;
+    border-radius: 9px;
+    background: var(--blue);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.2s;
+  }
+
+  .auth-submit-btn:hover {
+    background: var(--blue-dark);
+  }
+
+  .auth-hint {
+    margin-top: 12px;
+    font-size: 11.5px;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* CABEÇALHO DO PAINEL */
+  .header-banner {
+    background: linear-gradient(115deg, var(--blue), #394da5);
+    color: #fff;
+    padding: 28px 32px;
     border-radius: 14px;
-    padding: 18px 20px;
-    margin-bottom: 18px;
-    box-shadow: var(--shadow);
+    border-bottom: 4px solid var(--yellow);
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 16px;
+    margin-bottom: 24px;
   }
 
-  .toolbar-title h2 {
-    font-size: 17px;
+  .header-banner small {
+    font-size: 11px;
+    letter-spacing: 1px;
+    opacity: 0.85;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .header-banner h2 {
+    font-size: clamp(20px, 2.5vw, 26px);
+  }
+
+  .header-banner p {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .admin-status-pill {
+    background: rgba(22, 163, 74, 0.2);
+    color: #dcfce7;
+    border: 1px solid rgba(134, 239, 172, 0.45);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+  }
+
+  .btn-outline {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .btn-yellow {
+    background: var(--yellow);
+    color: var(--blue-dark);
+  }
+
+  .btn-yellow:hover {
+    background: #eab308;
+  }
+
+  /* CARDS KPI */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 204, 0, 0.2);
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+  }
+
+  .kpi-badge {
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+  }
+
+  .kpi-card h3 {
+    font-size: 28px;
     color: var(--blue);
-    margin-bottom: 3px;
+    margin-bottom: 4px;
   }
 
-  body.dark .toolbar-title h2 {
-    color: #ffffff;
-  }
-
-  .toolbar-title p {
+  .kpi-card p {
     font-size: 12px;
     color: var(--muted);
   }
 
-  .toolbar-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .btn-action {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 10px 16px;
-    border-radius: 9px;
-    font-size: 12.5px;
-    font-weight: bold;
-    border: 1px solid var(--border);
-    transition: .2s;
-  }
-
-  .btn-csv {
-    background: #15803d;
-    border-color: #15803d;
-    color: #ffffff;
-  }
-
-  .btn-csv:hover {
-    background: #166534;
-  }
-
-  .btn-print {
-    background: var(--blue);
-    border-color: var(--blue);
-    color: #ffffff;
-  }
-
-  .btn-print:hover {
-    background: var(--blue-dark);
-  }
-
-  /* Cards de Indicadores */
-  .mini-stats {
+  /* GRÁFICOS CHART.JS */
+  .charts-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
   }
 
-  .mini-stat-card {
+  .chart-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 15px 18px;
+    padding: 20px;
     box-shadow: var(--shadow);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
+    flex-direction: column;
   }
 
-  .mini-stat-card small {
-    display: block;
-    font-size: 11px;
-    color: var(--muted);
+  .chart-card h4 {
+    font-size: 14px;
+    color: var(--blue);
     margin-bottom: 4px;
   }
 
-  .mini-stat-card strong {
-    font-size: 22px;
-    color: var(--text);
+  .chart-card span {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 14px;
   }
 
-  /* Barra de Filtros */
-  .filters-bar {
+  .chart-wrapper {
+    position: relative;
+    height: 230px;
+    width: 100%;
+  }
+
+  /* FILTROS E TABELA */
+  .table-section {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 12px;
-    padding: 14px 16px;
-    margin-bottom: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
+    padding: 22px;
+    box-shadow: var(--shadow);
   }
 
-  .filters-bar input,
-  .filters-bar select {
+  .table-locked-box {
+    border: 1px dashed #cbd5e1;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 36px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .table-locked-box.hidden {
+    display: none;
+  }
+
+  .table-unlocked-content.hidden {
+    display: none;
+  }
+
+  .table-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .filters-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .control-input,
+  .control-select {
     height: 38px;
-    padding: 0 13px;
+    padding: 0 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: var(--bg);
+    font-size: 13px;
     color: var(--text);
-    font-size: 12.5px;
+    background: var(--bg);
+    outline: none;
   }
 
-  .filters-bar input {
-    flex: 1;
+  .control-input {
     min-width: 240px;
+    flex: 1;
+    max-width: 340px;
   }
 
-  .filters-bar select {
-    min-width: 175px;
+  .control-input:focus,
+  .control-select:focus {
+    border-color: var(--blue);
   }
 
-  /* Tabela */
-  .table-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    box-shadow: var(--shadow);
-    overflow: hidden;
-  }
-
-  .print-only-header {
-    display: none;
+  .lgpd-notice {
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--blue-light);
+    padding: 6px 12px;
+    border-radius: 6px;
+    border-left: 3px solid var(--blue);
   }
 
   .table-responsive {
@@ -166,499 +454,281 @@
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 12px;
+    font-size: 13px;
     text-align: left;
   }
 
-  thead {
-    background: var(--blue);
-    color: #ffffff;
-  }
-
   thead th {
-    padding: 12px 12px;
-    font-size: 10.5px;
-    text-transform: uppercase;
-    letter-spacing: .5px;
-    white-space: nowrap;
-  }
-
-  tbody tr {
-    border-bottom: 1px solid var(--border);
-    transition: background .15s;
-  }
-
-  tbody tr:hover {
     background: var(--blue-light);
+    color: var(--blue-dark);
+    font-weight: bold;
+    padding: 12px 14px;
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
   }
 
   tbody td {
-    padding: 10px 12px;
-    color: var(--text);
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
     vertical-align: middle;
   }
 
-  .badge-regiao {
+  tbody tr:hover {
+    background: #f1f5f9;
+  }
+
+  .cpf-masked {
+    font-family: monospace;
+    color: var(--muted);
+    background: #f1f5f9;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    user-select: none;
+  }
+
+  .badge {
     display: inline-block;
-    padding: 3px 9px;
-    border-radius: 14px;
-    font-size: 10.5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
     font-weight: bold;
-    background: rgba(255, 204, 0, 0.24);
-    color: var(--blue);
     white-space: nowrap;
   }
 
-  body.dark .badge-regiao {
-    color: var(--yellow);
+  .badge-caf-sim {
+    background: var(--green-bg);
+    color: var(--green);
   }
 
-  .badge-sim {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 10.5px;
+  .badge-caf-nao {
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  .badge-patrulha-sim {
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+
+  .badge-patrulha-nao {
+    background: #f1f5f9;
+    color: var(--muted);
+  }
+
+  .address-wrap {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .maps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--blue-light);
+    color: var(--blue);
+    font-size: 11px;
     font-weight: bold;
-    background: #dcfce7;
-    color: #166534;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.15s;
   }
 
-  .badge-nao {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 12px;
-    font-size: 10.5px;
-    background: var(--bg);
-    color: var(--muted);
-    border: 1px solid var(--border);
-  }
-
-  .sub-info {
-    display: block;
-    font-size: 10.5px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .empty-state {
-    padding: 32px;
-    text-align: center;
-    color: var(--muted);
-    font-size: 13px;
+  .maps-link:hover {
+    background: var(--blue);
+    color: #fff;
   }
 
   @media (max-width: 1024px) {
-    .mini-stats {
+    .kpi-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-  }
-
-  @media (max-width: 600px) {
-    .mini-stats {
+    .charts-grid {
       grid-template-columns: 1fr;
     }
   }
 
-  /* =====================================
-     IMPRESSÃO FOCADA NA TABELA (A4 PAISAGEM)
-  ===================================== */
-  @media print {
-    @page {
-      size: A4 landscape;
-      margin: 8mm;
-    }
-
+  @media (max-width: 600px) {
     body {
-      background: #ffffff !important;
-      color: #000000 !important;
-      padding: 0 !important;
+      padding: 14px;
     }
-
-    .no-print {
-      display: none !important;
-    }
-
-    .table-card {
-      border: 0 !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-    }
-
-    .print-only-header {
-      display: block !important;
-      margin-bottom: 10px;
-      padding-bottom: 6px;
-      border-bottom: 2px solid #283587;
-    }
-
-    .print-only-header h1 {
-      font-size: 15px;
-      color: #283587;
-      margin-bottom: 2px;
-    }
-
-    .print-only-header p {
-      font-size: 10.5px;
-      color: #475569;
-    }
-
-    .table-responsive {
-      overflow: visible !important;
-    }
-
-    table {
-      font-size: 9.5px !important;
-    }
-
-    thead {
-      background: #283587 !important;
-      color: #ffffff !important;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
-
-    thead th, tbody td {
-      padding: 5px 6px !important;
-      border: 1px solid #cbd5e1 !important;
-      color: #0f172a !important;
-    }
-
-    thead th {
-      color: #ffffff !important;
-    }
-
-    tr {
-      break-inside: avoid;
-      page-break-inside: avoid;
+    .kpi-grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>
 </head>
-<body>
+<body class="auth-locked">
 
-  <!-- BARRA SUPERIOR -->
-  <div class="toolbar-box no-print">
-    <div class="toolbar-title">
-      <h2>Cadastro Geral de Produtores Rurais • Base Dezembro/2026</h2>
-      <p>Consulta consolidada da Gerência de Agronegócio e Agricultura Familiar (GAF/SEMADES).</p>
+<!-- JANELA INICIAL DE BLOQUEIO: ACESSO BLOQUEADO, SOMENTE ADMINISTRADOR -->
+<div class="auth-modal-backdrop" id="authModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+  <div class="auth-modal">
+    <div class="auth-modal-header">
+      <div class="auth-badge">🔒 Acesso Bloqueado • Somente Administrador</div>
+      <h3 id="authModalTitle">Autenticação do Administrador</h3>
+      <p>Informe o login e a senha para desbloquear a visualização da página e da tabela de produtores.</p>
     </div>
+    <form class="auth-modal-body" id="adminLoginForm">
+      <div class="auth-field">
+        <label for="adminLogin">Login do Administrador</label>
+        <input type="text" id="adminLogin" name="adminLogin" placeholder="Digite o login" autocomplete="username" required>
+      </div>
+      <div class="auth-field">
+        <label for="adminPassword">Senha</label>
+        <input type="password" id="adminPassword" name="adminPassword" placeholder="Digite a senha" autocomplete="current-password" required>
+      </div>
+      <div class="auth-error" id="authErrorMsg">Login ou senha inválidos. Acesso restrito ao administrador.</div>
+      <button type="submit" class="auth-submit-btn">🔓 Desbloquear Página e Tabela</button>
+      <div class="auth-hint">Após autenticar, os gráficos ficam visíveis e a tabela inferior é liberada.</div>
+    </form>
+  </div>
+</div>
 
-    <div class="toolbar-actions">
-      <button type="button" id="btnExportCsv" class="btn-action btn-csv">
-        📥 Exportar CSV
-      </button>
-      <button type="button" id="btnPrintTable" class="btn-action btn-print">
-        🖨️ Imprimir Tabela
-      </button>
+<div class="container" id="mainPageContent">
+
+  <!-- CABEÇALHO -->
+  <div class="header-banner">
+    <div>
+      <small>SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR</small>
+      <h2>Cadastro de Produtores Rurais</h2>
+      <p>Organizado por Status CAF, Localidade, Endereço, Contato e Atendimento da Patrulha Mecanizada</p>
+    </div>
+    <div class="header-actions">
+      <span class="admin-status-pill" id="adminStatusBadge">🔒 Bloqueado</span>
+      <button type="button" class="btn btn-yellow" id="btnOpenUnlockTable">🔓 Desbloquear Tabela</button>
+      <button type="button" class="btn btn-outline" id="btnExportCsv">📥 Exportar CSV</button>
+      <button type="button" class="btn btn-outline" id="btnLockAgain">🔒 Bloquear</button>
     </div>
   </div>
 
-  <!-- INDICADORES DO CADASTRO -->
-  <div class="mini-stats no-print">
-    <div class="mini-stat-card">
-      <div>
-        <small>Total de Cadastros</small>
-        <strong id="statTotal">0</strong>
+  <!-- INDICADORES -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-icon">👨‍🌾</span>
+        <span class="kpi-badge">GERAL</span>
       </div>
-      <span class="module-icon">👨‍🌾</span>
+      <h3 id="kpiTotal">47</h3>
+      <p>Total de produtores cadastrados</p>
     </div>
 
-    <div class="mini-stat-card">
-      <div>
-        <small>Exibidos no Filtro</small>
-        <strong id="statFiltered">0</strong>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-icon">✅</span>
+        <span class="kpi-badge">REGULARIDADE</span>
       </div>
-      <span class="module-icon">📋</span>
+      <h3 id="kpiComCaf">20</h3>
+      <p>Produtores com CAF ativo</p>
     </div>
 
-    <div class="mini-stat-card">
-      <div>
-        <small>Pessoas Trab./Benef.</small>
-        <strong id="statPessoas">0</strong>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-icon">📄</span>
+        <span class="kpi-badge">PENDÊNCIA</span>
       </div>
-      <span class="module-icon">👥</span>
+      <h3 id="kpiSemCaf">27</h3>
+      <p>Produtores sem CAF</p>
     </div>
 
-    <div class="mini-stat-card">
-      <div>
-        <small>Agro Forte e Sustentável</small>
-        <strong id="statAgroForte">0</strong>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-icon">🚜</span>
+        <span class="kpi-badge">ATENDIMENTO</span>
       </div>
-      <span class="module-icon">🌱</span>
+      <h3 id="kpiPatrulha">20</h3>
+      <p>Atendidos pela Patrulha Mecanizada</p>
     </div>
   </div>
 
-  <!-- FILTROS -->
-  <div class="filters-bar no-print">
-    <input
-      type="search"
-      id="searchInput"
-      placeholder="Pesquisar por cadastro, nome, denominação, endereço, produção ou telefone..."
-      aria-label="Pesquisar produtores"
-    >
-
-    <select id="regiaoFilter" aria-label="Filtrar por região">
-      <option value="">Todas as regiões</option>
-    </select>
-
-    <select id="denominacaoFilter" aria-label="Filtrar por denominação">
-      <option value="">Todas as denominações</option>
-    </select>
-
-    <select id="programaFilter" aria-label="Filtrar por programa">
-      <option value="">Todos os programas</option>
-      <option value="agroForte">Agro Forte e Sustentável (Sim)</option>
-      <option value="agriUrbana">Agricultura Urbana (Sim)</option>
-    </select>
-  </div>
-
-  <!-- TABELA -->
-  <div class="table-card">
-    <div class="print-only-header">
-      <h1>PORTAL GAF • CADASTRO GERAL DE PRODUTORES RURAIS (DEZ/2026)</h1>
-      <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
+  <!-- GRÁFICOS CHART.JS (VISÍVEIS APÓS DESBLOQUEAR A PÁGINA) -->
+  <div class="charts-grid" id="chartsSection">
+    <div class="chart-card">
+      <h4>Produtores por Região / Localidade</h4>
+      <span>Distribuição geográfica dos cadastros em Campo Grande - MS</span>
+      <div class="chart-wrapper">
+        <canvas id="chartLocalidade"></canvas>
+      </div>
     </div>
 
-    <div class="table-responsive">
-      <table id="producersTable">
-        <thead>
-          <tr>
-            <th>Nº</th>
-            <th>Data Cad.</th>
-            <th>Produtor / Instituição</th>
-            <th>Região</th>
-            <th>Denominação / Endereço</th>
-            <th>Produção Predominante</th>
-            <th>Área</th>
-            <th>Pessoas</th>
-            <th>Telefone</th>
-            <th>Agro Forte</th>
-          </tr>
-        </thead>
-        <tbody id="producersTbody"></tbody>
-      </table>
+    <div class="chart-card">
+      <h4>Situação do CAF</h4>
+      <span>Proporção Com CAF x Sem CAF</span>
+      <div class="chart-wrapper">
+        <canvas id="chartCaf"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h4>Patrulha Mecanizada</h4>
+      <span>Produtores atendidos x não atendidos</span>
+      <div class="chart-wrapper">
+        <canvas id="chartPatrulha"></canvas>
+      </div>
     </div>
   </div>
 
-<script>
-  /* =========================================================
-     1. BASE OFICIAL DE PRODUTORES (PRODUTORES RURAIS GERAL DEZ-2026.xlsx)
-  ========================================================= */
-  const produtoresGeralData = [{"cadastro":1,"data":"04/08/2023","regiao":"Rural","nome":"Luiz Cardino Soares da Silva","cpf":"","responsavel":"","telefone":"(67)99903-4856","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Assentamento PNCF","producao":"Agricutura","endereco":"Lote 17 , Assentamento Universal","finalidade":"Econômica","area":"5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":"Área no Assentamento universal CG 060 KM 12"},{"cadastro":2,"data":"04/08/2023","regiao":"Rural","nome":"Armando Carlos Martins","cpf":"","responsavel":"","telefone":"(67)98135-4664","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Liberdade","producao":"Agricultura","endereco":"Ms 040 km 10","finalidade":"Econômica","area":"88 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":3,"data":"03/08/2023","regiao":"Rural","nome":"Ivanil de Camorgo Nemet","cpf":"","responsavel":"","telefone":"(67)98163-4340","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Fazenda 03 Barras","producao":"Agricultura","endereco":"Ms 040 km 06","finalidade":"Econômica","area":"88 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":4,"data":"29/08/2023","regiao":"Rural","nome":"Assentamento Conquista","cpf":"","responsavel":"Associação","telefone":"(67) 99823-2576","classificacao":"Produtor Rural","pessoas":20,"denominacao":"Assentamento Incra","producao":"Agropecuária","endereco":"Assentamento Conquista","finalidade":"Econômica","area":"","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":5,"data":"29/08/2023","regiao":"Rural","nome":"Francisco João Ferreira","cpf":"","responsavel":"Pressidente Associação","telefone":"(67) 99823-2576","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Horticultura","endereco":"Assentamento Conquista , lote 57","finalidade":"Econômica","area":"17,3 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":6,"data":"25/09/2023","regiao":"Rural","nome":"Josefa Pinto","cpf":"","responsavel":"","telefone":"(67) 99662-1255","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentam,ento Conquista , lote","finalidade":"Econômica","area":"17, 76 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":7,"data":"29/08/2023","regiao":"Rural","nome":"José Roberto de Oliveira","cpf":"","responsavel":"","telefone":"(67) 99292-7886","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Assentamento Incra","producao":"Agricultura Orgânica","endereco":"Assentamento Conquista , lote 30","finalidade":"Econômica","area":"17,3 Hectare","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":8,"data":"04/09/2023","regiao":"Rural","nome":"André Luiz Teixeira","cpf":"","responsavel":"","telefone":"(67) 99239-7115","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Conquista , Lote","finalidade":"Econômica","area":"17,3 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":9,"data":"05/09/2023","regiao":"Rural","nome":"Murillo Donizette da Costa","cpf":"","responsavel":"","telefone":"(67) 999635-5811","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura e pecuária","endereco":"Assentamento Conquista , lote 20","finalidade":"Econômica","area":"16,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":10,"data":"14/09/2023","regiao":"Rural","nome":"Odair Antonio de Oliveira","cpf":"","responsavel":"Pressidente Associação","telefone":"(67)99810-5821","classificacao":"Produtor Rural","pessoas":20,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 104","finalidade":"Econômica","area":"","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":11,"data":"19/09/2023","regiao":"Rural","nome":"Associação de Produtores Rurais Familiar Bosque dos Lirios","cpf":"","responsavel":"Associação","telefone":"(67)99635-1425","classificacao":"Produtor Rural","pessoas":30,"denominacao":"Assentamento PNCF","producao":"Apropecuária","endereco":"Assentamento Bosques dos Lirios","finalidade":"Econômica","area":"","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":12,"data":"19/09/2023","regiao":"Rural","nome":"José Leonardo Ferreira","cpf":"","responsavel":"Pressidente Associação","telefone":"(67)99635-1425","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Assentamento PNCF","producao":"Agricultura","endereco":"Assentamento Bosques dos Lirios, lote 82","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":13,"data":"20/09/2023","regiao":"Periurbano","nome":"Reni Ramos de Moraes","cpf":"","responsavel":"","telefone":"(67) 99948-8800","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Santa Luiza","producao":"Horticultura","endereco":"Chácara das Mansões","finalidade":"Econômica","area":"1 hectare","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":14,"data":"25/09/2023","regiao":"Rural","nome":"Josefa Pinto","cpf":"","responsavel":"","telefone":"(67)99662-1255","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Conquista, Lote 23","finalidade":"Econômica","area":"17,76 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":15,"data":"27/09/2023","regiao":"Rural","nome":"Dario Nunes Filho","cpf":"","responsavel":"","telefone":"(67)99632-7778","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 54","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":16,"data":"27/09/2023","regiao":"Rural","nome":"Magna Lucia Gonçalves do Nacimento","cpf":"","responsavel":"","telefone":"(67)99675-9980","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , lote 57","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":17,"data":"27/09/2023","regiao":"Rural","nome":"Mariza Fatima de Souza Oliveira","cpf":"","responsavel":"","telefone":"(67)99915-0141","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 49","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":18,"data":"27/09/2023","regiao":"Rural","nome":"Lucinda Faldin Pessoa","cpf":"","responsavel":"","telefone":"(67)99680-1367","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , lote 50","finalidade":"Econômica","area":"5, 5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":19,"data":"27/09/2023","regiao":"Rural","nome":"Maria de Lourdes Sandim","cpf":"","responsavel":"","telefone":"(67)99935-1286","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , lote 103","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":20,"data":"27/09/2023","regiao":"Rural","nome":"Silvane da Silva","cpf":"","responsavel":"","telefone":"(67) 99873-8055","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 152","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":21,"data":"27/09/2023","regiao":"Rural","nome":"Edna Maria Mative dos Reis","cpf":"","responsavel":"","telefone":"(67) 99961-7701","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 95","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":22,"data":"27/09/2023","regiao":"Rural","nome":"Claudineia da Silva Gonçalves","cpf":"","responsavel":"","telefone":"(67)9988-9552","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 63","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":23,"data":"27/09/2023","regiao":"Rural","nome":"Eliane Gomes da Silva","cpf":"","responsavel":"","telefone":"(67) 99872-5678","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 59","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":24,"data":"27/09/2023","regiao":"Rural","nome":"Rita Maria da Silva Gomes","cpf":"","responsavel":"","telefone":"(67)99839-7570","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 06","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":25,"data":"27/09/2023","regiao":"Rural","nome":"Rosely Cavalcante da Silva","cpf":"","responsavel":"","telefone":"(67) 99915-4266","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 107","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":26,"data":"27/09/2023","regiao":"Rural","nome":"Antonio da Silva Faria","cpf":"","responsavel":"","telefone":"(67) 99690-8840","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, lote 05","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":27,"data":"27/09/2023","regiao":"Rural","nome":"Altair Fonseca de Arruda","cpf":"","responsavel":"","telefone":"(67)99690-4488","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 134","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":28,"data":"27/09/2023","regiao":"Rural","nome":"Luiz Gomes da Silva","cpf":"","responsavel":"","telefone":"(67) 99856-1390","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 109","finalidade":"Econômica","area":"12,3 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":29,"data":"27/09/2023","regiao":"Rural","nome":"Gersom Antonio Nunes Domingues","cpf":"","responsavel":"","telefone":"(67) 99940-7557","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 43","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":30,"data":"27/09/2023","regiao":"Rural","nome":"José Ferreira","cpf":"","responsavel":"","telefone":"(67) 99987-2072","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 149","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":31,"data":"27/09/2023","regiao":"Rural","nome":"Alenice Portela da Silva","cpf":"","responsavel":"","telefone":"(67) 99338-1531","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 21","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":32,"data":"27/09/2023","regiao":"Rural","nome":"Marta da Silva Gonçalves","cpf":"","responsavel":"","telefone":"(67)99689-5271","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 41","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":33,"data":"27/09/2023","regiao":"Rural","nome":"Raquel de Lima Martins","cpf":"","responsavel":"","telefone":"(67)99887-8353","classificacao":"Produtor Rural","pessoas":5,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 125","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":34,"data":"27/09/2023","regiao":"Rural","nome":"Antonio Carlos Bonfim","cpf":"","responsavel":"","telefone":"(67) 99689-5271","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 102","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":35,"data":"27/09/2023","regiao":"Rural","nome":"Maria Aparecida Pereira","cpf":"","responsavel":"","telefone":"(67) 99812-7663","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três corações, lote 26","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":36,"data":"27/09/2023","regiao":"Rural","nome":"Miriane Alves Dias","cpf":"","responsavel":"","telefone":"(67)99930-5249","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 158","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":37,"data":"27/09/2023","regiao":"Rural","nome":"Solivane Martins de Brito","cpf":"","responsavel":"","telefone":"(67)99620-3193","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 024","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":38,"data":"27/09/2023","regiao":"Rural","nome":"Soliene Martins de Brito","cpf":"","responsavel":"","telefone":"(67)99636-9728","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 86","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":39,"data":"27/09/2023","regiao":"Rural","nome":"Mauro Massao Fujie","cpf":"","responsavel":"","telefone":"(67)99845-2354","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamenta Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 36","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":40,"data":"27/09/2023","regiao":"Rural","nome":"Irene de Alemeida Brito Vares","cpf":"","responsavel":"","telefone":"(67)99877-6903","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , lote 85","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":41,"data":"27/09/2023","regiao":"Rural","nome":"Roderlei Matos Alves","cpf":"","responsavel":"","telefone":"(67) 99926-1731","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 23","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":42,"data":"27/09/2023","regiao":"Rural","nome":"Isabel Antunes Nunes","cpf":"","responsavel":"","telefone":"(67) 99209-1928","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 160","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":43,"data":"01/10/2023","regiao":"Rural","nome":"Francisca Arguelho Lima","cpf":"","responsavel":"","telefone":"(67)99828-1880","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":44,"data":"27/09/2023","regiao":"Rural","nome":"Maria Aparecida Florentino da Silva","cpf":"","responsavel":"","telefone":"(67) 99627-0353","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 96","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":45,"data":"27/09/2023","regiao":"Rural","nome":"Alvino de Oliveira","cpf":"","responsavel":"","telefone":"(67) 99195-2433","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 97","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":46,"data":"27/09/2023","regiao":"Rural","nome":"Franciele dos Santos Faria","cpf":"","responsavel":"","telefone":"(67) 996007-4653","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 03","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":47,"data":"27/09/2023","regiao":"Rural","nome":"Maira Noeli Rodrigues de Castro","cpf":"","responsavel":"","telefone":"(67) 99836-8160","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 120","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":48,"data":"27/09/2023","regiao":"Rural","nome":"Mara Maciel","cpf":"","responsavel":"","telefone":"(67) 99658-6121","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 113","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":49,"data":"27/09/2023","regiao":"Rural","nome":"Maria Nilce da Silva Vicentim","cpf":"","responsavel":"","telefone":"(67) 99142-7123","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações , Lote 08","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":50,"data":"27/09/2023","regiao":"Rural","nome":"Vilma Kagich Bueno","cpf":"","responsavel":"","telefone":"(67) 99853-8773","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 151","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":51,"data":"27/09/2023","regiao":"Rural","nome":"Zauri Bueno Junior","cpf":"","responsavel":"","telefone":"(67) 99656-1947","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Incra","producao":"Agricultura","endereco":"Assentamento Três Corações, Lote 135","finalidade":"Econômica","area":"5,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":52,"data":"01/10/2023","regiao":"Rural","nome":"Associação dos Trabalhadores na Agricultura Familar Assentamento Três Corações","cpf":"","responsavel":"Francisca","telefone":"(67)99828-1880","classificacao":"Produtor Rural","pessoas":108,"denominacao":"Assentamento","producao":"Agricultura","endereco":"Assentamento Três Corações","finalidade":"Econômica","area":"5.5","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":53,"data":"03/10/2023","regiao":"Rural","nome":"Raul Nunes Malheiro","cpf":"","responsavel":"Associação","telefone":"(67)99231-8774","classificacao":"Produtor Rural","pessoas":57,"denominacao":"Assenamento Estrela","producao":"Agriciultura e pecuária","endereco":"Assentamento Estrela Campo Grande, Lote 10","finalidade":"Econômica","area":"3,48 hectares","agriUrbana":"Sim","anexo24":"Não","anteriorLei":"Não","agroForte":"Não","pendencias":"","observacoes":""},{"cadastro":54,"data":"23/10/2023","regiao":"Rural","nome":"Valdir Pazina","cpf":"","responsavel":"Associação","telefone":"(67) 99220-6775","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Sucuri","producao":"Agricultura","endereco":"Assentamento Sucuri, Lote 18","finalidade":"Econômica","area":"3, 26 Hectare","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":55,"data":"20/11/2023","regiao":"Quilombola","nome":"Edilson da Silva Muniz","cpf":"","responsavel":"","telefone":"(67) 99872-2774","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Quilombola","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":56,"data":"28/11/2023","regiao":"Periurbano","nome":"João Roberto Abrosio","cpf":"","responsavel":"","telefone":"(67)99981-0758","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Estancia Paraíso JR","producao":"Pecuária","endereco":"br163- km 458- Entrada das Chácaras das Mansões","finalidade":"Econômica","area":"35 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":57,"data":"02/12/2023","regiao":"Quilombola","nome":"Evanir Maria Rosa da Silva","cpf":"","responsavel":"","telefone":"(67)999999-1231","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":58,"data":"02/12/2023","regiao":"Quilombola","nome":"Roberval Sebastião da Silva","cpf":"","responsavel":"","telefone":"(67) 99912-1920","classificacao":"Produtor Rural","pessoas":6,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":59,"data":"02/12/2023","regiao":"Quilombola","nome":"Lucas Teodolino Domingos","cpf":"","responsavel":"","telefone":"(67)99987-7491","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":60,"data":"02/12/2023","regiao":"Quilombola","nome":"Edir Rosa da Silva","cpf":"","responsavel":"","telefone":"(67) 99912-1920","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácra Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":61,"data":"02/12/2023","regiao":"Quilombola","nome":"Wesllens Rosa Gomingos","cpf":"","responsavel":"","telefone":"(67)99987-7491","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":62,"data":"02/12/2023","regiao":"Quilombola","nome":"Ilza Theodolina Domingos","cpf":"","responsavel":"","telefone":"(67)99987-7491","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":63,"data":"02/12/2023","regiao":"Quilombola","nome":"Antonia Suzy Rufino da Silva","cpf":"","responsavel":"","telefone":"(67) 99912-1920","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":64,"data":"02/12/2023","regiao":"Quilombola","nome":"Janilson de Jesu Domingos","cpf":"","responsavel":"","telefone":"(67) 99987-7491","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":65,"data":"02/12/2023","regiao":"Quilombola","nome":"Alessandra Nedina Domingos","cpf":"","responsavel":"","telefone":"(67) 99928-4556","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultrura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":66,"data":"02/12/2023","regiao":"Quilombola","nome":"Wandir Teodolino da Silva","cpf":"","responsavel":"","telefone":"(67) 99621-0261","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":67,"data":"02/12/2023","regiao":"Quilombola","nome":"Angelita Nedina Domingos","cpf":"","responsavel":"","telefone":"(67) 99682-9354","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":68,"data":"02/12/2023","regiao":"Quilombola","nome":"Joanir Teodolino da Silva","cpf":"","responsavel":"","telefone":"(67)99621-0261","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":69,"data":"02/12/2023","regiao":"Quilombola","nome":"João Aires Domingos","cpf":"","responsavel":"","telefone":"(67) 99696-3107","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":70,"data":"02/12/2023","regiao":"Quilombola","nome":"Eliza Teodolina da Silva","cpf":"","responsavel":"","telefone":"(67)99696-3107","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":71,"data":"02/12/2023","regiao":"Quilombola","nome":"Alessandra dos Santos Ferreira","cpf":"","responsavel":"","telefone":"(67)99866-7473","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":72,"data":"02/12/2023","regiao":"Quilombola","nome":"Vanessa Vicente Fernandes","cpf":"","responsavel":"","telefone":"(67) 99312-2848","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":73,"data":"02/12/2023","regiao":"Quilombola","nome":"Joelton Rosa Domingos","cpf":"","responsavel":"","telefone":"(67)99652-6347","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":74,"data":"02/12/2023","regiao":"Quilombola","nome":"Valdemar Theodolino Domingos","cpf":"","responsavel":"","telefone":"(67)99922-1735","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":75,"data":"02/12/2023","regiao":"Quilombola","nome":"Fernando GabilãoTeodoro","cpf":"","responsavel":"","telefone":"(67)99856-4013","classificacao":"Produtor Rural","pessoas":6,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":76,"data":"02/12/2023","regiao":"Quilombola","nome":"Josimar Rosa Domingos","cpf":"","responsavel":"","telefone":"(67)99652-8969","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":77,"data":"02/12/2023","regiao":"Quilombola","nome":"Saulo Coelho Pedro","cpf":"","responsavel":"","telefone":"(67)99945-1979","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":78,"data":"02/12/2023","regiao":"Quilombola","nome":"José Custódio Domingos","cpf":"","responsavel":"","telefone":"(67) 99673-3254","classificacao":"Produtor Rural","pessoas":6,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":79,"data":"02/12/2023","regiao":"Quilombola","nome":"Cleber Antonio Domingos","cpf":"","responsavel":"","telefone":"(67)99883-9810","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":80,"data":"02/12/2023","regiao":"Quilombola","nome":"Cleia Aparecida Coelho","cpf":"","responsavel":"","telefone":"(67)99625-9742","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":81,"data":"02/12/2023","regiao":"Quilombola","nome":"Roberty Domingos da Silva","cpf":"","responsavel":"","telefone":"(67) 99856-4013","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":82,"data":"02/12/2023","regiao":"Quilombola","nome":"Marco Antonio Domingues","cpf":"","responsavel":"","telefone":"(67)9988-6613","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":83,"data":"02/12/2023","regiao":"Quilombola","nome":"Pamella Coelho de Araujo","cpf":"","responsavel":"","telefone":"(67)99920-2122","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":84,"data":"10/08/2023","regiao":"Rural","nome":"Gilson Ribeiro Batistoti","cpf":"","responsavel":"","telefone":"(67)99171-9204","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento São Luiz","producao":"Horticultura","endereco":"Assentamento São Luiz","finalidade":"Econômica","area":"4,8 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":85,"data":"12/12/2023","regiao":"Rural","nome":"Creuza Alves Foss","cpf":"","responsavel":"","telefone":"(67)99242-5312","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Fazenda Córrego seco parte 13","producao":"Horticultura","endereco":"MS 080, sentido Rochedinho km 21, a esqueda da Rodovia","finalidade":"Econômica","area":"10 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":86,"data":"31/01/2024","regiao":"Rural","nome":"Solano Moacir Prado","cpf":"","responsavel":"","telefone":"(67) 99661-4735","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Recanto da Natureza","producao":"Horticltura","endereco":"Assentamanto Sucuri, 84","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":87,"data":"14/12/2023","regiao":"Rural","nome":"Dilson Ricartes de Oliveira Filho","cpf":"Dilson Ricartes de Oliveira Filho","responsavel":"","telefone":"(67) 99207-6453","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Rancho WD","producao":"Equinocultura","endereco":"Estrada da Gameleira S/N","finalidade":"Econômica","area":"2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":88,"data":"18/12/2023","regiao":"Rural","nome":"Gedmar Martinez Aragão","cpf":"","responsavel":"","telefone":"(67) 99603-2002","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Assentamento Conquista","producao":"Agricultura","endereco":"Assentamento Conquista , Lote 36","finalidade":"Econômica","area":"18 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":89,"data":"17/01/2024","regiao":"Rural","nome":"Antonio Pereira Melo","cpf":"","responsavel":"","telefone":"(67) 998432-3579","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Fazenda Guacha","producao":"Horticultura","endereco":"Assentaento Pantanal /ASSAFi , Lote 08","finalidade":"Econômica","area":"10 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":90,"data":"31/01/2024","regiao":"Rural","nome":"Elvira Corrêa de Jesus Gonçalves","cpf":"","responsavel":"","telefone":"(67) 99945-6056","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Bom Pastor","producao":"Hortifruti","endereco":"Assentamento Sucuri, Lote","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":91,"data":"31/01/2024","regiao":"Rural","nome":"Ivone Santana Costa","cpf":"","responsavel":"","telefone":"(67) 99968-5356","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara JF","producao":"Hortifruti","endereco":"Assentamento Sucuri , Lote","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":92,"data":"31/01/2024","regiao":"Rural","nome":"Carlos Boschetti","cpf":"","responsavel":"","telefone":"(67)99999-2751","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara São Domingos","producao":"Hortifruti","endereco":"Assentamento Sucuri , Lote","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":93,"data":"31/01/2024","regiao":"Rural","nome":"José Melquiades da Silva","cpf":"","responsavel":"","telefone":"(67)99865-6762","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Vitoria","producao":"Hortifruti","endereco":"Assentamento Sucurri , Lote 63","finalidade":"Econômica","area":"3, 2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":94,"data":"31/01/2024","regiao":"Rural","nome":"Beloni Garbin","cpf":"","responsavel":"","telefone":"(67) 99646-3603","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Bom Futuro","producao":"Horticultura","endereco":"Assentamento Sucuri , lote 88","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":95,"data":"31/01/2024","regiao":"Rural","nome":"Vilmar Damião de Oliveira","cpf":"","responsavel":"","telefone":"(67)99625-0110","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Sitio Sabor da Terra","producao":"Horticultura","endereco":"Assentamento Sucuri, Lote 90","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":96,"data":"31/01/2024","regiao":"Rural","nome":"Eadio Martins","cpf":"","responsavel":"","telefone":"(67) 99900-0728","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Rancho Alegre","producao":"Hortifruti","endereco":"Assentamento Sucuri , lote 57","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":97,"data":"31/01/2024","regiao":"Rural","nome":"Lenir Ferreira da Silva Gomes","cpf":"","responsavel":"","telefone":"(67) 99658-7209","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Bom Jesus","producao":"Hortifruti","endereco":"Assenatamanto Sucuri, lote","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":98,"data":"31/01/2024","regiao":"Rural","nome":"ElzaSoares da Silva","cpf":"","responsavel":"","telefone":"(67) 99246-1134","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Varandas do Campo","producao":"Horticultura","endereco":"Assentamento Sucuri , lote 44","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":99,"data":"31/01/2024","regiao":"Rural","nome":"Joaquim dos Santos","cpf":"","responsavel":"","telefone":"(67) 99617-4421","classificacao":"Produtor Rural","pessoas":2,"denominacao":"s/ denominação","producao":"Hortifruti","endereco":"Assentamento Sucuri, Lote 56","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":100,"data":"31/01/2024","regiao":"Rural","nome":"Zaira Loureiro Ferreira","cpf":"","responsavel":"","telefone":"(67) 99941-1603","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara G torres","producao":"Horticultura","endereco":"Assentamento Sucuri , Lote 02","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":101,"data":"31/01/2024","regiao":"Rural","nome":"Valter Martins de Souza","cpf":"","responsavel":"","telefone":"(67) 99869-9553","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Sitio Shekinah","producao":"Horticultura","endereco":"Assentamento Sucuri , lote 94","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":102,"data":"31/01/2024","regiao":"Rural","nome":"Ramona Cleusa Marques Benites","cpf":"","responsavel":"","telefone":"(67) 99260-0763","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Irmãos Benites","producao":"Hortifruti","endereco":"Assentamento Sucuri, lote 55","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":103,"data":"31/01/2024","regiao":"Rural","nome":"Mario Marcio Marques","cpf":"","responsavel":"","telefone":"(67) 99264-6534","classificacao":"Produtor Rural","pessoas":3,"denominacao":"s/ denominação","producao":"Hortifruti","endereco":"Assentamanto Sucuri, lote 87","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":104,"data":"31/01/2024","regiao":"Rural","nome":"Dirceu Santiago Chuquel","cpf":"","responsavel":"","telefone":"(67) 99917-5771","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Pouzo Alegre","producao":"Horticultura","endereco":"Assentamento Sucuri, Lote","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":105,"data":"31/01/2024","regiao":"Rural","nome":"João Oliveira de Carmo","cpf":"","responsavel":"","telefone":"(67)92239-1269","classificacao":"Produtor Rural","pessoas":2,"denominacao":"s/ denominação","producao":"Hortifruti","endereco":"Assentamento Sucuri, Lote 61","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":106,"data":"31/01/2024","regiao":"Rural","nome":"Luciene Rodrigues Carvalho","cpf":"","responsavel":"","telefone":"(67) 99622-0140","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Sonhos Alcançados","producao":"Hortifruti","endereco":"Assentamento Sucuri, Lote 33","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":107,"data":"31/01/2024","regiao":"Rural","nome":"Tatiana Rodrigues Pereira","cpf":"","responsavel":"","telefone":"(67) 99278-1088","classificacao":"Produtor Rural","pessoas":2,"denominacao":"s/ denominação","producao":"Hortifrutura","endereco":"Assentamento Sucuri , Lote 16","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":108,"data":"31/01/2024","regiao":"Rural","nome":"Veimar Izaias Simões","cpf":"","responsavel":"","telefone":"(67) 99678-2981","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Ipê","producao":"Horticultura","endereco":"Assentamento Sucuri, Lote 29","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":109,"data":"02/02/2024","regiao":"Rural","nome":"Alzilene Analia de Araujo","cpf":"","responsavel":"","telefone":"(67)99943-1475","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Estância AJ Cowtry","producao":"Ovinocultura / horticultura","endereco":"Assentamento Estrela Campo Grande, Lote 54","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":110,"data":"05/02/2024","regiao":"Rural","nome":"Neuza Gomes Freitas do Nascimento","cpf":"","responsavel":"","telefone":"(67) 99105-2622","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Paraiso","producao":"Fruticultura","endereco":"Assentamento Estrela , lote 36","finalidade":"Econômica","area":"5,9 hecatres","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":111,"data":"05/02/2024","regiao":"Rural","nome":"Benito dos Santos","cpf":"","responsavel":"","telefone":"(67) 99310-6544","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Santa Maria","producao":"Hortifruti","endereco":"Assentamento Estrela Campo Grande, Lote 26","finalidade":"Econômica","area":"5,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":112,"data":"05/02/2024","regiao":"Rural","nome":"Ary Gonçalves de Rezende","cpf":"","responsavel":"","telefone":"(67)99619-3233","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Café","producao":"hortifruti","endereco":"Assentamento Estrela Campo Grande , Lote 5","finalidade":"Econômica","area":"5,3 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":113,"data":"05/02/2024","regiao":"Rural","nome":"Jaime Andrade do Nascimento","cpf":"","responsavel":"","telefone":"(67)99306-1812","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Estância Francisco de Assis","producao":"hortifruti","endereco":"Rua CG 150, BR 262 Entrada Parque do Laçador","finalidade":"Econômica","area":"3 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":114,"data":"05/02/2024","regiao":"Rural","nome":"Rosana Zampieri","cpf":"","responsavel":"","telefone":"(67)99801-1294","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Meu Cantinho","producao":"Fruticultura","endereco":"Assentamento Pnatanal","finalidade":"Econômica","area":"10 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":115,"data":"06/02/2024","regiao":"Rural","nome":"Reinaldo Calves Rodrigues","cpf":"","responsavel":"","telefone":"(67) 99670-5804","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara nova Canaã","producao":"Horticultura","endereco":"Assentamento Conquista , lote 21","finalidade":"Econômica","area":"17,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":116,"data":"06/02/2024","regiao":"Rural","nome":"Alberto Barbosa","cpf":"","responsavel":"","telefone":"(67)99912-5105","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Estância Barbosa","producao":"Hortifruti","endereco":"Assentamento Conquista, Lote","finalidade":"Econômica","area":"17 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":117,"data":"06/02/2024","regiao":"Rural","nome":"Ivaldino Rocha","cpf":"","responsavel":"","telefone":"(67)99155-8052","classificacao":"Produtor Rural","pessoas":8,"denominacao":"Estância Fazendinha","producao":"Bovinocultura de Leite","endereco":"Assentamento Conquista","finalidade":"Econômica","area":"17, 6 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":118,"data":"06/02/2024","regiao":"Rural","nome":"Luiz Carlos Kommers","cpf":"","responsavel":"","telefone":"(67)99810-1900","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Estância Santo Chão","producao":"Hortifruti","endereco":"Assentamento Conquista, lote 61","finalidade":"Econômica","area":"17 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":119,"data":"06/02/2024","regiao":"Rural","nome":"Joana Tabordo de Mendonça","cpf":"","responsavel":"","telefone":"(67) 99293-1867","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Mundo Encantado","producao":"Hortifruti","endereco":"MS 080, KM 16,5 Entrada a Esquerda","finalidade":"Econômica","area":"2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":120,"data":"06/02/2024","regiao":"Rural","nome":"Ana Clara Teodora Barbosa","cpf":"","responsavel":"","telefone":"(67)99912-5105","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Estância Barbosa","producao":"Fruticultura","endereco":"Assentamento Conquista , lote","finalidade":"Econômica","area":"17 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":121,"data":"06/02/2024","regiao":"Rural","nome":"João José de Araujo","cpf":"","responsavel":"","telefone":"(67)99900-2575","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Estância São João","producao":"Horticultura","endereco":"Assentamento Conquista, Lote 56","finalidade":"Econômica","area":"17,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":122,"data":"06/02/2024","regiao":"Rural","nome":"Valdeci Esterce dos Santos","cpf":"","responsavel":"","telefone":"(67)99298-3459","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Nossa Senhora Apª Pingo de Ouro","producao":"Horticultura","endereco":"Assentamento Conquista , Lote 22","finalidade":"Econômica","area":"18 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":123,"data":"06/02/2024","regiao":"Rural","nome":"José Eduardo Nunes","cpf":"","responsavel":"","telefone":"(67)99908-7693","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Recomeço","producao":"Horticultura","endereco":"Assentamento Conquista , lote 59","finalidade":"Econômica","area":"17,8 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":124,"data":"06/02/2024","regiao":"Rural","nome":"Alessandra Mercado Pereira","cpf":"","responsavel":"","telefone":"(67)99239-7175","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Horizonte","producao":"horticultura","endereco":"Assentamento conquista , lote 49","finalidade":"Econômica","area":"16 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":125,"data":"07/02/2024","regiao":"Rural","nome":"Paulo americo Pereira","cpf":"","responsavel":"","telefone":"(67) 99272-6078","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Sonhos Alcançados","producao":"Hortifruti","endereco":"Assentamanto Sucuri, Lote 42","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":126,"data":"07/07/2024","regiao":"Rural","nome":"Aldo Pereira de Oliveira","cpf":"","responsavel":"","telefone":"(67)99261-8503","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Jatobá","producao":"Horticultura","endereco":"Assentamento Conquista , lote","finalidade":"Econômica","area":"17,8 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":127,"data":"08/02/2024","regiao":"Rural","nome":"Jorge Fernandes","cpf":"","responsavel":"","telefone":"(67)99875-5003","classificacao":"Produtor Rural","pessoas":2,"denominacao":"s/ denominação","producao":"Hortifruti","endereco":"Assentamento Bosque dos lirios II, Lote 35","finalidade":"Econômica","area":"5,5 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":128,"data":"08/02/2024","regiao":"Rural","nome":"Maria Nilza Santos do Nasciemento","cpf":"","responsavel":"","telefone":"(67) 99136-5605","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Ruthquelmeli","producao":"Hortaliças","endereco":"Assentamento Nova Era , Lote 1","finalidade":"Econômica","area":"5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":129,"data":"08/02/2024","regiao":"Rural","nome":"Eloide Martinez de Araujo","cpf":"","responsavel":"","telefone":"(67) 99924-1953","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Santa Isabel","producao":"Horticultura","endereco":"Assentamento Conquista, lote 36","finalidade":"Econômica","area":"18 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":130,"data":"08/02/2024","regiao":"Rural","nome":"Josias Andrade do Nascimento","cpf":"","responsavel":"","telefone":"(67) 99346-2174","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Estância Paraiso","producao":"Hortifruti","endereco":"Assenatamento Estrela Campo Grande, Lote 35","finalidade":"Econômica","area":"5,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":131,"data":"08/02/2024","regiao":"Rural","nome":"Antonio Ramos Gonçalves","cpf":"","responsavel":"","telefone":"(67)99958-1895","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Ramos","producao":"Hortifruti","endereco":"Assentamento Nova Era, lote 30","finalidade":"Econômica","area":"5,4 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":132,"data":"08/02/2024","regiao":"Rural","nome":"Oradi de Souza Gustmann","cpf":"","responsavel":"","telefone":"(67)99261-8503","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Nova Conquista","producao":"Horticultura","endereco":"Assentamento Conquista , Lote 54","finalidade":"Econômica","area":"18 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":133,"data":"15/02/2024","regiao":"Rural","nome":"Hosana da Silva Almeida","cpf":"","responsavel":"","telefone":"(67)99286-6808","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Rosa de Saron","producao":"Horticultura","endereco":"Assentamento Estrela Campo Grande , lote 33","finalidade":"Econômica","area":"5,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":134,"data":"16/02/2024","regiao":"Rural","nome":"Adones Tadeu dos Santos","cpf":"","responsavel":"","telefone":"(67) 99299-8811","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Nossa Senhora de Fatima","producao":"Cultura da Mandioca","endereco":"Assentamento Só Alegria , lote 09","finalidade":"Econômica","area":"4,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":135,"data":"02/02/2024","regiao":"Rural","nome":"Pedro Paulo Cassemiro Martins","cpf":"","responsavel":"","telefone":"(67)99944-8734","classificacao":"Produtor Rural","pessoas":2,"denominacao":"s/ denominação","producao":"Hortifruti","endereco":"Assentamento Conquista , lote 67","finalidade":"Econômica","area":"22,9 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":136,"data":"19/02/2024","regiao":"Rural","nome":"Cristiane Maeda","cpf":"","responsavel":"","telefone":"(67)998143-8449","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Fazenda Tarumã","producao":"Horticultura","endereco":"Br 163","finalidade":"Econômica","area":"3 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":137,"data":"19/02/2024","regiao":"Rural","nome":"João Berlarmino da Silva","cpf":"","responsavel":"","telefone":"(67)99982-9745","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Bilunga","producao":"Horticultura","endereco":"Assentamento Sucuri, lote 35","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":138,"data":"19/02/2024","regiao":"Rural","nome":"Patrick Pereira Berlamino","cpf":"","responsavel":"","telefone":"(67)99982-9745","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Bilunga","producao":"Horticultura","endereco":"Assentamento Sucuri, lote 34","finalidade":"Econômica","area":"3,2 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":139,"data":"19/02/2024","regiao":"Rural","nome":"Jovenir Barros Vieira","cpf":"","responsavel":"","telefone":"(67)99954-1112","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Santa Amelia","producao":"Horticultura","endereco":"Assentamento Nova Era, lote 02","finalidade":"Econômica","area":"6,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":140,"data":"20/02/2024","regiao":"Rural","nome":"Messias Reinaldo Tavres","cpf":"","responsavel":"","telefone":"(67)99994-8021","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Estância Espirito Santo","producao":"Horticultura","endereco":"Assentamento ASSAFI, lote 07,09,17","finalidade":"Econômica","area":"10 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":141,"data":"26/02/2024","regiao":"Rural","nome":"Adão Soares do Amaral","cpf":"","responsavel":"","telefone":"(67)99152-1473","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Recanto da Anta","producao":"Hortifruti","endereco":"Assentamento São Luiz , lote","finalidade":"Econômica","area":"4,6 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":142,"data":"26/02/2024","regiao":"Rural","nome":"Valdionor de Carvalho Moreira","cpf":"","responsavel":"","telefone":"(67)99263-6860","classificacao":"Produtor Rural","pessoas":5,"denominacao":"Chácara Vô Diego","producao":"Produção de cogumelo","endereco":"Assentamento São Luiz , Lote 07","finalidade":"Econômica","area":"4, 6 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":143,"data":"29/02/2024","regiao":"Periurbano","nome":"Ary Yochito Maeda","cpf":"","responsavel":"","telefone":"(67)998143-8449","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Fazenda Tarumã","producao":"Horticultura","endereco":"Br 163, Chácara das Mansões","finalidade":"Econômica","area":"7 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":144,"data":"29/02/2024","regiao":"Distrito Anhanduí","nome":"Flávia Ale de Almeida Laroza","cpf":"","responsavel":"","telefone":"(11)99341-7855","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Parte da Fazenda Estiva","producao":"leiteria / Horticultura","endereco":"Distrito de Anhanduí proximo ao posto de Combustiveis","finalidade":"Econômica","area":"20 Hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":145,"data":"01/03/2024","regiao":"Rural","nome":"Mario Gonda","cpf":"","responsavel":"","telefone":"(67)99983-9810","classificacao":"Produtor Rural","pessoas":3,"denominacao":"Chácara Assaí","producao":"Fruticultura","endereco":"Assentamento Assafi, lote","finalidade":"Econômica","area":"10 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":146,"data":"01/03/2024","regiao":"Rural","nome":"Angelita Passarelo Ferreira","cpf":"","responsavel":"","telefone":"(67)99635-3463","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Araucaria","producao":"Hortifruti","endereco":"Assentamento São Luiz, Lote 14","finalidade":"Econômica","area":"4,6 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":147,"data":"01/03/2024","regiao":"Rural","nome":"Anny Carolinny Ferreira Marques","cpf":"","responsavel":"","telefone":"(67)99917-3401","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácara Araucaria","producao":"Hortifruti","endereco":"Assentamento São Luiz, Lote 14","finalidade":"Econômica","area":"4,6 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":148,"data":"01/03/2024","regiao":"Rural","nome":"Alan Gil Ferreira Marques","cpf":"","responsavel":"","telefone":"(67) 99816-9853","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Chácar Araucaria","producao":"Hortifruti","endereco":"Assentamento São Luiz, Lote 14","finalidade":"Econômica","area":"4,6 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":149,"data":"01/03/2024","regiao":"Segredo","nome":"Wagner Petini","cpf":"","responsavel":"","telefone":"(67)99661-4682","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Chácara Celeste","producao":"Horticultura","endereco":"Rua Lindoiá , Vila Nasser Km 04","finalidade":"Econômica","area":"3 hectares","agriUrbana":"Sim","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":150,"data":"12/03/2024","regiao":"Rural","nome":"Valdecir Colucci","cpf":"","responsavel":"","telefone":"(67)99248-6597","classificacao":"Produtor Rural","pessoas":1,"denominacao":"Estância Colussi","producao":"Produção Carneiro","endereco":"Estrada da Gameleira S/N Morada do sul km 3","finalidade":"Econômica","area":"4,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":151,"data":"27/03/2024","regiao":"Rural","nome":"Neuza Soares dos Santos","cpf":"","responsavel":"","telefone":"(67) 99692-4776","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Fazenda Estrela Dalva","producao":"bovinocultura de leite","endereco":"Assentamento Universal , lote 02","finalidade":"Econômica","area":"5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":152,"data":"03/04/2024","regiao":"Rural","nome":"Elias Dias Freitas","cpf":"","responsavel":"","telefone":"(67)98131-2135","classificacao":"Produtor Rural","pessoas":4,"denominacao":"Sitio Cinco Estrelas","producao":"Bovinocultura de Leite","endereco":"Assenatamanto Conquista, Lote 35","finalidade":"Econômica","area":"18 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":153,"data":"06/02/2024","regiao":"Rural","nome":"Rene Alves Campagna","cpf":"","responsavel":"","telefone":"(67)98188-9455","classificacao":"Produtor Rural","pessoas":3,"denominacao":"s/ denominação","producao":"Bovinocultura de Leite","endereco":"Assentamento Conquista , Lote 17","finalidade":"Econômica","area":"16,8 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""},{"cadastro":154,"data":"05/07/2024","regiao":"Quilombola","nome":"Israel Santos de Arruda","cpf":"","responsavel":"","telefone":"(67) 99623-9620","classificacao":"Produtor Rural","pessoas":2,"denominacao":"Chácara Buriti","producao":"Horticultura","endereco":"Chácara Buriti","finalidade":"Econômica","area":"0,5 hectares","agriUrbana":"Não","anexo24":"Não","anteriorLei":"Não","agroForte":"Sim","pendencias":"","observacoes":""}];
+  <!-- TABELA DE PRODUTORES (SOMENTE COM SENHA) -->
+  <div class="table-section" id="tableSection">
+    <div class="table-locked-box" id="tableLockedBox">
+      <div style="font-size: 28px;">🔐</div>
+      <h4 style="color: var(--blue-dark); font-size: 16px;">Tabela de Produtores Restrita ao Administrador</h4>
+      <p style="font-size: 13px; color: var(--muted); max-width: 480px;">
+        Os gráficos acima podem ser visualizados, mas a tabela completa com dados dos produtores só é exibida após a autenticação com login e senha de administrador.
+      </p>
+      <button type="button" class="btn btn-yellow" id="btnUnlockTableInline">🔑 Informar Login e Senha para Ver Tabela</button>
+    </div>
 
-  let filteredProducers = [...produtoresGeralData];
+    <div class="table-unlocked-content hidden" id="tableUnlockedContent">
+      <div class="table-controls">
+        <div class="filters-group">
+          <input type="search" id="filterSearch" class="control-input" placeholder="Buscar por nome, endereço ou telefone...">
+          <select id="filterCaf" class="control-select">
+            <option value="todos">Status CAF: Todos</option>
+            <option value="Com CAF">Com CAF</option>
+            <option value="Sem CAF">Sem CAF</option>
+          </select>
+          <select id="filterLocalidade" class="control-select">
+            <option value="todas">Localidade: Todas</option>
+          </select>
+          <select id="filterPatrulha" class="control-select">
+            <option value="todos">Patrulha: Todos</option>
+            <option value="Sim">Atendido (Sim)</option>
+            <option value="Não">Não atendido (Não)</option>
+          </select>
+        </div>
+        <div class="lgpd-notice">
+          🔒 <strong>LGPD:</strong> CPF oculto na visualização pública.
+        </div>
+      </div>
 
-  /* =========================================================
-     2. SINCRONIZAÇÃO DE TEMA E ALTURA COM O INDEX.HTML
-  ========================================================= */
-  function syncTheme() {
-    try {
-      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
-                     window.parent.document.body.classList.contains("dark");
-      document.body.classList.toggle("dark", isDark);
-    } catch (e) {}
-  }
-  syncTheme();
-  window.addEventListener("storage", syncTheme);
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nome do Produtor</th>
+              <th>CPF</th>
+              <th>Status CAF</th>
+              <th>Endereço / Localização</th>
+              <th>Localidade</th>
+              <th>Telefone / Contato</th>
+              <th>Patrulha</th>
+            </tr>
+          </thead>
+          <tbody id="producersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 
-  function notifyParentHeight() {
-    const height = Math.max(
-      document.documentElement.scrollHeight,
-      document.body ? document.body.scrollHeight : 0
-    );
-    window.parent.postMessage({
-      type: "gaf-embedded-report-height",
-      height: height
-    }, "*");
-  }
+</div>
 
-  /* =========================================================
-     3. INICIALIZAÇÃO DOS FILTROS E INDICADORES
-  ========================================================= */
-  function initFilters() {
-    const regiaoSelect = document.getElementById("regiaoFilter");
-    const denomSelect = document.getElementById("denominacaoFilter");
-
-    const regioes = [...new Set(produtoresGeralData.map(p => p.regiao).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, "pt-BR"));
-    regiaoSelect.innerHTML = `<option value="">Todas as regiões (${regioes.length})</option>` +
-      regioes.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
-
-    const denominacoes = [...new Set(produtoresGeralData.map(p => p.denominacao).filter(Boolean))]
-      .sort((a, b) => a.localeCompare(b, "pt-BR"));
-    denomSelect.innerHTML = `<option value="">Todas as denominações (${denominacoes.length})</option>` +
-      denominacoes.map(d => `<option value="${escapeHtml(d)}">${escapeHtml(d)}</option>`).join("");
-
-    document.getElementById("statTotal").textContent = produtoresGeralData.length;
-    document.getElementById("statAgroForte").textContent =
-      produtoresGeralData.filter(p => p.agroForte === "Sim").length;
-  }
-
-  function applyFilters() {
-    const query = document.getElementById("searchInput").value.toLocaleLowerCase("pt-BR").trim();
-    const regiao = document.getElementById("regiaoFilter").value;
-    const denom = document.getElementById("denominacaoFilter").value;
-    const prog = document.getElementById("programaFilter").value;
-
-    filteredProducers = produtoresGeralData.filter(p => {
-      const matchRegiao = !regiao || p.regiao === regiao;
-      const matchDenom = !denom || p.denominacao === denom;
-      const matchProg = !prog ||
-        (prog === "agroForte" && p.agroForte === "Sim") ||
-        (prog === "agriUrbana" && p.agriUrbana === "Sim");
-
-      const matchQuery = !query ||
-        String(p.cadastro).includes(query) ||
-        p.nome.toLocaleLowerCase("pt-BR").includes(query) ||
-        p.responsavel.toLocaleLowerCase("pt-BR").includes(query) ||
-        p.denominacao.toLocaleLowerCase("pt-BR").includes(query) ||
-        p.endereco.toLocaleLowerCase("pt-BR").includes(query) ||
-        p.producao.toLocaleLowerCase("pt-BR").includes(query) ||
-        p.telefone.toLocaleLowerCase("pt-BR").includes(query) ||
-        p.observacoes.toLocaleLowerCase("pt-BR").includes(query);
-
-      return matchRegiao && matchDenom && matchProg && matchQuery;
-    });
-
-    const totalPessoas = filteredProducers.reduce((acc, p) => acc + (Number(p.pessoas) || 0), 0);
-    document.getElementById("statFiltered").textContent = filteredProducers.length;
-    document.getElementById("statPessoas").textContent = totalPessoas;
-
-    renderTable();
-  }
-
-  function renderTable() {
-    const tbody = document.getElementById("producersTbody");
-    tbody.replaceChildren();
-
-    if (filteredProducers.length === 0) {
-      const tr = document.createElement("tr");
-      tr.innerHTML = `<td colspan="10" class="empty-state">Nenhum produtor encontrado com os filtros aplicados.</td>`;
-      tbody.appendChild(tr);
-      notifyParentHeight();
-      return;
-    }
-
-    filteredProducers.forEach(p => {
-      const tr = document.createElement("tr");
-      const respHtml = p.responsavel ? `<span class="sub-info">Resp.: ${escapeHtml(p.responsavel)}</span>` : "";
-      const obsHtml = p.observacoes ? `<span class="sub-info">Obs.: ${escapeHtml(p.observacoes)}</span>` : "";
-      const badgeAgro = p.agroForte === "Sim"
-        ? `<span class="badge-sim">Sim</span>`
-        : `<span class="badge-nao">${escapeHtml(p.agroForte || "Não")}</span>`;
-
-      tr.innerHTML = `
-        <td><strong>${escapeHtml(String(p.cadastro))}</strong></td>
-        <td style="white-space:nowrap;">${escapeHtml(p.data || "-")}</td>
-        <td>
-          <strong>${escapeHtml(p.nome)}</strong>
-          ${respHtml}
-        </td>
-        <td><span class="badge-regiao">${escapeHtml(p.regiao || "-")}</span></td>
-        <td>
-          <strong>${escapeHtml(p.denominacao || "-")}</strong>
-          <span class="sub-info">${escapeHtml(p.endereco || "-")}</span>
-          ${obsHtml}
-        </td>
-        <td>${escapeHtml(p.producao || "-")}</td>
-        <td style="white-space:nowrap;">${escapeHtml(p.area || "-")}</td>
-        <td style="text-align:center;">${escapeHtml(String(p.pessoas || "-"))}</td>
-        <td style="white-space:nowrap;">${escapeHtml(p.telefone || "-")}</td>
-        <td style="text-align:center;">${badgeAgro}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-
-    notifyParentHeight();
-  }
-
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text ?? "";
-    return div.innerHTML;
-  }
-
-  /* =========================================================
-     4. EXPORTAR CSV E IMPRIMIR TABELA
-  ========================================================= */
-  document.getElementById("btnExportCsv").addEventListener("click", () => {
-    if (!filteredProducers.length) return;
-
-    const headers = [
-      "NÚMERO CADASTRO",
-      "DATA DE CADASTRAMENTO",
-      "REGIÃO",
-      "PRODUTOR/INSTITUIÇÃO",
-      "RESPONSÁVEL",
-      "TELEFONE",
-      "CLASSIFICAÇÃO",
-      "PESSOAS TRAB/BENEF.",
-      "DENOMINAÇÃO",
-      "PRODUÇÃO PREDOMINANTE",
-      "ENDEREÇO",
-      "FINALIDADE",
-      "ÁREA",
-      "AGRICULTURA URBANA",
-      "ANEXO 24",
-      "ANTERIOR A LEI N. 6.514",
-      "AGRO FORTE E SUSTENTÁVEL",
-      "OBSERVAÇÕES"
-    ];
-
-    const escapeCsv = val => `"${String(val ?? "").replace(/"/g, '""')}"`;
-
-    const lines = [
-      headers.map(escapeCsv).join(";"),
-      ...filteredProducers.map(p => [
-        p.cadastro,
-        p.data,
-        p.regiao,
-        p.nome,
-        p.responsavel,
-        p.telefone,
-        p.classificacao,
-        p.pessoas,
-        p.denominacao,
-        p.producao,
-        p.endereco,
-        p.finalidade,
-        p.area,
-        p.agriUrbana,
-        p.anexo24,
-        p.anteriorLei,
-        p.agroForte,
-        p.observacoes
-      ].map(escapeCsv).join(";"))
-    ];
-
-    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    const today = new Date().toISOString().slice(0, 10);
-
-    link.href = url;
-    link.download = `produtores-rurais-geral-dez2026-${today}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  });
-
-  document.getElementById("btnPrintTable").addEventListener("click", () => {
-    const now = new Date().toLocaleString("pt-BR");
-    document.getElementById("printMeta").textContent =
-      `Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Total exibido: ${filteredProducers.length} registro(s) • Emitido em ${now}`;
-    window.print();
-  });
-
-  document.getElementById("searchInput").addEventListener("input", applyFilters);
-  document.getElementById("regiaoFilter").addEventListener("change", applyFilters);
-  document.getElementById("denominacaoFilter").addEventListener("change", applyFilters);
-  document.getElementById("programaFilter").addEventListener("change", applyFilters);
-
-  window.addEventListener("load", notifyParentHeight);
-  window.addEventListener("resize", notifyParentHeight);
-
-  initFilters();
-  applyFilters();
-</script>
+<!-- Script externo com os dados e a lógica de bloqueio/tabela -->
+<script src="Cadastro_geral_de_produtores_rurais.js"></script>
 </body>
 </html>
