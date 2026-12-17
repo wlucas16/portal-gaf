@@ -94,16 +94,6 @@
     transition: 0.2s;
   }
 
-  .btn-primary {
-    background: var(--yellow);
-    color: var(--blue-dark);
-  }
-
-  .btn-primary:hover {
-    filter: brightness(0.95);
-    transform: translateY(-1px);
-  }
-
   .btn-outline {
     background: rgba(255, 255, 255, 0.14);
     color: #fff;
@@ -329,165 +319,31 @@
     color: var(--muted);
   }
 
-  .btn-edit {
-    background: var(--surface);
-    border: 1px solid var(--border);
+  .address-wrap {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .maps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--blue-light);
     color: var(--blue);
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: bold;
-    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
     transition: 0.15s;
   }
 
-  .btn-edit:hover {
+  .maps-link:hover {
     background: var(--blue);
     color: #fff;
-    border-color: var(--blue);
-  }
-
-  /* MODAL DE EDIÇÃO / CADASTRO */
-  .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.55);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    z-index: 999;
-  }
-
-  .modal-backdrop.open {
-    display: flex;
-  }
-
-  .modal-card {
-    background: var(--surface);
-    width: 100%;
-    max-width: 560px;
-    border-radius: 14px;
-    border-top: 5px solid var(--blue);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-    overflow: hidden;
-  }
-
-  .modal-header {
-    padding: 18px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .modal-header h3 {
-    font-size: 17px;
-    color: var(--blue);
-  }
-
-  .modal-close {
-    background: transparent;
-    border: none;
-    font-size: 22px;
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  .modal-body {
-    padding: 20px 24px;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-  }
-
-  .form-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-  }
-
-  .form-group.full {
-    grid-column: 1 / -1;
-  }
-
-  .form-group label {
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--text);
-  }
-
-  .form-group input,
-  .form-group select {
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text);
-    background: #fff;
-  }
-
-  .form-group input:focus,
-  .form-group select:focus {
-    outline: none;
-    border-color: var(--blue);
-  }
-
-  .cpf-field-wrap {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  .cpf-field-wrap input {
-    width: 100%;
-    padding-right: 40px;
-    font-family: monospace;
-    font-weight: bold;
-  }
-
-  .toggle-cpf-btn {
-    position: absolute;
-    right: 10px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    font-size: 15px;
-    color: var(--muted);
-  }
-
-  .modal-footer {
-    padding: 14px 24px;
-    background: var(--bg);
-    border-top: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .btn-danger {
-    background: #fee2e2;
-    color: #b91c1c;
-  }
-
-  .btn-danger:hover {
-    background: #fecaca;
-  }
-
-  .btn-secondary {
-    background: #e2e8f0;
-    color: var(--text);
-  }
-
-  .btn-save {
-    background: var(--blue);
-    color: #fff;
-  }
-
-  .btn-save:hover {
-    background: var(--blue-dark);
   }
 
   @media (max-width: 1024px) {
@@ -506,9 +362,6 @@
     .kpi-grid {
       grid-template-columns: 1fr;
     }
-    .modal-body {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
 </head>
@@ -525,7 +378,6 @@
     </div>
     <div class="header-actions">
       <button type="button" class="btn btn-outline" id="btnExportCsv">📥 Exportar CSV</button>
-      <button type="button" class="btn btn-primary" id="btnNewProducer">+ Novo Produtor</button>
     </div>
   </div>
 
@@ -615,7 +467,7 @@
         </select>
       </div>
       <div class="lgpd-notice">
-        🔒 <strong>LGPD:</strong> CPF oculto na tabela. Clique em <strong>Editar</strong> para visualizar ou alterar.
+        🔒 <strong>LGPD:</strong> CPF oculto na visualização pública.
       </div>
     </div>
 
@@ -627,11 +479,10 @@
             <th>Nome do Produtor</th>
             <th>CPF</th>
             <th>Status CAF</th>
-            <th>Endereço</th>
+            <th>Endereço / Localização</th>
             <th>Localidade</th>
             <th>Telefone / Contato</th>
             <th>Patrulha</th>
-            <th>Ações</th>
           </tr>
         </thead>
         <tbody id="producersTableBody"></tbody>
@@ -641,157 +492,59 @@
 
 </div>
 
-<!-- MODAL DE EDIÇÃO / NOVO PRODUTOR -->
-<div class="modal-backdrop" id="producerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-card">
-    <div class="modal-header">
-      <h3 id="modalTitle">Editar Produtor Rural</h3>
-      <button type="button" class="modal-close" id="btnCloseModal" aria-label="Fechar">&times;</button>
-    </div>
-    <form id="producerForm">
-      <div class="modal-body">
-        <input type="hidden" id="editId">
-
-        <div class="form-group full">
-          <label for="editNome">Nome do Produtor *</label>
-          <input type="text" id="editNome" required>
-        </div>
-
-        <div class="form-group">
-          <label for="editCpf">CPF (visível apenas na edição)</label>
-          <div class="cpf-field-wrap">
-            <input type="text" id="editCpf" placeholder="000.000.000-00">
-            <button type="button" class="toggle-cpf-btn" id="toggleCpfVisibility" title="Ocultar/Mostrar CPF">👁️</button>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="editStatusCaf">Status CAF</label>
-          <select id="editStatusCaf">
-            <option value="Com CAF">Com CAF</option>
-            <option value="Sem CAF">Sem CAF</option>
-          </select>
-        </div>
-
-        <div class="form-group full">
-          <label for="editEndereco">Endereço / Propriedade</label>
-          <input type="text" id="editEndereco" placeholder="Rua, número, lote ou chácara">
-        </div>
-
-        <div class="form-group">
-          <label for="editLocalidade">Localidade / Região</label>
-          <input type="text" id="editLocalidade" list="localidadesList" placeholder="Ex: Anhanduizinho, Imbirussu...">
-          <datalist id="localidadesList">
-            <option value="Anhanduizinho">
-            <option value="Bandeira">
-            <option value="Centro">
-            <option value="Imbirussu">
-            <option value="Lagoa">
-            <option value="Prosa">
-            <option value="Segredo">
-            <option value="Distrito de Anhanduí">
-            <option value="Distrito de Rochedinho">
-            <option value="Não informada">
-          </datalist>
-        </div>
-
-        <div class="form-group">
-          <label for="editTelefone">Telefone / Contato</label>
-          <input type="text" id="editTelefone" placeholder="(67) 99999-9999">
-        </div>
-
-        <div class="form-group full">
-          <label for="editPatrulha">Atendido pela Patrulha Mecanizada?</label>
-          <select id="editPatrulha">
-            <option value="Sim">Sim</option>
-            <option value="Não">Não</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="btnDeleteProducer">🗑️ Excluir</button>
-        <div style="display:flex; gap:8px;">
-          <button type="button" class="btn btn-secondary" id="btnCancelModal">Cancelar</button>
-          <button type="submit" class="btn btn-save">💾 Salvar Alterações</button>
-        </div>
-      </div>
-    </form>
-  </div>
-</div>
-
 <script>
-const INITIAL_PRODUCERS = [
-  {"id":1,"nome":"ARNALDO ANTONIO MACEDO","cpf":"086.527.671-49","statusCaf":"Com CAF","endereco":"Rua dos Rezende, 155, Jardim Monte Alegre","localidade":"Anhanduizinho","telefone":"(67)99837-5541","patrulha":"Não"},
-  {"id":2,"nome":"BENÍCIA XIMENES","cpf":"237.893.441-68","statusCaf":"Com CAF","endereco":"Rua Taperoá, n° 418, Jardim Manaíra","localidade":"Anhanduizinho","telefone":"(67)99185-2035","patrulha":"Sim"},
-  {"id":3,"nome":"CLEMILTON NÓBREGA MARTINS","cpf":"004.510.561-83","statusCaf":"Com CAF","endereco":"Rua Alfredo Saiad, 30 - Pioneiros","localidade":"Anhanduizinho","telefone":"(67)99613-3049","patrulha":"Sim"},
-  {"id":4,"nome":"DIVINO DE JESUS RAMOS DE ALMEIDA","cpf":"022.108.201-89","statusCaf":"Com CAF","endereco":"Rua Codajás [fundos cachoeira Moreninhas]","localidade":"Bandeira","telefone":"(67)999210-4578","patrulha":"Sim"},
-  {"id":5,"nome":"EDIVALDO DIAS PAIÃO","cpf":"642.459.189-34","statusCaf":"Com CAF","endereco":"Rua Gaudencio Ajalla, 163, Tiradentes","localidade":"Bandeira","telefone":"(67)99196-7648","patrulha":"Não"},
-  {"id":6,"nome":"EDIVALDO FELIPE DE OLIVEIRA","cpf":"003.864.762-17","statusCaf":"Com CAF","endereco":"Rua dos Pereiras, 650, Jardim Monte Alegre","localidade":"Anhanduizinho","telefone":"(67)99297-2865","patrulha":"Sim"},
-  {"id":7,"nome":"FIRMO RANGEL NETO","cpf":"830.076.281-72","statusCaf":"Com CAF","endereco":"Rua Americo Azambuja parte da Fazenda Balsamo","localidade":"Anhanduizinho","telefone":"(67)99180-7077","patrulha":"Sim"},
-  {"id":8,"nome":"IGOR BARRETO BORGES","cpf":"110.351.521-77","statusCaf":"Com CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Sim"},
-  {"id":9,"nome":"INDIRA LAIS MICK","cpf":"016.356.960-62","statusCaf":"Com CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":10,"nome":"JOSÉ CARLOS DIAS BORGES","cpf":"970.868.001-84","statusCaf":"Com CAF","endereco":"Rua Uchoa, 545, Jardim Morenão","localidade":"Anhanduizinho","telefone":"(67) 98445-2347","patrulha":"Sim"},
-  {"id":11,"nome":"JÚLIO GAMA FERNANDES","cpf":"041.044.421-94","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 8","localidade":"Imbirussu","telefone":"(67) 99268-9723","patrulha":"Não"},
-  {"id":12,"nome":"LINDOLFO AMANCIO DE FARIAS","cpf":"554.451.281-72","statusCaf":"Com CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":13,"nome":"MARLENE AZAMBUJA BARBOSA","cpf":"013.940.241-18","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, lote 1","localidade":"Imbirussu","telefone":"(67)99175-3245","patrulha":"Não"},
-  {"id":14,"nome":"RENI RAMOS DE MORAES","cpf":"157.138.491-04","statusCaf":"Com CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":15,"nome":"RORROZA ANTONIA FABRICIO","cpf":"003.805.881-29","statusCaf":"Com CAF","endereco":"Rua Manoel José Lopes, 150, Jardim Cerejeiras","localidade":"Segredo","telefone":"(67)99688-7736","patrulha":"Não"},
-  {"id":16,"nome":"VALDECI PEREIRA CABRAL","cpf":"543.637.051-91","statusCaf":"Com CAF","endereco":"Rua Benicio Pires de Freitas, s/n, Jardim Morenão","localidade":"Anhanduizinho","telefone":"(67)99119-5596","patrulha":"Sim"},
-  {"id":17,"nome":"VANDERLEI AZAMBUJA FERNANDES","cpf":"489.867.121-72","statusCaf":"Com CAF","endereco":"-","localidade":"Não informada","telefone":"(67) 99872-3709","patrulha":"Não"},
-  {"id":18,"nome":"VÂNIA SIMÕES DUARTE","cpf":"001.994.671-61","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 13","localidade":"Imbirussu","telefone":"(67)99106-3623","patrulha":"Não"},
-  {"id":19,"nome":"WILSON DE SOUZA FERREIRA","cpf":"241.880.001-63","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 18","localidade":"Imbirussu","telefone":"(67) 99160-5303","patrulha":"Não"},
-  {"id":20,"nome":"ZÉLIA BISPO ROCHA DE JESUS","cpf":"592.401.991-87","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 12","localidade":"Imbirussu","telefone":"(67)99673-9413","patrulha":"Não"},
-  {"id":21,"nome":"ABEL JOSÉ DA SILVA","cpf":"816.566.701-78","statusCaf":"Sem CAF","endereco":"Rua dos Caiuás, 250, B. Santo Antonio","localidade":"Imbirussu","telefone":"(67)99997-9224","patrulha":"Sim"},
-  {"id":22,"nome":"ANTURI MATOS DE OLIVEIRA","cpf":"705.011.653-04","statusCaf":"Sem CAF","endereco":"Rua dos Pereiras, 642, Bairro Monte Alegre","localidade":"Anhanduizinho","telefone":"(67)99946-4558","patrulha":"Sim"},
-  {"id":23,"nome":"APARECIDO LEAL","cpf":"983.973.038-04","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":24,"nome":"Ariovaldo Leite Ribeiro","cpf":"249.540.041-87","statusCaf":"Sem CAF","endereco":"Rua Brigadeiro Thiago, 687","localidade":"Não informada","telefone":"(67) 98193-7150","patrulha":"Não"},
-  {"id":25,"nome":"Aroldo Azambuja Fernandes","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"Núcleo Industrial Oeste, Lote 4","localidade":"Imbirussu","telefone":"(67) 99829-1759","patrulha":"Não"},
-  {"id":26,"nome":"EDSON DE ARAUJO","cpf":"511.440.856-91","statusCaf":"Sem CAF","endereco":"Rua Nargen Saad, 841, Monte Alegre","localidade":"Anhanduizinho","telefone":"(67)99949-7238","patrulha":"Sim"},
-  {"id":27,"nome":"ELIANE DOS SANTOS","cpf":"884.248.801-10","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Sim"},
-  {"id":28,"nome":"GERALDO REMOALDO DOS SANTOS","cpf":"465.949.901-44","statusCaf":"Sem CAF","endereco":"Rua José Domingos, 154, Santo Eugenio","localidade":"Bandeira","telefone":"(67)99220-8257","patrulha":"Sim"},
-  {"id":29,"nome":"GISELE GAMA FERNANDES","cpf":"072.468.371-24","statusCaf":"Sem CAF","endereco":"Núcleo industrial Oeste, lote 2","localidade":"Imbirussu","telefone":"(67)99199-3118","patrulha":"Não"},
-  {"id":30,"nome":"IRINEU SAGGIORATTO","cpf":"304.809.819-49","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":31,"nome":"IVANIR DA SILVA DIAS","cpf":"077.813.691-49","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":32,"nome":"JOELSON FELICIANO","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":33,"nome":"JOÃO ALEXANDRE DE JESUS","cpf":"199.911.261-04","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":34,"nome":"JOÃO LUIZ","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"Maria Cristina: (67) 99248-6276","patrulha":"Sim"},
-  {"id":35,"nome":"JOÃO PAULO FERREIRA AMORIM DE JESUS","cpf":"068.643.671-77","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":36,"nome":"JOSÉ GALDINO DOS SANTOS","cpf":"337.307.331-68","statusCaf":"Sem CAF","endereco":"Rua Nilton Grande, 05, Bairro Pioneiros","localidade":"Anhanduizinho","telefone":"(67) 99289-0784","patrulha":"Sim"},
-  {"id":37,"nome":"LUIZ PINHEIRO DE OLIVEIRA","cpf":"500.633.671-49","statusCaf":"Sem CAF","endereco":"Av. Conde da boa vista, 2435","localidade":"Lagoa","telefone":"(67)99982-8317","patrulha":"Não"},
-  {"id":38,"nome":"LUIZ ANTONIO DE SOUZA","cpf":"855.869.948-87","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Não"},
-  {"id":39,"nome":"MARCIO DE ASSUNÇÃO FERREIRA","cpf":"048.434.761-61","statusCaf":"Sem CAF","endereco":"Estrada NE 3 Quadra 05 Ch. Poderes","localidade":"Prosa","telefone":"(67)99676-6833","patrulha":"Sim"},
-  {"id":40,"nome":"MARIA BRITO","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"Núcleo Industrial Oeste, Lote 6","localidade":"Imbirussu","telefone":"(67) 99298-2205","patrulha":"Não"},
-  {"id":41,"nome":"MAXELL THOMÉ GOMEZ","cpf":"202.720.901-82","statusCaf":"Sem CAF","endereco":"Rua Mucheque Chizarian, J. Inápolis","localidade":"Imbirussu","telefone":"(67)99963-1401","patrulha":"Não"},
-  {"id":42,"nome":"Nilson Lopes","cpf":"366.467.921-00","statusCaf":"Sem CAF","endereco":"Rua Clevelândia, n° 1552, Jardim Aero Rancho","localidade":"Anhanduizinho","telefone":"(67) 99337-0019","patrulha":"Sim"},
-  {"id":43,"nome":"PAULO HIGA","cpf":"831.602.808-53","statusCaf":"Sem CAF","endereco":"Estrada Saida p/ Rochdeo,[acesso a rua lateral da Leilão Corrêa da Costa]","localidade":"Imbirussu","telefone":"-","patrulha":"Sim"},
-  {"id":44,"nome":"Paulo Leandro Deusdará","cpf":"477.958.231-20","statusCaf":"Sem CAF","endereco":"Rua Abib Possim, n. 07, Loteamento Bethaville","localidade":"Bandeira","telefone":"(67) 99114-4081","patrulha":"Sim"},
-  {"id":45,"nome":"PAULO SÉRGIO AMÉRICO SILVA","cpf":"445.088.081-15","statusCaf":"Sem CAF","endereco":"RUA DOS PEREIRAS, 685, B. MONTE ALEGRE","localidade":"Anhanduizinho","telefone":"(67)99917-2488","patrulha":"Não"},
-  {"id":46,"nome":"Regina de Oliveira","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"Núcleo Industrial Oeste, Lote 15","localidade":"Imbirussu","telefone":"(67) 99228-3661","patrulha":"Não"},
-  {"id":47,"nome":"SANDRA MARA DA SILVA GONÇALVES BARROS","cpf":"991.595.891-91","statusCaf":"Sem CAF","endereco":"-","localidade":"Não informada","telefone":"-","patrulha":"Sim"}
+// Para adicionar o botão do Google Maps ao lado do endereço,
+// basta colar o link dentro do campo "maps" de cada produtor.
+const producers = [
+  {"id":1,"nome":"ARNALDO ANTONIO MACEDO","cpf":"086.527.671-49","statusCaf":"Com CAF","endereco":"Rua dos Rezende, 155, Jardim Monte Alegre","maps":"","localidade":"Anhanduizinho","telefone":"(67)99837-5541","patrulha":"Não"},
+  {"id":2,"nome":"BENÍCIA XIMENES","cpf":"237.893.441-68","statusCaf":"Com CAF","endereco":"Rua Taperoá, n° 418, Jardim Manaíra","maps":"","localidade":"Anhanduizinho","telefone":"(67)99185-2035","patrulha":"Sim"},
+  {"id":3,"nome":"CLEMILTON NÓBREGA MARTINS","cpf":"004.510.561-83","statusCaf":"Com CAF","endereco":"Rua Alfredo Saiad, 30 - Pioneiros","maps":"","localidade":"Anhanduizinho","telefone":"(67)99613-3049","patrulha":"Sim"},
+  {"id":4,"nome":"DIVINO DE JESUS RAMOS DE ALMEIDA","cpf":"022.108.201-89","statusCaf":"Com CAF","endereco":"Rua Codajás [fundos cachoeira Moreninhas]","maps":"","localidade":"Bandeira","telefone":"(67)999210-4578","patrulha":"Sim"},
+  {"id":5,"nome":"EDIVALDO DIAS PAIÃO","cpf":"642.459.189-34","statusCaf":"Com CAF","endereco":"Rua Gaudencio Ajalla, 163, Tiradentes","maps":"","localidade":"Bandeira","telefone":"(67)99196-7648","patrulha":"Não"},
+  {"id":6,"nome":"EDIVALDO FELIPE DE OLIVEIRA","cpf":"003.864.762-17","statusCaf":"Com CAF","endereco":"Rua dos Pereiras, 650, Jardim Monte Alegre","maps":"","localidade":"Anhanduizinho","telefone":"(67)99297-2865","patrulha":"Sim"},
+  {"id":7,"nome":"FIRMO RANGEL NETO","cpf":"830.076.281-72","statusCaf":"Com CAF","endereco":"Rua Americo Azambuja parte da Fazenda Balsamo","maps":"","localidade":"Anhanduizinho","telefone":"(67)99180-7077","patrulha":"Sim"},
+  {"id":8,"nome":"IGOR BARRETO BORGES","cpf":"110.351.521-77","statusCaf":"Com CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Sim"},
+  {"id":9,"nome":"INDIRA LAIS MICK","cpf":"016.356.960-62","statusCaf":"Com CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":10,"nome":"JOSÉ CARLOS DIAS BORGES","cpf":"970.868.001-84","statusCaf":"Com CAF","endereco":"Rua Uchoa, 545, Jardim Morenão","maps":"","localidade":"Anhanduizinho","telefone":"(67) 98445-2347","patrulha":"Sim"},
+  {"id":11,"nome":"JÚLIO GAMA FERNANDES","cpf":"041.044.421-94","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 8","maps":"","localidade":"Imbirussu","telefone":"(67) 99268-9723","patrulha":"Não"},
+  {"id":12,"nome":"LINDOLFO AMANCIO DE FARIAS","cpf":"554.451.281-72","statusCaf":"Com CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":13,"nome":"MARLENE AZAMBUJA BARBOSA","cpf":"013.940.241-18","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, lote 1","maps":"","localidade":"Imbirussu","telefone":"(67)99175-3245","patrulha":"Não"},
+  {"id":14,"nome":"RENI RAMOS DE MORAES","cpf":"157.138.491-04","statusCaf":"Com CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":15,"nome":"RORROZA ANTONIA FABRICIO","cpf":"003.805.881-29","statusCaf":"Com CAF","endereco":"Rua Manoel José Lopes, 150, Jardim Cerejeiras","maps":"","localidade":"Segredo","telefone":"(67)99688-7736","patrulha":"Não"},
+  {"id":16,"nome":"VALDECI PEREIRA CABRAL","cpf":"543.637.051-91","statusCaf":"Com CAF","endereco":"Rua Benicio Pires de Freitas, s/n, Jardim Morenão","maps":"","localidade":"Anhanduizinho","telefone":"(67)99119-5596","patrulha":"Sim"},
+  {"id":17,"nome":"VANDERLEI AZAMBUJA FERNANDES","cpf":"489.867.121-72","statusCaf":"Com CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"(67) 99872-3709","patrulha":"Não"},
+  {"id":18,"nome":"VÂNIA SIMÕES DUARTE","cpf":"001.994.671-61","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 13","maps":"","localidade":"Imbirussu","telefone":"(67)99106-3623","patrulha":"Não"},
+  {"id":19,"nome":"WILSON DE SOUZA FERREIRA","cpf":"241.880.001-63","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 18","maps":"","localidade":"Imbirussu","telefone":"(67) 99160-5303","patrulha":"Não"},
+  {"id":20,"nome":"ZÉLIA BISPO ROCHA DE JESUS","cpf":"592.401.991-87","statusCaf":"Com CAF","endereco":"Núcleo Industrial Oeste, Lote 12","maps":"","localidade":"Imbirussu","telefone":"(67)99673-9413","patrulha":"Não"},
+  {"id":21,"nome":"ABEL JOSÉ DA SILVA","cpf":"816.566.701-78","statusCaf":"Sem CAF","endereco":"Rua dos Caiuás, 250, B. Santo Antonio","maps":"","localidade":"Imbirussu","telefone":"(67)99997-9224","patrulha":"Sim"},
+  {"id":22,"nome":"ANTURI MATOS DE OLIVEIRA","cpf":"705.011.653-04","statusCaf":"Sem CAF","endereco":"Rua dos Pereiras, 642, Bairro Monte Alegre","maps":"","localidade":"Anhanduizinho","telefone":"(67)99946-4558","patrulha":"Sim"},
+  {"id":23,"nome":"APARECIDO LEAL","cpf":"983.973.038-04","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":24,"nome":"Ariovaldo Leite Ribeiro","cpf":"249.540.041-87","statusCaf":"Sem CAF","endereco":"Rua Brigadeiro Thiago, 687","maps":"","localidade":"Não informada","telefone":"(67) 98193-7150","patrulha":"Não"},
+  {"id":25,"nome":"Aroldo Azambuja Fernandes","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"Núcleo Industrial Oeste, Lote 4","maps":"","localidade":"Imbirussu","telefone":"(67) 99829-1759","patrulha":"Não"},
+  {"id":26,"nome":"EDSON DE ARAUJO","cpf":"511.440.856-91","statusCaf":"Sem CAF","endereco":"Rua Nargen Saad, 841, Monte Alegre","maps":"","localidade":"Anhanduizinho","telefone":"(67)99949-7238","patrulha":"Sim"},
+  {"id":27,"nome":"ELIANE DOS SANTOS","cpf":"884.248.801-10","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Sim"},
+  {"id":28,"nome":"GERALDO REMOALDO DOS SANTOS","cpf":"465.949.901-44","statusCaf":"Sem CAF","endereco":"Rua José Domingos, 154, Santo Eugenio","maps":"","localidade":"Bandeira","telefone":"(67)99220-8257","patrulha":"Sim"},
+  {"id":29,"nome":"GISELE GAMA FERNANDES","cpf":"072.468.371-24","statusCaf":"Sem CAF","endereco":"Núcleo industrial Oeste, lote 2","maps":"","localidade":"Imbirussu","telefone":"(67)99199-3118","patrulha":"Não"},
+  {"id":30,"nome":"IRINEU SAGGIORATTO","cpf":"304.809.819-49","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":31,"nome":"IVANIR DA SILVA DIAS","cpf":"077.813.691-49","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":32,"nome":"JOELSON FELICIANO","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":33,"nome":"JOÃO ALEXANDRE DE JESUS","cpf":"199.911.261-04","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":34,"nome":"JOÃO LUIZ","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"Maria Cristina: (67) 99248-6276","patrulha":"Sim"},
+  {"id":35,"nome":"JOÃO PAULO FERREIRA AMORIM DE JESUS","cpf":"068.643.671-77","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":36,"nome":"JOSÉ GALDINO DOS SANTOS","cpf":"337.307.331-68","statusCaf":"Sem CAF","endereco":"Rua Nilton Grande, 05, Bairro Pioneiros","maps":"","localidade":"Anhanduizinho","telefone":"(67) 99289-0784","patrulha":"Sim"},
+  {"id":37,"nome":"LUIZ PINHEIRO DE OLIVEIRA","cpf":"500.633.671-49","statusCaf":"Sem CAF","endereco":"Av. Conde da boa vista, 2435","maps":"","localidade":"Lagoa","telefone":"(67)99982-8317","patrulha":"Não"},
+  {"id":38,"nome":"LUIZ ANTONIO DE SOUZA","cpf":"855.869.948-87","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Não"},
+  {"id":39,"nome":"MARCIO DE ASSUNÇÃO FERREIRA","cpf":"048.434.761-61","statusCaf":"Sem CAF","endereco":"Estrada NE 3 Quadra 05 Ch. Poderes","maps":"","localidade":"Prosa","telefone":"(67)99676-6833","patrulha":"Sim"},
+  {"id":40,"nome":"MARIA BRITO","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"Núcleo Industrial Oeste, Lote 6","maps":"","localidade":"Imbirussu","telefone":"(67) 99298-2205","patrulha":"Não"},
+  {"id":41,"nome":"MAXELL THOMÉ GOMEZ","cpf":"202.720.901-82","statusCaf":"Sem CAF","endereco":"Rua Mucheque Chizarian, J. Inápolis","maps":"","localidade":"Imbirussu","telefone":"(67)99963-1401","patrulha":"Não"},
+  {"id":42,"nome":"Nilson Lopes","cpf":"366.467.921-00","statusCaf":"Sem CAF","endereco":"Rua Clevelândia, n° 1552, Jardim Aero Rancho","maps":"","localidade":"Anhanduizinho","telefone":"(67) 99337-0019","patrulha":"Sim"},
+  {"id":43,"nome":"PAULO HIGA","cpf":"831.602.808-53","statusCaf":"Sem CAF","endereco":"Estrada Saida p/ Rochdeo,[acesso a rua lateral da Leilão Corrêa da Costa]","maps":"","localidade":"Imbirussu","telefone":"-","patrulha":"Sim"},
+  {"id":44,"nome":"Paulo Leandro Deusdará","cpf":"477.958.231-20","statusCaf":"Sem CAF","endereco":"Rua Abib Possim, n. 07, Loteamento Bethaville","maps":"","localidade":"Bandeira","telefone":"(67) 99114-4081","patrulha":"Sim"},
+  {"id":45,"nome":"PAULO SÉRGIO AMÉRICO SILVA","cpf":"445.088.081-15","statusCaf":"Sem CAF","endereco":"RUA DOS PEREIRAS, 685, B. MONTE ALEGRE","maps":"","localidade":"Anhanduizinho","telefone":"(67)99917-2488","patrulha":"Não"},
+  {"id":46,"nome":"Regina de Oliveira","cpf":"Não informado","statusCaf":"Sem CAF","endereco":"Núcleo Industrial Oeste, Lote 15","maps":"","localidade":"Imbirussu","telefone":"(67) 99228-3661","patrulha":"Não"},
+  {"id":47,"nome":"SANDRA MARA DA SILVA GONÇALVES BARROS","cpf":"991.595.891-91","statusCaf":"Sem CAF","endereco":"-","maps":"","localidade":"Não informada","telefone":"-","patrulha":"Sim"}
 ];
 
-const STORAGE_KEY = "gaf_produtores_rurais_v1";
-
-function loadProducers() {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch (e) {}
-  return [...INITIAL_PRODUCERS];
-}
-
-function saveProducers(list) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  } catch (e) {}
-  notifyParentStats(list.length);
-}
-
-let producers = loadProducers();
 let chartLocInstance = null;
 let chartCafInstance = null;
 let chartPatInstance = null;
@@ -939,7 +692,7 @@ function renderTable() {
   tbody.innerHTML = "";
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:24px; color:#64748b;">Nenhum produtor encontrado com os filtros aplicados.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:24px; color:#64748b;">Nenhum produtor encontrado com os filtros aplicados.</td></tr>`;
     notifyParentHeight();
     return;
   }
@@ -950,146 +703,41 @@ function renderTable() {
     const cafClass = p.statusCaf === "Com CAF" ? "badge-caf-sim" : "badge-caf-nao";
     const patClass = p.patrulha === "Sim" ? "badge-patrulha-sim" : "badge-patrulha-nao";
 
+    const mapsLinkHtml = p.maps && p.maps.trim() !== ""
+      ? `<a href="${p.maps}" target="_blank" rel="noopener noreferrer" class="maps-link" title="Abrir localização no Google Maps">📍 Maps</a>`
+      : "";
+
     tr.innerHTML = `
       <td><strong>${index + 1}</strong></td>
       <td><strong>${p.nome}</strong></td>
-      <td><span class="cpf-masked" title="CPF oculto por segurança. Clique em Editar para visualizar.">${maskCpfDisplay(p.cpf)}</span></td>
+      <td><span class="cpf-masked" title="CPF oculto por segurança.">${maskCpfDisplay(p.cpf)}</span></td>
       <td><span class="badge ${cafClass}">${p.statusCaf}</span></td>
-      <td>${p.endereco || "-"}</td>
+      <td>
+        <div class="address-wrap">
+          <span>${p.endereco || "-"}</span>
+          ${mapsLinkHtml}
+        </div>
+      </td>
       <td>${p.localidade || "Não informada"}</td>
       <td>${p.telefone || "-"}</td>
       <td><span class="badge ${patClass}">${p.patrulha}</span></td>
-      <td>
-        <button type="button" class="btn-edit" data-id="${p.id}">✏️ Editar</button>
-      </td>
     `;
     tbody.appendChild(tr);
-  });
-
-  document.querySelectorAll(".btn-edit").forEach(btn => {
-    btn.addEventListener("click", () => openModal(Number(btn.dataset.id)));
   });
 
   notifyParentHeight();
 }
 
-/* MODAL LOGIC */
-const modal = document.getElementById("producerModal");
-const form = document.getElementById("producerForm");
-const cpfInput = document.getElementById("editCpf");
-
-function openModal(id = null) {
-  cpfInput.type = "text";
-  document.getElementById("toggleCpfVisibility").textContent = "🙈";
-
-  if (id !== null) {
-    const prod = producers.find(p => p.id === id);
-    if (!prod) return;
-
-    document.getElementById("modalTitle").textContent = "Editar Cadastro do Produtor";
-    document.getElementById("editId").value = prod.id;
-    document.getElementById("editNome").value = prod.nome;
-    document.getElementById("editCpf").value = prod.cpf === "Não informado" ? "" : prod.cpf;
-    document.getElementById("editStatusCaf").value = prod.statusCaf;
-    document.getElementById("editEndereco").value = prod.endereco === "-" ? "" : prod.endereco;
-    document.getElementById("editLocalidade").value = prod.localidade === "Não informada" ? "" : prod.localidade;
-    document.getElementById("editTelefone").value = prod.telefone === "-" ? "" : prod.telefone;
-    document.getElementById("editPatrulha").value = prod.patrulha;
-    document.getElementById("btnDeleteProducer").style.display = "inline-flex";
-  } else {
-    document.getElementById("modalTitle").textContent = "Cadastrar Novo Produtor";
-    form.reset();
-    document.getElementById("editId").value = "";
-    document.getElementById("btnDeleteProducer").style.display = "none";
-  }
-
-  modal.classList.add("open");
-}
-
-function closeModal() {
-  modal.classList.remove("open");
-}
-
-document.getElementById("toggleCpfVisibility").addEventListener("click", () => {
-  if (cpfInput.type === "text") {
-    cpfInput.type = "password";
-    document.getElementById("toggleCpfVisibility").textContent = "👁️";
-  } else {
-    cpfInput.type = "text";
-    document.getElementById("toggleCpfVisibility").textContent = "🙈";
-  }
-});
-
-// Máscara automática de CPF ao digitar no modal
-cpfInput.addEventListener("input", e => {
-  let v = e.target.value.replace(/\D/g, "").slice(0, 11);
-  if (v.length > 9) {
-    v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, "$1.$2.$3-$4");
-  } else if (v.length > 6) {
-    v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, "$1.$2.$3");
-  } else if (v.length > 3) {
-    v = v.replace(/(\d{3})(\d{1,3})/, "$1.$2");
-  }
-  e.target.value = v;
-});
-
-form.addEventListener("submit", e => {
-  e.preventDefault();
-
-  const idVal = document.getElementById("editId").value;
-  const payload = {
-    nome: document.getElementById("editNome").value.trim().toUpperCase(),
-    cpf: document.getElementById("editCpf").value.trim() || "Não informado",
-    statusCaf: document.getElementById("editStatusCaf").value,
-    endereco: document.getElementById("editEndereco").value.trim() || "-",
-    localidade: document.getElementById("editLocalidade").value.trim() || "Não informada",
-    telefone: document.getElementById("editTelefone").value.trim() || "-",
-    patrulha: document.getElementById("editPatrulha").value
-  };
-
-  if (idVal) {
-    const idx = producers.findIndex(p => p.id === Number(idVal));
-    if (idx !== -1) {
-      producers[idx] = { ...producers[idx], ...payload };
-    }
-  } else {
-    const nextId = producers.length > 0 ? Math.max(...producers.map(p => p.id)) + 1 : 1;
-    producers.push({ id: nextId, ...payload });
-  }
-
-  saveProducers(producers);
-  refreshAll();
-  closeModal();
-});
-
-document.getElementById("btnDeleteProducer").addEventListener("click", () => {
-  const idVal = Number(document.getElementById("editId").value);
-  if (!idVal) return;
-
-  if (confirm("Deseja realmente excluir este produtor do cadastro?")) {
-    producers = producers.filter(p => p.id !== idVal);
-    saveProducers(producers);
-    refreshAll();
-    closeModal();
-  }
-});
-
-document.getElementById("btnNewProducer").addEventListener("click", () => openModal(null));
-document.getElementById("btnCloseModal").addEventListener("click", closeModal);
-document.getElementById("btnCancelModal").addEventListener("click", closeModal);
-modal.addEventListener("click", e => {
-  if (e.target === modal) closeModal();
-});
-
 /* EXPORTAR CSV */
 document.getElementById("btnExportCsv").addEventListener("click", () => {
-  const headers = ["Item", "Nome do Produtor", "CPF", "Status CAF", "Endereço", "Localidade", "Telefone / Contato", "Patrulha Mecanizada"];
+  const headers = ["Item", "Nome do Produtor", "CPF", "Status CAF", "Endereço", "Link Maps", "Localidade", "Telefone / Contato", "Patrulha Mecanizada"];
   const rows = producers.map((p, i) => [
     i + 1,
     `"${p.nome.replace(/"/g, '""')}"`,
-    `"${p.cpf}"`,
+    `"${maskCpfDisplay(p.cpf)}"`,
     `"${p.statusCaf}"`,
     `"${p.endereco.replace(/"/g, '""')}"`,
+    `"${(p.maps || "").replace(/"/g, '""')}"`,
     `"${p.localidade.replace(/"/g, '""')}"`,
     `"${p.telefone.replace(/"/g, '""')}"`,
     `"${p.patrulha}"`
@@ -1147,3 +795,4 @@ window.addEventListener("resize", notifyParentHeight);
 </script>
 </body>
 </html>
+```[cite: 8]
