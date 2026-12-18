@@ -1,485 +1,4 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Serviços de Trator | Portal GAF</title>
-<link rel="stylesheet" href="./style.css">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
-<style>
-  :root {
-    --blue: #283587;
-    --blue-dark: #1c2869;
-    --blue-light: #e9ecf9;
-    --yellow: #ffcc00;
-    --green: #16a34a;
-    --green-bg: #dcfce7;
-    --bg: #f4f6fb;
-    --surface: #ffffff;
-    --text: #1e293b;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --shadow: 0 4px 16px rgba(40, 53, 135, 0.06);
-  }
 
-  body.dark {
-    --bg: #0f172a;
-    --surface: #1e293b;
-    --text: #f1f5f9;
-    --muted: #94a3b8;
-    --border: #334155;
-    --blue-light: rgba(40, 53, 135, 0.35);
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-  }
-
-  * {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-  }
-
-  body {
-    font-family: Arial, Helvetica, sans-serif;
-    background: transparent;
-    color: var(--text);
-    padding: 4px 2px 36px;
-    line-height: 1.5;
-  }
-
-  .container {
-    max-width: 1480px;
-    margin: 0 auto;
-  }
-
-  /* CABEÇALHO PADRÃO PORTAL GAF */
-  .header-banner {
-    background: linear-gradient(115deg, var(--blue), #394da5);
-    color: #fff;
-    padding: 26px 30px;
-    border-radius: 14px;
-    border-bottom: 4px solid var(--yellow);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow);
-  }
-
-  .header-banner small {
-    font-size: 11px;
-    letter-spacing: 1px;
-    opacity: 0.9;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 6px;
-    font-weight: bold;
-    color: var(--yellow);
-  }
-
-  .header-banner h2 {
-    font-size: clamp(20px, 2.5vw, 26px);
-    font-weight: 800;
-    letter-spacing: -0.3px;
-  }
-
-  .header-banner p {
-    font-size: 13px;
-    opacity: 0.9;
-    margin-top: 4px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .header-actions {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  .btn {
-    border: none;
-    border-radius: 9px;
-    padding: 10px 16px;
-    font-size: 12.5px;
-    font-weight: bold;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    transition: 0.2s;
-  }
-
-  .btn-primary {
-    background: var(--yellow);
-    color: var(--blue-dark);
-  }
-
-  .btn-primary:hover {
-    filter: brightness(0.95);
-    transform: translateY(-1px);
-  }
-
-  .btn-outline {
-    background: rgba(255, 255, 255, 0.14);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.35);
-  }
-
-  .btn-outline:hover {
-    background: rgba(255, 255, 255, 0.24);
-  }
-
-  /* CARDS KPI PADRÃO GAF */
-  .kpi-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
-    margin-bottom: 22px;
-  }
-
-  .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--blue);
-    border-radius: 12px;
-    padding: 18px 20px;
-    box-shadow: var(--shadow);
-  }
-
-  .kpi-card.accent-yellow {
-    border-top-color: var(--yellow);
-  }
-
-  .kpi-card.accent-green {
-    border-top-color: var(--green);
-  }
-
-  .kpi-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .kpi-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 10px;
-    background: rgba(255, 204, 0, 0.22);
-    color: var(--blue);
-    display: grid;
-    place-items: center;
-  }
-
-  body.dark .kpi-icon {
-    color: var(--yellow);
-  }
-
-  .kpi-badge {
-    font-size: 10px;
-    font-weight: bold;
-    color: var(--muted);
-    letter-spacing: 0.7px;
-    text-transform: uppercase;
-  }
-
-  .kpi-card h3 {
-    font-size: 28px;
-    color: var(--blue);
-    margin-bottom: 4px;
-    font-weight: 800;
-  }
-
-  body.dark .kpi-card h3 {
-    color: #fff;
-  }
-
-  .kpi-operators {
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--blue);
-    margin-bottom: 6px;
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  body.dark .kpi-operators {
-    color: #fff;
-  }
-
-  .kpi-operators small {
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--muted);
-  }
-
-  .kpi-card p {
-    font-size: 12px;
-    color: var(--muted);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  .pct-pill {
-    background: var(--blue-light);
-    color: var(--blue);
-    font-weight: bold;
-    padding: 2px 7px;
-    border-radius: 6px;
-    font-size: 11px;
-  }
-
-  body.dark .pct-pill {
-    color: var(--yellow);
-  }
-
-  /* FILTROS */
-  .filters-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
-    margin-bottom: 22px;
-    box-shadow: var(--shadow);
-  }
-
-  .filters-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .filters-header h4 {
-    font-size: 13px;
-    font-weight: bold;
-    color: var(--blue);
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-  }
-
-  body.dark .filters-header h4 {
-    color: #fff;
-  }
-
-  .filters-header span {
-    font-size: 11.5px;
-    color: var(--muted);
-  }
-
-  .filters-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .filter-group label {
-    display: block;
-    font-size: 11px;
-    font-weight: bold;
-    color: var(--muted);
-    text-transform: uppercase;
-    margin-bottom: 5px;
-  }
-
-  .control-input,
-  .control-select {
-    width: 100%;
-    height: 38px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--text);
-    background: var(--bg);
-    outline: none;
-  }
-
-  .control-input:focus,
-  .control-select:focus {
-    border-color: var(--blue);
-  }
-
-  .search-wrap {
-    position: relative;
-  }
-
-  .search-wrap i {
-    position: absolute;
-    left: 11px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    width: 15px;
-    height: 15px;
-  }
-
-  .search-wrap input {
-    padding-left: 34px;
-  }
-
-  /* GRÁFICOS CHART.JS */
-  .charts-grid {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 16px;
-    margin-bottom: 22px;
-  }
-
-  .chart-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-    display: flex;
-    flex-direction: column;
-  }
-
-  .chart-card h4 {
-    font-size: 14px;
-    color: var(--blue);
-    margin-bottom: 4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  body.dark .chart-card h4 {
-    color: #fff;
-  }
-
-  .chart-card span.chart-sub {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-bottom: 14px;
-  }
-
-  .chart-wrapper {
-    position: relative;
-    height: 300px;
-    width: 100%;
-  }
-
-  /* TABELA */
-  .table-section {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-  }
-
-  .table-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 14px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .table-header h4 {
-    font-size: 15px;
-    color: var(--blue);
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-
-  body.dark .table-header h4 {
-    color: #fff;
-  }
-
-  .table-header p {
-    font-size: 12px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .table-tools {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-
-  .btn-csv {
-    background: #15803d;
-    color: #fff;
-    padding: 7px 13px;
-    font-size: 12px;
-    border-radius: 8px;
-  }
-
-  .btn-csv:hover {
-    background: #166534;
-  }
-
-  .count-badge {
-    font-size: 12px;
-    font-weight: bold;
-    color: var(--muted);
-    background: var(--bg);
-    padding: 6px 12px;
-    border-radius: 8px;
-    border: 1px solid var(--border);
-  }
-
-  .count-badge strong {
-    color: var(--blue);
-  }
-
-  body.dark .count-badge strong {
-    color: var(--yellow);
-  }
-
-  .print-only-header {
-    display: none;
-  }
-
-  .table-responsive {
-    width: 100%;
-    overflow-x: auto;
-  }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 12.5px;
-    text-align: left;
-  }
-
-  thead th {
-    background: var(--blue);
-    color: #ffffff;
-    font-weight: bold;
-    font-size: 11px;
-    text-transform: uppercase;
-    letter-spacing: 0.4px;
-    padding: 11px 12px;
-    white-space: nowrap;
-  }
-
-  tbody td {
     padding: 10px 12px;
     border-bottom: 1px solid var(--border);
     vertical-align: middle;
@@ -591,6 +110,47 @@
       font-size: 10.5px;
       color: #475569;
     }
+
+    .print-kpi-grid {
+      display: grid !important;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
+    .print-kpi-box {
+      border: 1px solid #cbd5e1 !important;
+      border-top: 3px solid #283587 !important;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #f8fafc !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .print-kpi-box small {
+      display: block;
+      font-size: 8.5px;
+      font-weight: bold;
+      color: #475569 !important;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .print-kpi-box strong {
+      display: block;
+      font-size: 13px;
+      color: #283587 !important;
+      margin-top: 2px;
+    }
+
+    .print-kpi-box span {
+      display: block;
+      font-size: 8.5px;
+      color: #64748b !important;
+      margin-top: 1px;
+    }
+
 
     table {
       font-size: 9.5px !important;
@@ -771,6 +331,28 @@
     <div class="print-only-header">
       <h1>PORTAL GAF • RELATÓRIO DE SERVIÇOS DE TRATOR E MAQUINÁRIO</h1>
       <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
+      <div class="print-kpi-grid">
+        <div class="print-kpi-box">
+          <small>Atendimentos</small>
+          <strong id="print-kpi-atendimentos">0</strong>
+          <span id="print-kpi-atend-pct">100% dos registros</span>
+        </div>
+        <div class="print-kpi-box">
+          <small>Total de Horas</small>
+          <strong id="print-kpi-horas">0.0h</strong>
+          <span>Horímetro acumulado</span>
+        </div>
+        <div class="print-kpi-box">
+          <small>Beneficiários</small>
+          <strong id="print-kpi-produtores">0</strong>
+          <span>Produtores / Lotes distintos</span>
+        </div>
+        <div class="print-kpi-box">
+          <small>Operadores</small>
+          <strong id="print-kpi-operadores">0.0h | 0.0h</strong>
+          <span>Silvano | Marcos</span>
+        </div>
+      </div>
     </div>
 
     <div class="table-header no-print">
@@ -1238,6 +820,13 @@
     document.getElementById('kpi-total-produtores').innerText = produtoresUnicos;
     document.getElementById('kpi-operador-silvano').innerText = `${silvanoHoras.toFixed(1)}h`;
     document.getElementById('kpi-operador-marcos').innerText = `${marcosHoras.toFixed(1)}h`;
+
+    const pct = ((totalAtend / tratorData.length) * 100).toFixed(0);
+    document.getElementById('print-kpi-atendimentos').innerText = totalAtend;
+    document.getElementById('print-kpi-atend-pct').innerText = `${pct}% dos registros`;
+    document.getElementById('print-kpi-horas').innerText = `${totalHoras.toFixed(1)}h`;
+    document.getElementById('print-kpi-produtores').innerText = produtoresUnicos;
+    document.getElementById('print-kpi-operadores').innerText = `${silvanoHoras.toFixed(1)}h | ${marcosHoras.toFixed(1)}h`;
   }
 
   function updateCharts(data) {
