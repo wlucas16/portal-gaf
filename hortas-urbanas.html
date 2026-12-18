@@ -12,112 +12,530 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link rel="stylesheet" href="./hortas-urbanas.css"><!-- caminho do css -->
+    <link rel="stylesheet" href="./hortas-urbanas.css">
     <style>
+        :root {
+            --blue: #283587;
+            --blue-dark: #1c2869;
+            --blue-light: #e9ecf9;
+            --yellow: #ffcc00;
+            --green: #16a34a;
+            --green-bg: #dcfce7;
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 16px rgba(40, 53, 135, 0.06);
+        }
+
+        body.dark {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --blue-light: rgba(40, 53, 135, 0.35);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: transparent;
+            color: var(--text);
+            padding: 4px 2px 36px;
+            line-height: 1.5;
+        }
+
+        .container-gaf {
+            max-width: 1480px;
+            margin: 0 auto;
+        }
+
+        /* CABEÇALHO PADRÃO PORTAL GAF */
+        .header-banner {
+            background: linear-gradient(115deg, var(--blue), #394da5);
+            color: #fff;
+            padding: 26px 30px;
+            border-radius: 14px;
+            border-bottom: 4px solid var(--yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-banner small {
+            font-size: 11px;
+            letter-spacing: 1px;
+            opacity: 0.95;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: var(--yellow);
+        }
+
+        .header-banner h1 {
+            font-size: clamp(20px, 2.5vw, 26px);
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #fff;
+        }
+
+        .header-banner p {
+            font-size: 13px;
+            opacity: 0.92;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #f1f5f9;
+        }
+
+        .header-banner .sub-note {
+            font-size: 11.5px;
+            opacity: 0.82;
+            margin-top: 6px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-gaf {
+            border: none;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-size: 12.5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            transition: 0.2s;
+        }
+
+        .btn-gaf-primary {
+            background: var(--yellow);
+            color: var(--blue-dark);
+        }
+
+        .btn-gaf-primary:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
+        }
+
+        .btn-gaf-outline {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            text-decoration: none;
+        }
+
+        .btn-gaf-outline:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        /* CARDS KPI PADRÃO GAF */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--blue);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card.accent-yellow {
+            border-top-color: var(--yellow);
+        }
+
+        .kpi-card.accent-green {
+            border-top-color: var(--green);
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 204, 0, 0.22);
+            color: var(--blue);
+            display: grid;
+            place-items: center;
+        }
+
+        body.dark .kpi-icon {
+            color: var(--yellow);
+        }
+
+        .kpi-badge {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--muted);
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .kpi-card h3 {
+            font-size: 28px;
+            color: var(--blue);
+            margin-bottom: 4px;
+            font-weight: 800;
+        }
+
+        body.dark .kpi-card h3 {
+            color: #fff;
+        }
+
+        .kpi-card p {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .pct-pill {
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        body.dark .pct-pill {
+            color: var(--yellow);
+        }
+
+        /* CARDS DE GRÁFICOS E TABELA */
+        .gaf-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .gaf-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .gaf-card-header h2 {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        body.dark .gaf-card-header h2 {
+            color: #fff;
+        }
+
+        .gaf-card-header p {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .gaf-subbox {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        /* TABELA PADRÃO GAF */
+        .table-gaf thead th {
+            background: var(--blue);
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 11px 12px;
+            white-space: nowrap;
+        }
+
+        .table-gaf tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        .table-gaf tbody tr:hover {
+            background: var(--blue-light);
+        }
+
+        .table-gaf tfoot tr {
+            background: var(--bg);
+            color: var(--text);
+            border-top: 2px solid var(--border);
+        }
+
+        body.dark .text-slate-900,
+        body.dark .text-slate-800,
+        body.dark .text-slate-700 {
+            color: var(--text) !important;
+        }
+
+        body.dark .text-slate-500,
+        body.dark .text-slate-600 {
+            color: var(--muted) !important;
+        }
+
+        body.dark #tableSearchInput {
+            background: var(--bg);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        /* CABEÇALHO EXCLUSIVO DE IMPRESSÃO */
+        .print-only-header,
+        .print-kpi-grid {
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .kpi-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* IMPRESSÃO A4 PAISAGEM */
         @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+            }
+
             .no-print,
             .gaf-subpage-bar {
                 display: none !important;
             }
-            body {
-                background: #ffffff !important;
+
+            .gaf-card {
+                border: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .print-only-header {
+                display: block !important;
+                margin-bottom: 10px;
+                padding-bottom: 6px;
+                border-bottom: 2px solid #283587;
+            }
+
+            .print-only-header h1 {
+                font-size: 15px;
+                font-weight: 800;
+                color: #283587;
+            }
+
+            .print-only-header p {
+                font-size: 10.5px;
+                color: #475569;
+            }
+
+            .print-kpi-grid {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+                margin: 10px 0 12px;
+            }
+
+            .print-kpi-box {
+                border: 1px solid #cbd5e1 !important;
+                border-top: 3px solid #283587 !important;
+                border-radius: 6px;
+                padding: 6px 8px;
+                background: #f8fafc !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .print-kpi-box small {
+                display: block;
+                font-size: 8.5px;
+                font-weight: bold;
+                color: #475569 !important;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+            }
+
+            .print-kpi-box strong {
+                display: block;
+                font-size: 13px;
+                color: #283587 !important;
+                margin-top: 2px;
+            }
+
+            .print-kpi-box span {
+                display: block;
+                font-size: 8.5px;
+                color: #64748b !important;
+                margin-top: 1px;
+            }
+
+            .table-gaf {
+                font-size: 9.5px !important;
+            }
+
+            .table-gaf thead th {
+                background: #283587 !important;
+                color: #fff !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 5px 6px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            .table-gaf tbody td,
+            .table-gaf tfoot td {
+                padding: 5px 6px !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+            }
+
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
             }
         }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
-<nav class="gaf-subpage-bar px-4 py-3"><div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-<span class="font-bold tracking-wide">PORTAL GAF · HORTAS URBANAS</span>
-<a href="./index.html" class="text-sm font-semibold">← Voltar ao Portal GAF</a></div></nav>
+<body>
+<nav class="gaf-subpage-bar px-4 py-3 no-print" style="background: var(--blue); color: #fff; border-bottom: 3px solid var(--yellow); margin-bottom: 16px;">
+    <div class="container-gaf flex flex-wrap items-center justify-between gap-3">
+        <span class="font-bold tracking-wide text-sm">PORTAL GAF · HORTAS URBANAS</span>
+        <a href="./index.html" class="btn-gaf btn-gaf-outline" style="padding: 6px 12px; font-size: 12px;">← Voltar ao Portal GAF</a>
+    </div>
+</nav>
 
-<div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- HEADER -->
-    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+<div class="container-gaf px-2">
+    <!-- HEADER PADRÃO PORTAL GAF -->
+    <header class="header-banner no-print">
         <div>
-            <div class="flex items-center gap-2 text-emerald-600 font-semibold text-sm mb-1">
-                <i data-lucide="sprout" class="w-5 h-5"></i>
-                <span>Secretaria Municipal de Meio Ambiente, Gestão Urbana e Desenvolvimento Econômico, Turístico e Sustentável – SEMADES /<br>Gerência de Agronegócio e Agricultura Familiar – GAF</span>
-            </div>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                HORTAS URBANAS
-            </h1>
-            <p class="text-slate-500 text-sm mt-1 flex items-center gap-2">
-                <i data-lucide="calendar" class="w-4 h-4 text-slate-400"></i>
+            <small>
+                <i data-lucide="sprout" style="width:14px;height:14px;"></i>
+                SEMADES • GERÊNCIA DE AGRONEGÓCIO E AGRICULTURA FAMILIAR • HORTAS URBANAS
+            </small>
+            <h1>HORTAS URBANAS</h1>
+            <p>
+                <i data-lucide="calendar" style="width:14px;height:14px;"></i>
                 <span>Período de Acompanhamento: <strong>Janeiro a Dezembro de 2026</strong></span>
             </p>
-            <p class="text-xs text-slate-500 mt-2">Os indicadores, gráficos e registros deste painel foram preservados do anexo fornecido e referem-se às entregas de mudas de 2026.</p>
+            <div class="sub-note">Os indicadores, gráficos e registros deste painel foram preservados do anexo fornecido e referem-se às entregas de mudas de 2026.</div>
         </div>
-        <div class="flex flex-wrap items-center gap-3 no-print">
-            <button type="button" onclick="window.print()" class="flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm cursor-pointer">
-                <i data-lucide="printer" class="w-4 h-4"></i>
-                Imprimir
+        <div class="header-actions">
+            <button type="button" onclick="window.print()" class="btn-gaf btn-gaf-primary">
+                <i data-lucide="printer" style="width:14px;height:14px;"></i>
+                Imprimir / PDF
             </button>
         </div>
     </header>
 
-    <!-- METRIC KPI CARDS -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+    <!-- METRIC KPI CARDS PADRÃO GAF -->
+    <div class="kpi-grid no-print">
         <!-- Total Bandejas -->
-        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full flex items-start justify-end p-3 text-emerald-500">
-                <i data-lucide="boxes" class="w-6 h-6"></i>
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="boxes" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">BANDEJAS</span>
             </div>
-            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Total de Bandejas</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-bandejas">894</div>
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
-                <span class="bg-emerald-100 text-emerald-700 font-bold px-2 py-0.5 rounded-md">100%</span>
-                <span>meta do período</span>
-            </div>
+            <h3 id="kpi-bandejas">894</h3>
+            <p>
+                <span class="pct-pill">100%</span>
+                meta do período
+            </p>
         </div>
 
         <!-- Total de Mudas -->
-        <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-500">
-                <i data-lucide="plant" class="w-6 h-6"></i>
+        <div class="kpi-card accent-yellow">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="sprout" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">TOTAL DE MUDAS</span>
             </div>
-            <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Total de Mudas</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-mudas">183.000</div>
-            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span class="font-medium text-blue-600">200 mudas</span> por bandeja
-            </div>
+            <h3 id="kpi-mudas">183.000</h3>
+            <p>200 mudas por bandeja</p>
         </div>
 
         <!-- Entregas Realizadas -->
-        <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-bl-full flex items-start justify-end p-3 text-amber-500">
-                <i data-lucide="truck" class="w-6 h-6"></i>
+        <div class="kpi-card accent-green">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="truck" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">BENEFICIÁRIOS</span>
             </div>
-            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Entregas / Beneficiários</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-entregas">121</div>
-            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span class="font-medium text-amber-600">Média ~10.4</span> prod./mês
-            </div>
+            <h3 id="kpi-entregas">121</h3>
+            <p>Média ~10.4 prod./mês</p>
         </div>
 
         <!-- Meses Ativos -->
-        <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-purple-50 rounded-bl-full flex items-start justify-end p-3 text-purple-500">
-                <i data-lucide="calendar-range" class="w-6 h-6"></i>
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="calendar-range" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">MESES ATIVOS</span>
             </div>
-            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Meses Ativos</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-meses">12</div>
-            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span>Janeiro a Dezembro 2026</span>
-            </div>
+            <h3 id="kpi-meses">12</h3>
+            <p>Janeiro a Dezembro 2026</p>
         </div>
     </div>
 
     <!-- SECTION 1: MONTHLY SUMMARY & RADIAL GAUGES -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6 no-print">
         <!-- Monthly Trend Chart -->
-        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+        <div class="lg:col-span-8 gaf-card">
+            <div class="gaf-card-header">
                 <div>
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="line-chart" class="w-5 h-5 text-emerald-600"></i>
+                    <h2>
+                        <i data-lucide="line-chart" style="width:16px;height:16px;"></i>
                         EVOLUÇÃO MENSAL DAS ENTREGAS (2026)
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Distribuição acumulada de bandejas e total de mudas por mês.</p>
+                    <p>Distribuição acumulada de bandejas e total de mudas por mês.</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs font-medium">
                     <span class="flex items-center gap-1">
@@ -134,18 +552,20 @@
         </div>
 
         <!-- Gauge Indicators Panel -->
-        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div class="border-b border-slate-100 pb-3 mb-4">
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="gauge" class="w-5 h-5 text-emerald-600"></i>
-                    INDICADORES QUANTITATIVOS
-                </h2>
-                <p class="text-xs text-slate-500">Progresso relativo em relação à meta anual</p>
+        <div class="lg:col-span-4 gaf-card flex flex-col justify-between">
+            <div class="gaf-card-header">
+                <div>
+                    <h2>
+                        <i data-lucide="gauge" style="width:16px;height:16px;"></i>
+                        INDICADORES QUANTITATIVOS
+                    </h2>
+                    <p>Progresso relativo em relação à meta anual</p>
+                </div>
             </div>
 
             <div class="grid grid-cols-2 gap-4 my-auto">
                 <!-- Gauge 1: Bandejas -->
-                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                <div class="gaf-subbox flex flex-col items-center justify-center text-center">
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeBandejas"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -157,7 +577,7 @@
                 </div>
 
                 <!-- Gauge 2: Mudas -->
-                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                <div class="gaf-subbox flex flex-col items-center justify-center text-center">
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeMudas"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -169,7 +589,7 @@
                 </div>
 
                 <!-- Gauge 3: Entregas -->
-                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                <div class="gaf-subbox flex flex-col items-center justify-center text-center">
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeEntregas"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -181,7 +601,7 @@
                 </div>
 
                 <!-- Gauge 4: Meses -->
-                <div class="flex flex-col items-center justify-center p-3 bg-slate-50 rounded-xl border border-slate-100 text-center">
+                <div class="gaf-subbox flex flex-col items-center justify-center text-center">
                     <div class="relative w-24 h-24">
                         <canvas id="gaugeMeses"></canvas>
                         <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
@@ -196,20 +616,18 @@
     </div>
 
     <!-- SECTION 2: PRODUCTS BREAKDOWN -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mb-6 no-print">
         <!-- Horizontal Bar Chart by Product -->
-        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+        <div class="lg:col-span-7 gaf-card">
+            <div class="gaf-card-header">
                 <div>
-                    <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                        <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-emerald-600"></i>
+                    <h2>
+                        <i data-lucide="bar-chart-horizontal" style="width:16px;height:16px;"></i>
                         TOTAL DE BANDEJAS POR PRODUTO
                     </h2>
-                    <p class="text-xs text-slate-500 mt-0.5">Volume físico acumulado em bandejas no período (Jan-Dez).</p>
+                    <p>Volume físico acumulado em bandejas no período (Jan-Dez).</p>
                 </div>
-                <span class="bg-emerald-50 border border-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-lg">
-                    10 Produtos Mapeados
-                </span>
+                <span class="pct-pill">10 Produtos Mapeados</span>
             </div>
             <div class="relative w-full h-[400px]">
                 <canvas id="productsBarChart"></canvas>
@@ -217,13 +635,15 @@
         </div>
 
         <!-- Donut Share Chart -->
-        <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div class="border-b border-slate-100 pb-3 mb-4">
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="pie-chart" class="w-5 h-5 text-emerald-600"></i>
-                    PROPORÇÃO (%) POR PRODUTO
-                </h2>
-                <p class="text-xs text-slate-500">Participação relativa na distribuição total de mudas</p>
+        <div class="lg:col-span-5 gaf-card flex flex-col justify-between">
+            <div class="gaf-card-header">
+                <div>
+                    <h2>
+                        <i data-lucide="pie-chart" style="width:16px;height:16px;"></i>
+                        PROPORÇÃO (%) POR PRODUTO
+                    </h2>
+                    <p>Participação relativa na distribuição total de mudas</p>
+                </div>
             </div>
             <div class="relative w-full h-[330px] flex items-center justify-center">
                 <canvas id="productsDonutChart"></canvas>
@@ -232,17 +652,17 @@
     </div>
 
     <!-- SECTION 3: MONTHLY STACKED PRODUCT EVOLUTION -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-2 border-b border-slate-100 pb-4">
+    <div class="gaf-card mb-6 no-print">
+        <div class="gaf-card-header">
             <div>
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="layers" class="w-5 h-5 text-emerald-600"></i>
+                <h2>
+                    <i data-lucide="layers" style="width:16px;height:16px;"></i>
                     COMPOSIÇÃO MENSAL DE ENTREGAS POR PRODUTO (EMPILHADO)
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Evolução do mix de cultivar fornecido mês a mês para os produtores.</p>
+                <p>Evolução do mix de cultivar fornecido mês a mês para os produtores.</p>
             </div>
-            <div class="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-slate-50 border border-slate-200 px-3 py-1.5 rounded-lg">
-                <i data-lucide="info" class="w-4 h-4 text-emerald-600"></i>
+            <div class="flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded-lg" style="background: var(--bg); border: 1px solid var(--border); color: var(--muted);">
+                <i data-lucide="info" style="width:14px;height:14px;color:var(--blue);"></i>
                 <span>Passe o mouse para ver os detalhes</span>
             </div>
         </div>
@@ -252,57 +672,118 @@
     </div>
 
     <!-- SECTION 4: DETAILED DATA TABLE WITH SEARCH -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-6 border-b border-slate-100 pb-4">
+    <div class="gaf-card mb-6">
+        <div class="print-only-header">
+            <h1>PORTAL GAF • RELATÓRIO DE HORTAS URBANAS (2026)</h1>
+            <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
+            <div class="print-kpi-grid">
+                <div class="print-kpi-box">
+                    <small>Total de Bandejas</small>
+                    <strong id="print-kpi-bandejas">894</strong>
+                    <span>100% meta do período</span>
+                </div>
+                <div class="print-kpi-box">
+                    <small>Total de Mudas</small>
+                    <strong id="print-kpi-mudas">183.000</strong>
+                    <span>200 mudas por bandeja</span>
+                </div>
+                <div class="print-kpi-box">
+                    <small>Entregas / Beneficiários</small>
+                    <strong id="print-kpi-entregas">121</strong>
+                    <span>Média ~10.4 prod./mês</span>
+                </div>
+                <div class="print-kpi-box">
+                    <small>Meses Ativos</small>
+                    <strong id="print-kpi-meses">12</strong>
+                    <span>Janeiro a Dezembro 2026</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="gaf-card-header no-print">
             <div>
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="table" class="w-5 h-5 text-emerald-600"></i>
+                <h2>
+                    <i data-lucide="table" style="width:16px;height:16px;"></i>
                     DETALHAMENTO CONSOLIDADO DE PRODUTOS E MUDAS
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Tabela completa de acompanhamento de bandejas e total de mudas por produto.</p>
+                <p>Tabela completa de acompanhamento de bandejas e total de mudas por produto.</p>
             </div>
 
             <!-- Search and Filter Controls -->
-            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto no-print">
+            <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
                 <div class="relative w-full sm:w-64">
                     <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="tableSearchInput" placeholder="Buscar produto..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent">
+                    <input type="text" id="tableSearchInput" placeholder="Buscar produto..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-700 focus:border-transparent">
                 </div>
             </div>
         </div>
 
         <!-- Table Responsive Wrapper -->
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+            <table class="table-gaf w-full text-left border-collapse text-sm">
                 <thead>
-                    <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
-                        <th class="py-3.5 px-4 rounded-tl-xl">#</th>
+                    <tr>
+                        <th class="py-3.5 px-4 rounded-tl-lg">#</th>
                         <th class="py-3.5 px-4">Cultivar / Produto</th>
                         <th class="py-3.5 px-4 text-center">Bandejas Total</th>
                         <th class="py-3.5 px-4 text-center">Total de Mudas</th>
                         <th class="py-3.5 px-4 text-center">Participação (%)</th>
-                        <th class="py-3.5 px-4 text-right rounded-tr-xl">Média Mensal</th>
+                        <th class="py-3.5 px-4 text-right rounded-tr-lg">Média Mensal</th>
                     </tr>
                 </thead>
-                <tbody id="productTableBody" class="divide-y divide-slate-100">
+                <tbody id="productTableBody">
                     <!-- Populated via JavaScript -->
                 </tbody>
                 <tfoot>
-                    <tr class="bg-slate-50 font-bold text-slate-900 border-t-2 border-slate-200 text-sm">
+                    <tr class="font-bold text-sm">
                         <td class="py-3.5 px-4" colspan="2">TOTAL GERAL</td>
-                        <td class="py-3.5 px-4 text-center text-emerald-600" id="table-total-bandejas">894</td>
-                        <td class="py-3.5 px-4 text-center text-blue-600" id="table-total-mudas">183.000</td>
+                        <td class="py-3.5 px-4 text-center" style="color: var(--blue);" id="table-total-bandejas">894</td>
+                        <td class="py-3.5 px-4 text-center" style="color: var(--green);" id="table-total-mudas">183.000</td>
                         <td class="py-3.5 px-4 text-center">100,00%</td>
-                        <td class="py-3.5 px-4 text-right text-slate-700">76,25 band./mês</td>
+                        <td class="py-3.5 px-4 text-right">76,25 band./mês</td>
                     </tr>
                 </tfoot>
             </table>
         </div>
     </div>
 </div>
+
     <script src="./hortas-urbanas.js" defer></script>
     <script>
       (function () {
+        function syncTheme() {
+          try {
+            const isDark =
+              localStorage.getItem("gaf-theme") === "dark" ||
+              (window.parent &&
+                window.parent !== window &&
+                window.parent.document.body.classList.contains("dark"));
+            document.body.classList.toggle("dark", isDark);
+          } catch (e) {}
+        }
+        syncTheme();
+        window.addEventListener("storage", syncTheme);
+
+        function syncPrintMeta() {
+          const meta = document.getElementById("printMeta");
+          if (meta) {
+            meta.innerText =
+              "Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Período: Janeiro a Dezembro de 2026 • Emitido em " +
+              new Date().toLocaleString("pt-BR");
+          }
+          const map = [
+            ["kpi-bandejas", "print-kpi-bandejas"],
+            ["kpi-mudas", "print-kpi-mudas"],
+            ["kpi-entregas", "print-kpi-entregas"],
+            ["kpi-meses", "print-kpi-meses"]
+          ];
+          map.forEach(([src, dst]) => {
+            const s = document.getElementById(src);
+            const d = document.getElementById(dst);
+            if (s && d) d.innerText = s.innerText;
+          });
+        }
+
         const isEmbedded = window.self !== window.top;
         if (isEmbedded) {
           const navBar = document.querySelector(".gaf-subpage-bar");
@@ -322,10 +803,12 @@
         }
 
         window.addEventListener("load", () => {
+          syncPrintMeta();
           sendHeightToParent();
           setTimeout(sendHeightToParent, 400);
           setTimeout(sendHeightToParent, 1200);
         });
+        window.addEventListener("beforeprint", syncPrintMeta);
         window.addEventListener("resize", sendHeightToParent);
 
         if ("ResizeObserver" in window) {
