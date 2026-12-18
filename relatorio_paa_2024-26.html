@@ -3,175 +3,615 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TCC — Evolução do PAA (2024 a 2026) | Dashboard Consolidado</title>
+    <title>Evolução do PAA (2024 a 2026) | Portal GAF</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Chart.js DataLabels Plugin -->
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Inter', sans-serif; }
+        :root {
+            --blue: #283587;
+            --blue-dark: #1c2869;
+            --blue-light: #e9ecf9;
+            --yellow: #ffcc00;
+            --green: #16a34a;
+            --green-bg: #dcfce7;
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 4px 16px rgba(40, 53, 135, 0.06);
+        }
+
+        body.dark {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --border: #334155;
+            --blue-light: rgba(40, 53, 135, 0.35);
+            --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: transparent;
+            color: var(--text);
+            padding: 4px 2px 36px;
+            line-height: 1.5;
+            margin: 0;
+        }
+
+        .container-gaf {
+            max-width: 1480px;
+            margin: 0 auto;
+        }
+
+        /* CABEÇALHO PADRÃO PORTAL GAF */
+        .header-banner {
+            background: linear-gradient(115deg, var(--blue), #394da5);
+            color: #fff;
+            padding: 26px 30px;
+            border-radius: 14px;
+            border-bottom: 4px solid var(--yellow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .header-banner small {
+            font-size: 11px;
+            letter-spacing: 1px;
+            opacity: 0.95;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+            font-weight: bold;
+            color: var(--yellow);
+        }
+
+        .header-banner h1 {
+            font-size: clamp(20px, 2.5vw, 26px);
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            color: #fff;
+            margin: 0;
+        }
+
+        .header-banner p {
+            font-size: 13px;
+            opacity: 0.92;
+            margin-top: 4px;
+            color: #f1f5f9;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .btn-gaf {
+            border: none;
+            border-radius: 9px;
+            padding: 9px 14px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-gaf-primary {
+            background: var(--yellow);
+            color: var(--blue-dark);
+        }
+
+        .btn-gaf-primary:hover {
+            filter: brightness(0.95);
+            transform: translateY(-1px);
+        }
+
+        .btn-cycle {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-cycle:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .btn-cycle.active {
+            background: #ffffff;
+            color: var(--blue-dark);
+            border-color: #ffffff;
+        }
+
+        /* CARDS KPI PADRÃO GAF */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .kpi-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--blue);
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .kpi-card.accent-yellow {
+            border-top-color: var(--yellow);
+        }
+
+        .kpi-card.accent-green {
+            border-top-color: var(--green);
+        }
+
+        .kpi-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .kpi-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 204, 0, 0.22);
+            color: var(--blue);
+            display: grid;
+            place-items: center;
+        }
+
+        body.dark .kpi-icon {
+            color: var(--yellow);
+        }
+
+        .kpi-badge {
+            font-size: 10px;
+            font-weight: bold;
+            color: var(--muted);
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+        }
+
+        .kpi-card h3 {
+            font-size: 20px;
+            color: var(--blue);
+            margin: 0 0 4px;
+            font-weight: 800;
+        }
+
+        body.dark .kpi-card h3 {
+            color: #fff;
+        }
+
+        .kpi-card p {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin: 8px 0 0;
+            padding-top: 8px;
+            border-top: 1px solid var(--border);
+        }
+
+        .pct-pill {
+            background: var(--blue-light);
+            color: var(--blue);
+            font-weight: bold;
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 11px;
+        }
+
+        body.dark .pct-pill {
+            color: var(--yellow);
+        }
+
+        /* CARDS GERAIS */
+        .gaf-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+        }
+
+        .gaf-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .gaf-card-header h2 {
+            font-size: 14.5px;
+            font-weight: 800;
+            color: var(--blue);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0;
+        }
+
+        body.dark .gaf-card-header h2 {
+            color: #fff;
+        }
+
+        .gaf-card-header p {
+            font-size: 11.5px;
+            color: var(--muted);
+            margin: 2px 0 0;
+        }
+
+        body.dark #searchInput {
+            background: var(--bg) !important;
+            color: var(--text) !important;
+            border-color: var(--border) !important;
+        }
+
+        body.dark .text-slate-900,
+        body.dark .text-slate-800,
+        body.dark .text-slate-700 {
+            color: var(--text) !important;
+        }
+
+        body.dark .text-slate-500,
+        body.dark .text-slate-600 {
+            color: var(--muted) !important;
+        }
+
+        /* TABELA PADRÃO GAF */
+        .table-gaf {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        .table-gaf thead th {
+            background: var(--blue);
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            padding: 10px 12px;
+            white-space: nowrap;
+        }
+
+        .table-gaf tbody td {
+            padding: 9px 12px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            color: var(--text);
+        }
+
+        .table-gaf tbody tr:hover {
+            background: var(--blue-light);
+        }
+
+        /* CABEÇALHO EXCLUSIVO DE IMPRESSÃO */
+        .print-only-header,
+        .print-kpi-grid {
+            display: none;
+        }
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+        @media (max-width: 1024px) {
+            .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .kpi-grid { grid-template-columns: 1fr; }
+        }
+
+        /* IMPRESSÃO A4 PAISAGEM */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+
+            html, body {
+                width: 100% !important;
+                max-width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .container-gaf {
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .gaf-card {
+                border: 0 !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+
+            .print-only-header {
+                display: block !important;
+                margin-bottom: 10px;
+                padding-bottom: 6px;
+                border-bottom: 2px solid #283587;
+            }
+
+            .print-only-header h1 {
+                font-size: 15px;
+                font-weight: 800;
+                color: #283587;
+                margin: 0;
+            }
+
+            .print-only-header p {
+                font-size: 10.5px;
+                color: #475569;
+                margin: 2px 0 0;
+            }
+
+            .print-kpi-grid {
+                display: grid !important;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+                margin: 10px 0 12px;
+            }
+
+            .print-kpi-box {
+                border: 1px solid #cbd5e1 !important;
+                border-top: 3px solid #283587 !important;
+                border-radius: 6px;
+                padding: 6px 8px;
+                background: #f8fafc !important;
+            }
+
+            .print-kpi-box small {
+                display: block;
+                font-size: 8.5px;
+                font-weight: bold;
+                color: #475569 !important;
+                text-transform: uppercase;
+            }
+
+            .print-kpi-box strong {
+                display: block;
+                font-size: 13px;
+                color: #283587 !important;
+                margin-top: 2px;
+            }
+
+            .overflow-x-auto {
+                overflow: visible !important;
+            }
+
+            .table-gaf {
+                font-size: 9.5px !important;
+            }
+
+            .table-gaf thead th {
+                background: #283587 !important;
+                color: #fff !important;
+                padding: 5px 6px !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+
+            .table-gaf tbody td {
+                padding: 5px 6px !important;
+                border: 1px solid #cbd5e1 !important;
+                color: #0f172a !important;
+            }
+
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body>
 
-<div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- CABEÇALHO -->
-    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+<div class="container-gaf px-2">
+    <!-- CABEÇALHO PADRÃO PORTAL GAF -->
+    <header class="header-banner no-print">
         <div>
-            <div class="flex items-center gap-2 text-indigo-600 font-semibold text-xs sm:text-sm mb-1">
-                <i data-lucide="sprout" class="w-4 h-4"></i>
-                <span>ANÁLISE LONGITUDINAL • PROGRAMA DE AQUISIÇÃO DE ALIMENTOS (PAA 2024–2026)</span>
-            </div>
-            <h1 class="text-2xl md:text-3xl font-bold text-slate-900">EVOLUÇÃO DO PAA (2024 A 2026) POR CRITÉRIOS</h1>
-            <p class="text-slate-500 text-sm mt-1">Comparativo consolidado de produtores, gênero, comunidades, produção física (convencional/orgânico), valores e operação.</p>
+            <small>
+                <i data-lucide="sprout" style="width:14px;height:14px;"></i>
+                SEMADES • ANÁLISE LONGITUDINAL • PAA 2024–2026
+            </small>
+            <h1>EVOLUÇÃO DO PAA (2024 A 2026) POR CRITÉRIOS</h1>
+            <p>Comparativo consolidado de produtores, gênero, comunidades, produção física (convencional/orgânico), valores e operação.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <button data-cycle="all" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition">
-                Todos (2024–2026)
-            </button>
-            <button data-cycle="2024" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                CPA / Base 2024
-            </button>
-            <button data-cycle="2025" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                PAA 2025
-            </button>
-            <button data-cycle="2026" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
-                PAA 2026-27
-            </button>
-            <button onclick="exportProductsChart()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition shadow-sm">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                Exportar PNG
+        <div class="header-actions">
+            <button type="button" data-cycle="all" class="btn-gaf btn-cycle active">Todos (2024–2026)</button>
+            <button type="button" data-cycle="2024" class="btn-gaf btn-cycle">CPA / Base 2024</button>
+            <button type="button" data-cycle="2025" class="btn-gaf btn-cycle">PAA 2025</button>
+            <button type="button" data-cycle="2026" class="btn-gaf btn-cycle">PAA 2026-27</button>
+            <button type="button" onclick="window.print()" class="btn-gaf btn-gaf-primary">
+                <i data-lucide="printer" style="width:14px;height:14px;"></i>
+                Imprimir / PDF
             </button>
         </div>
     </header>
 
-    <!-- CARDS DE RESUMO GERAL -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Produtores (2024 → 2025 → 2026)</span>
-            <div class="text-xl font-extrabold text-slate-900 mt-1">109 → 80 → 74</div>
-            <p class="text-xs text-slate-500 mt-2">Queda acumulada de -32,1% no período</p>
+    <!-- CARDS KPI PADRÃO GAF -->
+    <div class="kpi-grid no-print">
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="users" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">PRODUTORES (24→25→26)</span>
+            </div>
+            <h3>109 → 80 → 74</h3>
+            <p>Queda acumulada de -32,1% no período</p>
         </div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Participação Feminina</span>
-            <div class="text-xl font-extrabold text-pink-600 mt-1">33,9% → 61,3% → 78,4%</div>
-            <p class="text-xs text-slate-500 mt-2">37 (2024) • 49 (2025) • 58 (2026-27)</p>
+        <div class="kpi-card accent-yellow">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="user-check" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">PARTICIPAÇÃO FEMININA</span>
+            </div>
+            <h3>33,9% → 61,3% → 78,4%</h3>
+            <p>37 (2024) • 49 (2025) • 58 (2026-27)</p>
         </div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Qtd Física Calculada (Ciclo Ativo)</span>
-            <div class="text-xl font-extrabold text-blue-600 mt-1" id="kpi-qtd-total">-</div>
-            <p class="text-xs text-slate-500 mt-2" id="kpi-qtd-split">Conv: - | Org: -</p>
+        <div class="kpi-card accent-green">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="scale" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">QTD FÍSICA (CICLO ATIVO)</span>
+            </div>
+            <h3 id="kpi-qtd-total">-</h3>
+            <p id="kpi-qtd-split">Conv: - | Org: -</p>
         </div>
 
-        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
-            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Valores Informados (Ciclo Ativo)</span>
-            <div class="text-xl font-extrabold text-indigo-600 mt-1" id="kpi-valor-info">-</div>
-            <p class="text-xs text-slate-500 mt-2" id="kpi-valor-obs">-</p>
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <span class="kpi-icon"><i data-lucide="dollar-sign" style="width:20px;height:20px;"></i></span>
+                <span class="kpi-badge">VALORES INFORMADOS</span>
+            </div>
+            <h3 id="kpi-valor-info">-</h3>
+            <p id="kpi-valor-obs">-</p>
         </div>
     </div>
 
     <!-- SEÇÃO 1: EVOLUÇÃO DE PRODUTORES E GÊNERO -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
-                <i data-lucide="users" class="w-5 h-5 text-indigo-600"></i>
-                <span>EVOLUÇÃO DE PRODUTORES POR GÊNERO (2024–2026)</span>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 no-print">
+        <div class="gaf-card" style="margin-bottom:0;">
+            <div class="gaf-card-header">
+                <div>
+                    <h2><i data-lucide="users" style="width:16px;height:16px;"></i> EVOLUÇÃO DE PRODUTORES POR GÊNERO</h2>
+                    <p>Comparativo absoluto de homens e mulheres por ciclo.</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Comparativo absoluto de homens, mulheres e total de produtores por ciclo.</p>
-            <div class="relative w-full" style="height: 300px;">
+            <div class="relative w-full" style="height: 290px;">
                 <canvas id="evolutionGenderChart"></canvas>
             </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
-                <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-600"></i>
-                <span>PROPORÇÃO % POR GÊNERO EM CADA CICLO</span>
+        <div class="gaf-card" style="margin-bottom:0;">
+            <div class="gaf-card-header">
+                <div>
+                    <h2><i data-lucide="pie-chart" style="width:16px;height:16px;"></i> PROPORÇÃO % POR GÊNERO EM CADA CICLO</h2>
+                    <p>Mudança estrutural na composição percentual.</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Mudança estrutural na composição percentual de mulheres e homens.</p>
-            <div class="relative w-full" style="height: 300px;">
+            <div class="relative w-full" style="height: 290px;">
                 <canvas id="evolutionGenderPctChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- SEÇÃO 2: EVOLUÇÃO FÍSICA E FINANCEIRA -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
-                <i data-lucide="scale" class="w-5 h-5 text-emerald-600"></i>
-                <span>EVOLUÇÃO DA QUANTIDADE FÍSICA (CONVENCIONAL VS. ORGÂNICO)</span>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 no-print">
+        <div class="gaf-card" style="margin-bottom:0;">
+            <div class="gaf-card-header">
+                <div>
+                    <h2><i data-lucide="scale" style="width:16px;height:16px;"></i> EVOLUÇÃO DA QUANTIDADE FÍSICA</h2>
+                    <p>Convencional vs. Orgânico calculado diretamente das bases.</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Soma calculada diretamente a partir das bases de produtos de cada ciclo.</p>
-            <div class="relative w-full" style="height: 300px;">
+            <div class="relative w-full" style="height: 290px;">
                 <canvas id="evolutionQtyChart"></canvas>
             </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
-                <i data-lucide="dollar-sign" class="w-5 h-5 text-blue-600"></i>
-                <span>VALORES FINANCEIROS REGISTRADOS POR CICLO (R$)</span>
+        <div class="gaf-card" style="margin-bottom:0;">
+            <div class="gaf-card-header">
+                <div>
+                    <h2><i data-lucide="dollar-sign" style="width:16px;height:16px;"></i> VALORES FINANCEIROS REGISTRADOS (R$)</h2>
+                    <p>Valores declarados nos relatórios de cada ciclo.</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Valores declarados nos arquivos (2024: pagos Jan–Nov / recurso R$ 1,3M; 2025 e 2026-27: totais informados).</p>
-            <div class="relative w-full" style="height: 300px;">
+            <div class="relative w-full" style="height: 290px;">
                 <canvas id="evolutionValuesChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- SEÇÃO 3: COMUNIDADES E SÉRIE MENSAL (CPA 2024) -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
-                <i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i>
-                <span>PRODUTORES NAS PRINCIPAIS COMUNIDADES (2024–2026)</span>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-5 no-print">
+        <div class="gaf-card" style="margin-bottom:0;">
+            <div class="gaf-card-header">
+                <div>
+                    <h2><i data-lucide="map-pin" style="width:16px;height:16px;"></i> PRINCIPAIS COMUNIDADES (2024–2026)</h2>
+                    <p>Comunidades recorrentes com maior concentração de produtores.</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Comunidades recorrentes com maior concentração de produtores ao longo dos ciclos.</p>
-            <div class="relative w-full" style="height: 320px;">
+            <div class="relative w-full" style="height: 300px;">
                 <canvas id="communitiesCompareChart"></canvas>
             </div>
         </div>
 
-        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex items-center gap-2 text-slate-900 font-bold text-base mb-1">
-                <i data-lucide="trending-up" class="w-5 h-5 text-indigo-600"></i>
-                <span>SÉRIE MENSAL CPA 2024: PAGAMENTOS, ROMANEIOS E NFs</span>
+        <div class="gaf-card" style="margin-bottom:0;">
+            <div class="gaf-card-header">
+                <div>
+                    <h2><i data-lucide="trending-up" style="width:16px;height:16px;"></i> SÉRIE MENSAL CPA 2024 (ROMANEIOS E NFs)</h2>
+                    <p>Detalhamento mensal disponível (Jan a Nov).</p>
+                </div>
             </div>
-            <p class="text-xs text-slate-500 mb-4">Detalhamento mensal disponível no relatório CPA 2024 (Jan a Nov).</p>
-            <div class="relative w-full" style="height: 320px;">
+            <div class="relative w-full" style="height: 300px;">
                 <canvas id="cpaMonthlyChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- FILTRO E GRÁFICO COMPARATIVO POR PRODUTO -->
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row gap-4 justify-between items-center">
+    <div class="gaf-card no-print flex flex-col md:flex-row gap-4 justify-between items-center" style="padding: 16px 20px;">
         <div class="relative w-full md:w-96">
             <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-            <input type="text" id="searchInput" placeholder="Filtrar produto (ex: Mandioca, Alface, Milho)..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="text" id="searchInput" placeholder="Filtrar produto (ex: Mandioca, Alface, Milho)..." class="w-full pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-700">
         </div>
         <label for="filterZero" class="flex items-center gap-2 text-sm text-slate-600 cursor-pointer select-none">
-            <input type="checkbox" id="filterZero" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+            <input type="checkbox" id="filterZero" class="rounded border-slate-300 text-blue-700 focus:ring-blue-700 h-4 w-4">
             Ocultar produtos zerados no recorte atual
         </label>
     </div>
 
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2 border-b border-slate-100 pb-4">
+    <div class="gaf-card no-print">
+        <div class="gaf-card-header">
             <div>
-                <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    <i data-lucide="bar-chart-horizontal" class="w-5 h-5 text-indigo-600"></i>
-                    QUANTIDADE POR PRODUTO (COMPARTILHAMENTO POR CICLO)
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Compara a soma total (Convencional + Orgânico) de cada produto no recorte selecionado.</p>
+                <h2><i data-lucide="bar-chart-horizontal" style="width:16px;height:16px;"></i> QUANTIDADE POR PRODUTO (COMPARTILHAMENTO POR CICLO)</h2>
+                <p>Compara a soma total (Convencional + Orgânico) de cada produto no recorte selecionado.</p>
             </div>
         </div>
         <div class="relative w-full overflow-x-auto">
@@ -181,34 +621,55 @@
         </div>
     </div>
 
-    <!-- TABELA CONSOLIDADA DE CRITÉRIOS E AUDITORIA -->
-    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-6 border-b border-slate-100">
-            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="table" class="w-5 h-5 text-indigo-600"></i>
-                QUADRO RESUMO DE CRITÉRIOS E CONSISTÊNCIA (2024–2026)
-            </h3>
-            <p class="text-xs text-slate-500 mt-0.5">Síntese numérica padronizada para fundamentação textual e tabelas do TCC.</p>
+    <!-- TABELA CONSOLIDADA DE CRITÉRIOS -->
+    <div class="gaf-card">
+        <div class="print-only-header">
+            <h1>PORTAL GAF • EVOLUÇÃO DO PAA (2024 A 2026) — QUADRO RESUMO</h1>
+            <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
+            <div class="print-kpi-grid">
+                <div class="print-kpi-box">
+                    <small>Produtores (24→25→26)</small>
+                    <strong>109 → 80 → 74</strong>
+                </div>
+                <div class="print-kpi-box">
+                    <small>Participação Feminina</small>
+                    <strong>33,9% → 61,3% → 78,4%</strong>
+                </div>
+                <div class="print-kpi-box">
+                    <small>Qtd Física (Ativo)</small>
+                    <strong id="print-kpi-qtd">-</strong>
+                </div>
+                <div class="print-kpi-box">
+                    <small>Valor Informado (Ativo)</small>
+                    <strong id="print-kpi-val">-</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="gaf-card-header no-print">
+            <div>
+                <h2><i data-lucide="table" style="width:16px;height:16px;"></i> QUADRO RESUMO DE CRITÉRIOS E CONSISTÊNCIA (2024–2026)</h2>
+                <p>Síntese numérica padronizada para análise longitudinal e tabelas do relatório.</p>
+            </div>
         </div>
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
+            <table class="table-gaf text-left">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
-                        <th class="py-3 px-5">Critério</th>
-                        <th class="py-3 px-5 text-right">CPA / Base 2024</th>
-                        <th class="py-3 px-5 text-right">PAA 2025</th>
-                        <th class="py-3 px-5 text-right">PAA 2026-27</th>
-                        <th class="py-3 px-5">Nota de Consistência</th>
+                    <tr>
+                        <th>Critério</th>
+                        <th style="text-align:right;">CPA / Base 2024</th>
+                        <th style="text-align:right;">PAA 2025</th>
+                        <th style="text-align:right;">PAA 2026-27</th>
+                        <th>Nota de Consistência</th>
                     </tr>
                 </thead>
-                <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+                <tbody id="summaryTableBody"></tbody>
             </table>
         </div>
     </div>
 </div>
 
 <script>
-    // --- BASES PADRONIZADAS POR CICLO ---
     const cyclesData = {
         '2024': {
             label: 'CPA / Base 2024',
@@ -410,6 +871,19 @@
     let activeCycle = 'all';
     let productsChartInstance = null;
 
+    function syncTheme() {
+        try {
+            const isDark =
+                localStorage.getItem("gaf-theme") === "dark" ||
+                (window.parent &&
+                    window.parent !== window &&
+                    window.parent.document.body.classList.contains("dark"));
+            document.body.classList.toggle("dark", isDark);
+        } catch (e) {}
+    }
+    syncTheme();
+    window.addEventListener("storage", syncTheme);
+
     function formatBR(val) {
         return val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
@@ -436,54 +910,67 @@
         document.getElementById('kpi-valor-obs').innerText = activeCycle === 'all'
             ? 'Soma dos valores declarados nos 3 recortes'
             : cyclesData[activeCycle].valorObs;
+
+        document.getElementById('print-kpi-qtd').innerText = formatBR(convSum + orgSum);
+        document.getElementById('print-kpi-val').innerText = 'R$ ' + formatBR(valSum);
+        document.getElementById('printMeta').innerText =
+            `Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Recorte: ${activeCycle === 'all' ? '2024–2026' : cyclesData[activeCycle].label} • Emitido em ${new Date().toLocaleString("pt-BR")}`;
     }
 
     function initStaticCharts() {
-        // 1. Gênero absoluto
+        const isDark = document.body.classList.contains("dark");
+        const labelColor = isDark ? "#e2e8f0" : "#1e293b";
+        const gridColor = isDark ? "rgba(148,163,184,0.18)" : "#f1f5f9";
+
         new Chart(document.getElementById('evolutionGenderChart'), {
             type: 'bar',
             plugins: [ChartDataLabels],
             data: {
                 labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
                 datasets: [
-                    { label: 'Homens', data: [72, 31, 16], backgroundColor: '#3b82f6', borderRadius: 5 },
+                    { label: 'Homens', data: [72, 31, 16], backgroundColor: '#283587', borderRadius: 5 },
                     { label: 'Mulheres', data: [37, 49, 58], backgroundColor: '#ec4899', borderRadius: 5 }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                plugins: { datalabels: { color: '#fff', font: { weight: 'bold', size: 11 } } },
-                scales: { y: { beginAtZero: true } }
+                plugins: {
+                    legend: { labels: { color: labelColor } },
+                    datalabels: { color: '#fff', font: { weight: 'bold', size: 11 } }
+                },
+                scales: {
+                    x: { ticks: { color: labelColor }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: labelColor }, grid: { color: gridColor } }
+                }
             }
         });
 
-        // 2. Gênero percentual
         new Chart(document.getElementById('evolutionGenderPctChart'), {
             type: 'bar',
             plugins: [ChartDataLabels],
             data: {
                 labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
                 datasets: [
-                    { label: 'Homens (%)', data: [66.06, 38.75, 21.62], backgroundColor: '#60a5fa' },
-                    { label: 'Mulheres (%)', data: [33.94, 61.25, 78.38], backgroundColor: '#f472b6' }
+                    { label: 'Homens (%)', data: [66.06, 38.75, 21.62], backgroundColor: '#283587' },
+                    { label: 'Mulheres (%)', data: [33.94, 61.25, 78.38], backgroundColor: '#ec4899' }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: {
+                    legend: { labels: { color: labelColor } },
                     datalabels: {
-                        color: '#1e293b', font: { weight: 'bold', size: 10 },
+                        color: '#fff', font: { weight: 'bold', size: 10 },
                         formatter: v => v.toFixed(1).replace('.', ',') + '%'
                     }
                 },
                 scales: {
-                    x: { stacked: true },
-                    y: { stacked: true, max: 100 }
+                    x: { stacked: true, ticks: { color: labelColor }, grid: { display: false } },
+                    y: { stacked: true, max: 100, ticks: { color: labelColor }, grid: { color: gridColor } }
                 }
             }
         });
 
-        // 3. Quantidade física calculada
         const t24 = getCycleQtyTotals('2024');
         const t25 = getCycleQtyTotals('2025');
         const t26 = getCycleQtyTotals('2026');
@@ -493,33 +980,36 @@
             data: {
                 labels: ['CPA / Base 2024', 'PAA 2025', 'PAA 2026-27'],
                 datasets: [
-                    { label: 'Convencional', data: [t24.conv, t25.conv, t26.conv], backgroundColor: '#2563eb' },
-                    { label: 'Orgânico', data: [t24.org, t25.org, t26.org], backgroundColor: '#10b981' }
+                    { label: 'Convencional', data: [t24.conv, t25.conv, t26.conv], backgroundColor: '#283587' },
+                    { label: 'Orgânico', data: [t24.org, t25.org, t26.org], backgroundColor: '#16a34a' }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
                 plugins: {
+                    legend: { labels: { color: labelColor } },
                     datalabels: {
                         display: ctx => ctx.raw > 0,
-                        color: '#0f172a', font: { weight: 'bold', size: 10 },
+                        color: '#fff', font: { weight: 'bold', size: 10 },
                         formatter: v => v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
                     }
                 },
-                scales: { x: { stacked: true }, y: { stacked: true } }
+                scales: {
+                    x: { stacked: true, ticks: { color: labelColor }, grid: { display: false } },
+                    y: { stacked: true, ticks: { color: labelColor }, grid: { color: gridColor } }
+                }
             }
         });
 
-        // 4. Valores financeiros
         new Chart(document.getElementById('evolutionValuesChart'), {
             type: 'bar',
             plugins: [ChartDataLabels],
             data: {
-                labels: ['CPA 2024 (Pago Jan–Nov)', 'PAA 2025 (Declarado)', 'PAA 2026-27 (Declarado)'],
+                labels: ['CPA 2024 (Jan–Nov)', 'PAA 2025', 'PAA 2026-27'],
                 datasets: [{
                     label: 'Valor (R$)',
                     data: [1299908.95, 505261.51, 499990.76],
-                    backgroundColor: ['#4f46e5', '#0ea5e9', '#14b8a6'],
+                    backgroundColor: ['#283587', '#ffcc00', '#16a34a'],
                     borderRadius: 6
                 }]
             },
@@ -529,51 +1019,64 @@
                 plugins: {
                     legend: { display: false },
                     datalabels: {
-                        anchor: 'end', align: 'top', color: '#1e293b',
+                        anchor: 'end', align: 'top', color: labelColor,
                         font: { weight: 'bold', size: 10 },
                         formatter: v => 'R$ ' + v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
                     }
                 },
-                scales: { y: { beginAtZero: true } }
+                scales: {
+                    x: { ticks: { color: labelColor }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: labelColor }, grid: { color: gridColor } }
+                }
             }
         });
 
-        // 5. Principais comunidades
         const topComms = ['Quilombola', 'Conquista', 'Sucuri', 'Três Corações', 'Assafi Pantanal', 'Estrela CG', 'Nova Era'];
         new Chart(document.getElementById('communitiesCompareChart'), {
             type: 'bar',
             data: {
                 labels: topComms,
                 datasets: [
-                    { label: '2024', data: topComms.map(c => cyclesData['2024'].comunidades[c] || 0), backgroundColor: '#6366f1' },
-                    { label: '2025', data: topComms.map(c => cyclesData['2025'].comunidades[c] || 0), backgroundColor: '#f59e0b' },
-                    { label: '2026-27', data: topComms.map(c => cyclesData['2026'].comunidades[c] || 0), backgroundColor: '#10b981' }
+                    { label: '2024', data: topComms.map(c => cyclesData['2024'].comunidades[c] || 0), backgroundColor: '#283587' },
+                    { label: '2025', data: topComms.map(c => cyclesData['2025'].comunidades[c] || 0), backgroundColor: '#ffcc00' },
+                    { label: '2026-27', data: topComms.map(c => cyclesData['2026'].comunidades[c] || 0), backgroundColor: '#16a34a' }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true } }
+                plugins: { legend: { labels: { color: labelColor } } },
+                scales: {
+                    x: { ticks: { color: labelColor }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: labelColor }, grid: { color: gridColor } }
+                }
             }
         });
 
-        // 6. Série mensal CPA 2024
         new Chart(document.getElementById('cpaMonthlyChart'), {
             type: 'line',
             data: {
                 labels: cpaMonthlySeries.map(m => m.mes),
                 datasets: [
-                    { label: 'Romaneios', data: cpaMonthlySeries.map(m => m.romaneios), borderColor: '#2563eb', backgroundColor: '#2563eb', yAxisID: 'y' },
-                    { label: 'NFs / Atend.', data: cpaMonthlySeries.map(m => m.nfs), borderColor: '#ec4899', backgroundColor: '#ec4899', yAxisID: 'y' }
+                    { label: 'Romaneios', data: cpaMonthlySeries.map(m => m.romaneios), borderColor: '#283587', backgroundColor: '#283587', yAxisID: 'y' },
+                    { label: 'NFs / Atend.', data: cpaMonthlySeries.map(m => m.nfs), borderColor: '#ffcc00', backgroundColor: '#ffcc00', yAxisID: 'y' }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                scales: { y: { beginAtZero: true } }
+                plugins: { legend: { labels: { color: labelColor } } },
+                scales: {
+                    x: { ticks: { color: labelColor }, grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { color: labelColor }, grid: { color: gridColor } }
+                }
             }
         });
     }
 
     function renderProductsChart() {
+        const isDark = document.body.classList.contains("dark");
+        const labelColor = isDark ? "#e2e8f0" : "#1e293b";
+        const gridColor = isDark ? "rgba(148,163,184,0.18)" : "#f1f5f9";
+
         const search = document.getElementById('searchInput').value.toLowerCase().trim();
         const hideZero = document.getElementById('filterZero').checked;
         const keys = activeCycle === 'all' ? ['2024', '2025', '2026'] : [activeCycle];
@@ -601,7 +1104,7 @@
         const totals = list.map(r => keys.reduce((s, k) => s + r[k], 0));
         const maxTotal = Math.max(...totals, 10);
 
-        const palette = { '2024': '#6366f1', '2025': '#f59e0b', '2026': '#10b981' };
+        const palette = { '2024': '#283587', '2025': '#ffcc00', '2026': '#16a34a' };
         const datasets = keys.map((k, idx) => ({
             label: cyclesData[k].label,
             data: list.map(r => r[k]),
@@ -611,7 +1114,7 @@
                 anchor: 'end',
                 align: 'end',
                 offset: 5,
-                color: '#1e293b',
+                color: labelColor,
                 font: { size: 10, weight: '700' },
                 formatter: (_, ctx) => formatBR(totals[ctx.dataIndex])
             }
@@ -628,6 +1131,7 @@
                 maintainAspectRatio: false,
                 layout: { padding: { right: 85 } },
                 plugins: {
+                    legend: { labels: { color: labelColor } },
                     tooltip: {
                         callbacks: {
                             label: ctx => ` ${ctx.dataset.label}: ${formatBR(ctx.raw)}`,
@@ -636,8 +1140,8 @@
                     }
                 },
                 scales: {
-                    x: { stacked: true, beginAtZero: true, suggestedMax: maxTotal * 1.12 },
-                    y: { stacked: true, ticks: { font: { size: 10, weight: '600' } } }
+                    x: { stacked: true, beginAtZero: true, suggestedMax: maxTotal * 1.12, ticks: { color: labelColor }, grid: { color: gridColor } },
+                    y: { stacked: true, ticks: { autoSkip: false, color: labelColor, font: { size: 10, weight: '600' } }, grid: { display: false } }
                 }
             }
         });
@@ -660,31 +1164,21 @@
         ];
 
         document.getElementById('summaryTableBody').innerHTML = rows.map(r => `
-            <tr class="hover:bg-slate-50">
-                <td class="py-3 px-5 font-semibold text-slate-800">${r[0]}</td>
-                <td class="py-3 px-5 text-right font-mono">${r[1]}</td>
-                <td class="py-3 px-5 text-right font-mono">${r[2]}</td>
-                <td class="py-3 px-5 text-right font-mono">${r[3]}</td>
-                <td class="py-3 px-5 text-xs text-slate-500">${r[4]}</td>
+            <tr>
+                <td style="font-weight:700;">${r[0]}</td>
+                <td style="text-align:right; font-weight:600;">${r[1]}</td>
+                <td style="text-align:right; font-weight:600;">${r[2]}</td>
+                <td style="text-align:right; font-weight:600;">${r[3]}</td>
+                <td style="font-size:11.5px; color:var(--muted);">${r[4]}</td>
             </tr>
         `).join('');
     }
 
-    function exportProductsChart() {
-        if (!productsChartInstance) return;
-        const link = document.createElement('a');
-        link.download = `TCC-PAA-Evolucao-${activeCycle}.png`;
-        link.href = productsChartInstance.toBase64Image();
-        link.click();
-    }
-
-    document.querySelectorAll('.cycle-btn').forEach(btn => {
+    document.querySelectorAll('.btn-cycle').forEach(btn => {
         btn.addEventListener('click', () => {
             activeCycle = btn.dataset.cycle;
-            document.querySelectorAll('.cycle-btn').forEach(b => {
-                b.className = 'cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
-            });
-            btn.className = 'cycle-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition';
+            document.querySelectorAll('.btn-cycle').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
             updateTopKpis();
             renderProductsChart();
         });
@@ -701,5 +1195,35 @@
         renderSummaryTable();
     };
 </script>
+
+<script>
+(function () {
+  function sendPortalHeight() {
+    const height = Math.max(
+      document.documentElement.scrollHeight,
+      document.body ? document.body.scrollHeight : 0
+    );
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: "gaf-embedded-report-height",
+        report: "paa-evolucao-2024-2026",
+        height: height
+      }, window.location.origin);
+    }
+  }
+  window.addEventListener("load", function () {
+    sendPortalHeight();
+    setTimeout(sendPortalHeight, 300);
+    setTimeout(sendPortalHeight, 1000);
+  });
+  window.addEventListener("resize", sendPortalHeight);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(sendPortalHeight);
+    observer.observe(document.documentElement);
+    if (document.body) observer.observe(document.body);
+  }
+})();
+</script>
+
 </body>
 </html>
