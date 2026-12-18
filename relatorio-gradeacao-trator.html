@@ -1,239 +1,819 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Completo - Serviços de Trator</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <!-- Chart.js DataLabels Plugin -->
-    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Inter', sans-serif; }
-        ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #eee; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serviços de Trator | Portal GAF</title>
+<link rel="stylesheet" href="./style.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+  :root {
+    --blue: #283587;
+    --blue-dark: #1c2869;
+    --blue-light: #e9ecf9;
+    --yellow: #ffcc00;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 4px 16px rgba(40, 53, 135, 0.06);
+  }
+
+  body.dark {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --blue-light: rgba(40, 53, 135, 0.35);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: transparent;
+    color: var(--text);
+    padding: 4px 2px 36px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1480px;
+    margin: 0 auto;
+  }
+
+  /* CABEÇALHO PADRÃO PORTAL GAF */
+  .header-banner {
+    background: linear-gradient(115deg, var(--blue), #394da5);
+    color: #fff;
+    padding: 26px 30px;
+    border-radius: 14px;
+    border-bottom: 4px solid var(--yellow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .header-banner small {
+    font-size: 11px;
+    letter-spacing: 1px;
+    opacity: 0.9;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-weight: bold;
+    color: var(--yellow);
+  }
+
+  .header-banner h2 {
+    font-size: clamp(20px, 2.5vw, 26px);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+
+  .header-banner p {
+    font-size: 13px;
+    opacity: 0.9;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 9px;
+    padding: 10px 16px;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: 0.2s;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: var(--blue-dark);
+  }
+
+  .btn-primary:hover {
+    filter: brightness(0.95);
+    transform: translateY(-1px);
+  }
+
+  .btn-outline {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  /* CARDS KPI PADRÃO GAF */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--blue);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi-card.accent-yellow {
+    border-top-color: var(--yellow);
+  }
+
+  .kpi-card.accent-green {
+    border-top-color: var(--green);
+  }
+
+  .kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: rgba(255, 204, 0, 0.22);
+    color: var(--blue);
+    display: grid;
+    place-items: center;
+  }
+
+  body.dark .kpi-icon {
+    color: var(--yellow);
+  }
+
+  .kpi-badge {
+    font-size: 10px;
+    font-weight: bold;
+    color: var(--muted);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+
+  .kpi-card h3 {
+    font-size: 28px;
+    color: var(--blue);
+    margin-bottom: 4px;
+    font-weight: 800;
+  }
+
+  body.dark .kpi-card h3 {
+    color: #fff;
+  }
+
+  .kpi-operators {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  body.dark .kpi-operators {
+    color: #fff;
+  }
+
+  .kpi-operators small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .kpi-card p {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pct-pill {
+    background: var(--blue-light);
+    color: var(--blue);
+    font-weight: bold;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-size: 11px;
+  }
+
+  body.dark .pct-pill {
+    color: var(--yellow);
+  }
+
+  /* FILTROS */
+  .filters-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+
+  .filters-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filters-header h4 {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--blue);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  body.dark .filters-header h4 {
+    color: #fff;
+  }
+
+  .filters-header span {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .filters-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .filter-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+
+  .control-input,
+  .control-select {
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+  }
+
+  .control-input:focus,
+  .control-select:focus {
+    border-color: var(--blue);
+  }
+
+  .search-wrap {
+    position: relative;
+  }
+
+  .search-wrap i {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    width: 15px;
+    height: 15px;
+  }
+
+  .search-wrap input {
+    padding-left: 34px;
+  }
+
+  /* GRÁFICOS CHART.JS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+
+  .chart-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chart-card h4 {
+    font-size: 14px;
+    color: var(--blue);
+    margin-bottom: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  body.dark .chart-card h4 {
+    color: #fff;
+  }
+
+  .chart-card span.chart-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  .chart-wrapper {
+    position: relative;
+    height: 300px;
+    width: 100%;
+  }
+
+  /* TABELA */
+  .table-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-header h4 {
+    font-size: 15px;
+    color: var(--blue);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  body.dark .table-header h4 {
+    color: #fff;
+  }
+
+  .table-header p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .table-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn-csv {
+    background: #15803d;
+    color: #fff;
+    padding: 7px 13px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .btn-csv:hover {
+    background: #166534;
+  }
+
+  .count-badge {
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .count-badge strong {
+    color: var(--blue);
+  }
+
+  body.dark .count-badge strong {
+    color: var(--yellow);
+  }
+
+  .print-only-header {
+    display: none;
+  }
+
+  .table-responsive {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    text-align: left;
+  }
+
+  thead th {
+    background: var(--blue);
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 11px 12px;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+    color: var(--text);
+  }
+
+  tbody tr:hover {
+    background: var(--blue-light);
+  }
+
+  .serv-badge {
+    display: inline-block;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .op-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  .op-silvano {
+    background: var(--blue-light);
+    color: var(--blue);
+  }
+
+  body.dark .op-silvano {
+    color: #93c5fd;
+  }
+
+  .op-marcos {
+    background: var(--green-bg);
+    color: #166534;
+  }
+
+  .op-outro {
+    background: var(--bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .horas-val {
+    font-weight: 800;
+    color: var(--blue);
+  }
+
+  body.dark .horas-val {
+    color: var(--yellow);
+  }
+
+  @media (max-width: 1024px) {
+    .kpi-grid, .filters-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .charts-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .kpi-grid, .filters-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* IMPRESSÃO A4 PAISAGEM */
+  @media print {
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
+
+    body {
+      background: #fff !important;
+      color: #000 !important;
+      padding: 0 !important;
+    }
+
+    .no-print {
+      display: none !important;
+    }
+
+    .table-section {
+      border: 0 !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+
+    .print-only-header {
+      display: block !important;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #283587;
+    }
+
+    .print-only-header h1 {
+      font-size: 15px;
+      color: #283587;
+    }
+
+    .print-only-header p {
+      font-size: 10.5px;
+      color: #475569;
+    }
+
+    table {
+      font-size: 9.5px !important;
+    }
+
+    thead th {
+      background: #283587 !important;
+      color: #fff !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 5px 6px !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+
+    tbody td {
+      padding: 5px 6px !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body>
 
-<div class="max-w-7xl mx-auto px-4 py-8">
-    <!-- HEADER -->
-    <header class="mb-8 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-            <div class="flex items-center gap-2 text-amber-600 font-semibold text-sm mb-1">
-                <i data-lucide="tractor" class="w-5 h-5"></i>
-                <span>CONTROLE DE SERVIÇOS COM TRATOR</span>
-            </div>
-            <h1 class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight">
-                PAINEL DE CONTROLE DE MAQUINÁRIO
-            </h1>
-            <p class="text-slate-500 text-sm mt-1 flex items-center gap-2">
-                <i data-lucide="clock" class="w-4 h-4 text-slate-400"></i>
-                <span>Mapeamento de Atendimentos, Horímetro, Produtores e Horas por Operador</span>
-            </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3">
-            <button onclick="resetFilters()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2.5 rounded-xl text-sm font-semibold transition">
-                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                Limpar Filtros
-            </button>
-            <button onclick="window.print()" class="flex items-center gap-2 bg-amber-600 hover:bg-amber-700 text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition shadow-sm">
-                <i data-lucide="printer" class="w-4 h-4"></i>
-                Imprimir / PDF
-            </button>
-        </div>
-    </header>
+<div class="container">
 
-    <!-- METRIC KPI CARDS -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
-        <!-- Total Atendimentos -->
-        <div class="bg-white p-5 rounded-2xl border border-amber-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-bl-full flex items-start justify-end p-3 text-amber-500">
-                <i data-lucide="wrench" class="w-6 h-6"></i>
-            </div>
-            <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Total de Atendimentos</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-atendimentos">232</div>
-            <div class="flex items-center gap-1.5 text-xs text-slate-500 mt-2">
-                <span class="bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-md" id="kpi-atend-pct">100%</span>
-                <span>dos registros computados</span>
-            </div>
-        </div>
+  <!-- CABEÇALHO PADRÃO PORTAL GAF -->
+  <div class="header-banner no-print">
+    <div>
+      <small>
+        <i data-lucide="tractor" style="width:14px;height:14px;"></i>
+        SEMADES • GERÊNCIA DE AGRICULTURA FAMILIAR • PATRULHA MECANIZADA
+      </small>
+      <h2>Painel de Controle de Maquinário</h2>
+      <p>
+        <i data-lucide="clock" style="width:14px;height:14px;"></i>
+        Mapeamento de Atendimentos, Horímetro, Produtores e Horas por Operador
+      </p>
+    </div>
+    <div class="header-actions">
+      <button type="button" onclick="resetFilters()" class="btn btn-outline">
+        <i data-lucide="rotate-ccw" style="width:14px;height:14px;"></i>
+        Limpar Filtros
+      </button>
+      <button type="button" onclick="window.print()" class="btn btn-primary">
+        <i data-lucide="printer" style="width:14px;height:14px;"></i>
+        Imprimir / PDF
+      </button>
+    </div>
+  </div>
 
-        <!-- Total Horas Trabalhadas -->
-        <div class="bg-white p-5 rounded-2xl border border-blue-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-bl-full flex items-start justify-end p-3 text-blue-500">
-                <i data-lucide="gauge" class="w-6 h-6"></i>
-            </div>
-            <span class="text-xs font-bold text-blue-600 uppercase tracking-wider">Total Horas Trabalhadas</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-horas">593.4h</div>
-            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span>Horímetro acumulado total</span>
-            </div>
-        </div>
-
-        <!-- Produtores Atendidos -->
-        <div class="bg-white p-5 rounded-2xl border border-emerald-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-bl-full flex items-start justify-end p-3 text-emerald-500">
-                <i data-lucide="users" class="w-6 h-6"></i>
-            </div>
-            <span class="text-xs font-bold text-emerald-600 uppercase tracking-wider">Produtores Atendidos</span>
-            <div class="text-3xl font-extrabold text-slate-900 mt-2" id="kpi-total-produtores">0</div>
-            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span>Produtores / Lotes distintos</span>
-            </div>
-        </div>
-
-        <!-- Horas por Operador -->
-        <div class="bg-white p-5 rounded-2xl border border-purple-100 shadow-sm relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-20 h-20 bg-purple-50 rounded-bl-full flex items-start justify-end p-3 text-purple-500">
-                <i data-lucide="user-check" class="w-6 h-6"></i>
-            </div>
-            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Horas por Operador</span>
-            <div class="text-lg font-extrabold text-slate-900 mt-2 flex items-baseline gap-2">
-                <span id="kpi-operador-silvano">296.8h</span> <span class="text-xs font-semibold text-slate-400">Silvano</span> |
-                <span id="kpi-operador-marcos">296.6h</span> <span class="text-xs font-semibold text-slate-400">Marcos</span>
-            </div>
-            <div class="flex items-center gap-1 text-xs text-slate-500 mt-2">
-                <span>Distribuição de horímetro</span>
-            </div>
-        </div>
+  <!-- INDICADORES KPI -->
+  <div class="kpi-grid no-print">
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-icon"><i data-lucide="wrench" style="width:20px;height:20px;"></i></span>
+        <span class="kpi-badge">ATENDIMENTOS</span>
+      </div>
+      <h3 id="kpi-total-atendimentos">0</h3>
+      <p>
+        <span class="pct-pill" id="kpi-atend-pct">100%</span>
+        dos registros computados
+      </p>
     </div>
 
-    <!-- CONTROLS & FILTER SECTION -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
-        <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-            <h2 class="text-md font-bold text-slate-900 flex items-center gap-2">
-                <i data-lucide="filter" class="w-4 h-4 text-amber-600"></i>
-                FILTROS DE PESQUISA
-            </h2>
-            <span class="text-xs text-slate-400 font-medium" id="active-filter-indicator">Exibindo todos os registros</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Operador</label>
-                <select id="filterOperador" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <option value="">Todos os Operadores</option>
-                    <option value="Silvano">Silvano</option>
-                    <option value="Marcos">Marcos</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Tipo de Serviço</label>
-                <select id="filterServico" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <option value="">Todos os Serviços</option>
-                    <option value="EN [Encanteirador]">EN [Encanteirador]</option>
-                    <option value="GA [Grade Aradora]">GA [Grade Aradora]</option>
-                    <option value="Deslocamento">Deslocamento</option>
-                    <option value="Canteiros">Canteiros</option>
-                    <option value="RÇ [Roçadeira]">RÇ [Roçadeira]</option>
-                    <option value="Manutenção">Manutenção</option>
-                    <option value="Broca">Broca</option>
-                    <option value="Arado">Arado</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Buscar por Produtor</label>
-                <div class="relative">
-                    <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Ex: Valdeci, Firmo, Jair..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                </div>
-            </div>
-            <div>
-                <label class="block text-xs font-bold text-slate-600 uppercase mb-1.5">Ordenação</label>
-                <select id="sortBy" onchange="applyFilters()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <option value="padrao">Ordem Original</option>
-                    <option value="horas_desc">Maior Horímetro / Horas</option>
-                    <option value="produtor_asc">Produtor (A-Z)</option>
-                </select>
-            </div>
-        </div>
+    <div class="kpi-card accent-yellow">
+      <div class="kpi-top">
+        <span class="kpi-icon"><i data-lucide="gauge" style="width:20px;height:20px;"></i></span>
+        <span class="kpi-badge">HORÍMETRO</span>
+      </div>
+      <h3 id="kpi-total-horas">0.0h</h3>
+      <p>Total de horas trabalhadas</p>
     </div>
 
-    <!-- VISUAL CHARTS SECTION -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
-        <!-- Chart 1: Quantidade de Atendimentos por Serviço -->
-        <div class="lg:col-span-8 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="flex justify-between items-center mb-4 border-b border-slate-100 pb-3">
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="bar-chart-3" class="w-5 h-5 text-amber-600"></i>
-                    QUANTIDADE DE ATENDIMENTOS POR SERVIÇO
-                </h2>
-            </div>
-            <div class="relative w-full h-[320px]">
-                <canvas id="serviceChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Chart 2: Horas Trabalhadas por Operador -->
-        <div class="lg:col-span-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div class="border-b border-slate-100 pb-3 mb-4">
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="pie-chart" class="w-5 h-5 text-amber-600"></i>
-                    TOTAL HORAS POR OPERADOR
-                </h2>
-            </div>
-            <div class="relative w-full h-[280px] flex items-center justify-center">
-                <canvas id="operatorChart"></canvas>
-            </div>
-        </div>
+    <div class="kpi-card accent-green">
+      <div class="kpi-top">
+        <span class="kpi-icon"><i data-lucide="users" style="width:20px;height:20px;"></i></span>
+        <span class="kpi-badge">BENEFICIÁRIOS</span>
+      </div>
+      <h3 id="kpi-total-produtores">0</h3>
+      <p>Produtores / Lotes distintos</p>
     </div>
 
-    <!-- DATA TABLE SECTION -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm mb-8">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-4 border-b border-slate-100 pb-4">
-            <div>
-                <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
-                    <i data-lucide="list" class="w-5 h-5 text-amber-600"></i>
-                    HISTÓRICO COMPLETO DE SERVIÇOS (232 REGISTROS)
-                </h2>
-                <p class="text-xs text-slate-500 mt-0.5">Datas no padrão brasileiro (DD/MM/AAAA) e horímetro de cada serviço.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <button onclick="exportCSV()" class="flex items-center gap-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
-                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                    Exportar CSV
-                </button>
-                <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
-                    Exibindo <span id="table-count" class="text-amber-600 font-bold">0</span> registros
-                </div>
-            </div>
-        </div>
-
-        <!-- Table Responsive Wrapper -->
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-sm">
-                <thead>
-                    <tr class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-200">
-                        <th class="py-3.5 px-4 rounded-tl-xl">Data (DD/MM/AAAA)</th>
-                        <th class="py-3.5 px-4">Produtor / Beneficiário</th>
-                        <th class="py-3.5 px-4">Lote</th>
-                        <th class="py-3.5 px-4">Serviço Realizado</th>
-                        <th class="py-3.5 px-4 text-center">Horímetro Inicial</th>
-                        <th class="py-3.5 px-4 text-center">Horímetro Final</th>
-                        <th class="py-3.5 px-4 text-center">Total Horas</th>
-                        <th class="py-3.5 px-4 text-center rounded-tr-xl">Operador</th>
-                    </tr>
-                </thead>
-                <tbody id="tratorTableBody" class="divide-y divide-slate-100">
-                    <!-- Populated via JavaScript -->
-                </tbody>
-            </table>
-        </div>
+    <div class="kpi-card">
+      <div class="kpi-top">
+        <span class="kpi-icon"><i data-lucide="user-check" style="width:20px;height:20px;"></i></span>
+        <span class="kpi-badge">OPERADORES</span>
+      </div>
+      <div class="kpi-operators">
+        <span id="kpi-operador-silvano">0.0h</span> <small>Silvano</small>
+        <span style="color:var(--border);">|</span>
+        <span id="kpi-operador-marcos">0.0h</span> <small>Marcos</small>
+      </div>
+      <p>Distribuição de horímetro</p>
     </div>
+  </div>
+
+  <!-- FILTROS DE PESQUISA -->
+  <div class="filters-card no-print">
+    <div class="filters-header">
+      <h4><i data-lucide="filter" style="width:15px;height:15px;"></i> Filtros de Pesquisa</h4>
+      <span id="active-filter-indicator">Exibindo todos os registros</span>
+    </div>
+
+    <div class="filters-grid">
+      <div class="filter-group">
+        <label for="filterOperador">Operador</label>
+        <select id="filterOperador" onchange="applyFilters()" class="control-select">
+          <option value="">Todos os Operadores</option>
+          <option value="Silvano">Silvano</option>
+          <option value="Marcos">Marcos</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="filterServico">Tipo de Serviço</label>
+        <select id="filterServico" onchange="applyFilters()" class="control-select">
+          <option value="">Todos os Serviços</option>
+          <option value="EN [Encanteirador]">EN [Encanteirador]</option>
+          <option value="GA [Grade Aradora]">GA [Grade Aradora]</option>
+          <option value="GD [Grade Niveladora]">GD [Grade Niveladora]</option>
+          <option value="Deslocamento">Deslocamento</option>
+          <option value="Canteiros">Canteiros</option>
+          <option value="RÇ [Roçadeira]">RÇ [Roçadeira]</option>
+          <option value="CLD [Calcareadeira]">CLD [Calcareadeira]</option>
+          <option value="SS [Subsolador]">SS [Subsolador]</option>
+          <option value="Manutenção">Manutenção</option>
+          <option value="Embarque">Embarque</option>
+          <option value="Arado">Arado</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="searchInput">Buscar por Produtor</label>
+        <div class="search-wrap">
+          <i data-lucide="search"></i>
+          <input type="text" id="searchInput" oninput="applyFilters()" placeholder="Ex: Valdeci, Firmo, Jair..." class="control-input">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="sortBy">Ordenação</label>
+        <select id="sortBy" onchange="applyFilters()" class="control-select">
+          <option value="padrao">Ordem Original</option>
+          <option value="horas_desc">Maior Horímetro / Horas</option>
+          <option value="produtor_asc">Produtor (A-Z)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- GRÁFICOS CHART.JS -->
+  <div class="charts-grid no-print">
+    <div class="chart-card">
+      <h4><i data-lucide="bar-chart-3" style="width:16px;height:16px;"></i> Quantidade de Atendimentos por Serviço</h4>
+      <span class="chart-sub">Volume de execuções por tipo de implemento/atividade</span>
+      <div class="chart-wrapper">
+        <canvas id="serviceChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <h4><i data-lucide="pie-chart" style="width:16px;height:16px;"></i> Total de Horas por Operador</h4>
+      <span class="chart-sub">Comparativo de horímetro acumulado</span>
+      <div class="chart-wrapper">
+        <canvas id="operatorChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABELA DE HISTÓRICO -->
+  <div class="table-section">
+    <div class="print-only-header">
+      <h1>PORTAL GAF • RELATÓRIO DE SERVIÇOS DE TRATOR E MAQUINÁRIO</h1>
+      <p id="printMeta">Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Campo Grande - MS</p>
+    </div>
+
+    <div class="table-header no-print">
+      <div>
+        <h4><i data-lucide="list" style="width:16px;height:16px;"></i> Histórico Completo de Serviços</h4>
+        <p>Datas no padrão brasileiro (DD/MM/AAAA) e horímetro de cada atendimento.</p>
+      </div>
+      <div class="table-tools">
+        <button type="button" onclick="exportCSV()" class="btn btn-csv">
+          <i data-lucide="download" style="width:14px;height:14px;"></i>
+          Exportar CSV
+        </button>
+        <div class="count-badge">
+          Exibindo <strong id="table-count">0</strong> registros
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+          <tr>
+            <th>Data (DD/MM/AAAA)</th>
+            <th>Produtor / Beneficiário</th>
+            <th>Lote</th>
+            <th>Serviço Realizado</th>
+            <th style="text-align:center;">Horímetro Inicial</th>
+            <th style="text-align:center;">Horímetro Final</th>
+            <th style="text-align:center;">Total Horas</th>
+            <th style="text-align:center;">Operador</th>
+          </tr>
+        </thead>
+        <tbody id="tratorTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
 
 <script>
-    // DATASET INTEGRAL (232 REGISTROS COM DATAS FORMATADAS DD/MM/AAAA)
-    const tratorData = [
-        {"data": "19/01/2026", "produtor": "FIRMO NETO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 52.8, "hFinal": 53.7, "horas": 0.9, "operador": "Silvano"},
+  // DATASET INTEGRAL MANTIDO SEM ALTERAÇÃO
+  const tratorData = [
+       {"data": "19/01/2026", "produtor": "FIRMO NETO", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 52.8, "hFinal": 53.7, "horas": 0.9, "operador": "Silvano"},
         {"data": "19/01/2026", "produtor": "BENICIA HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5399.4, "hFinal": 5401.2, "horas": 1.8, "operador": "Silvano"},
         {"data": "20/01/2026", "produtor": "EDMIILSON HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5401.2, "hFinal": 5405.6, "horas": 4.4, "operador": "Silvano"},
         {"data": "21/01/2026", "produtor": "EDMIILSON HORTA", "lote": "-", "servico": "GA [Grade Aradora]", "hInicial": 5401.2, "hFinal": 5405.6, "horas": 4.4, "operador": "Silvano"},
@@ -544,186 +1124,227 @@
   {"data": "30/09/2026", "produtor": "VALMIR PINHEIRO", "lote": "-", "servico": "EN [Encanteirador]", "hInicial": 411.6, "hFinal": 414.6, "horas": 3.0, "operador": "Marcos"}
 ];
 
-    let serviceChartInstance = null;
-    let operatorChartInstance = null;
+  let serviceChartInstance = null;
+  let operatorChartInstance = null;
 
-    function initCharts() {
-        // 1. Gráfico de Atendimentos por Serviço
-        const servCtx = document.getElementById('serviceChart').getContext('2d');
-        serviceChartInstance = new Chart(servCtx, {
-            type: 'bar',
-            data: { labels: [], datasets: [] },
-            plugins: [ChartDataLabels],
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    datalabels: { anchor: 'end', align: 'top', color: '#1e293b', font: { weight: 'bold', size: 11 } }
-                },
-                scales: {
-                    x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 10 } } },
-                    y: { beginAtZero: true, title: { display: true, text: 'Qtd de Atendimentos' }, grid: { color: '#f1f5f9' } }
-                }
-            }
-        });
-
-        // 2. Gráfico de Horas por Operador
-        const opCtx = document.getElementById('operatorChart').getContext('2d');
-        operatorChartInstance = new Chart(opCtx, {
-            type: 'doughnut',
-            data: { labels: [], datasets: [] },
-            plugins: [ChartDataLabels],
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '60%',
-                plugins: {
-                    legend: { position: 'bottom' },
-                    datalabels: {
-                        color: '#ffffff',
-                        font: { weight: 'bold', size: 12 },
-                        formatter: (val) => val.toFixed(1) + 'h'
-                    }
-                }
-            }
-        });
-    }
-
-    function applyFilters() {
-        const opVal = document.getElementById('filterOperador').value;
-        const servVal = document.getElementById('filterServico').value;
-        const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
-        const sortVal = document.getElementById('sortBy').value;
-
-        let filtered = tratorData.filter(item => {
-            const matchOp = !opVal || item.operador === opVal;
-            const matchServ = !servVal || item.servico === servVal;
-            const matchSearch = !searchVal || item.produtor.toLowerCase().includes(searchVal);
-            return matchOp && matchServ && matchSearch;
-        });
-
-        if (sortVal === 'horas_desc') filtered.sort((a, b) => b.horas - a.horas);
-        else if (sortVal === 'produtor_asc') filtered.sort((a, b) => a.produtor.localeCompare(b.produtor));
-
-        window.currentFilteredData = filtered;
-        updateKPIs(filtered);
-        updateCharts(filtered);
-        renderTable(filtered);
-    }
-
-    function updateKPIs(data) {
-        const totalAtend = data.length;
-        const totalHoras = data.reduce((acc, curr) => acc + curr.horas, 0);
-        const produtoresUnicos = new Set(data.map(d => d.produtor)).size;
-        const silvanoHoras = data.filter(d => d.operador === "Silvano").reduce((acc, c) => acc + c.horas, 0);
-        const marcosHoras = data.filter(d => d.operador === "Marcos").reduce((acc, c) => acc + c.horas, 0);
-
-        document.getElementById('kpi-total-atendimentos').innerText = totalAtend;
-        document.getElementById('kpi-atend-pct').innerText = `${((totalAtend / tratorData.length) * 100).toFixed(0)}%`;
-        document.getElementById('kpi-total-horas').innerText = `${totalHoras.toFixed(1)}h`;
-        document.getElementById('kpi-total-produtores').innerText = produtoresUnicos;
-        document.getElementById('kpi-operador-silvano').innerText = `${silvanoHoras.toFixed(1)}h`;
-        document.getElementById('kpi-operador-marcos').innerText = `${marcosHoras.toFixed(1)}h`;
-    }
-
-    function updateCharts(data) {
-        // Contagem de Ocorrências dos Serviços
-        const servicesCountMap = {};
-        data.forEach(d => { servicesCountMap[d.servico] = (servicesCountMap[d.servico] || 0) + 1; });
-
-        serviceChartInstance.data.labels = Object.keys(servicesCountMap);
-        serviceChartInstance.data.datasets = [{
-            label: 'Atendimentos',
-            data: Object.values(servicesCountMap),
-            backgroundColor: '#f59e0b',
-            borderRadius: 6
-        }];
-        serviceChartInstance.update();
-
-        // Somatório de Horas por Operador
-        const opMap = { "Silvano": 0, "Marcos": 0 };
-        data.forEach(d => { if (opMap[d.operador] !== undefined) opMap[d.operador] += d.horas; });
-
-        operatorChartInstance.data.labels = Object.keys(opMap);
-        operatorChartInstance.data.datasets = [{
-            data: Object.values(opMap),
-            backgroundColor: ['#3b82f6', '#10b981']
-        }];
-        operatorChartInstance.update();
-    }
-
-    function renderTable(data) {
-        const tbody = document.getElementById('tratorTableBody');
-        tbody.innerHTML = '';
-        document.getElementById('table-count').innerText = data.length;
-
-        if (data.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" class="text-center py-8 text-slate-400">Nenhum registro encontrado.</td></tr>`;
-            return;
-        }
-
-        data.forEach(item => {
-            const tr = document.createElement('tr');
-            tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
-            const opBadge = item.operador === "Silvano" 
-                ? `<span class="bg-blue-50 text-blue-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-blue-100">Silvano</span>`
-                : `<span class="bg-emerald-50 text-emerald-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-100">Marcos</span>`;
-
-            tr.innerHTML = `
-                <td class="py-3 px-4 font-semibold text-slate-700">${item.data}</td>
-                <td class="py-3 px-4 font-bold text-slate-900">${item.produtor}</td>
-                <td class="py-3 px-4 text-slate-500">${item.lote}</td>
-                <td class="py-3 px-4 font-medium text-slate-700"><span class="bg-slate-100 px-2 py-0.5 rounded-md text-xs border border-slate-200">${item.servico}</span></td>
-                <td class="py-3 px-4 text-center font-mono text-xs text-slate-600">${item.hInicial}</td>
-                <td class="py-3 px-4 text-center font-mono text-xs text-slate-600">${item.hFinal}</td>
-                <td class="py-3 px-4 text-center font-bold text-amber-600">${item.horas.toFixed(1)}h</td>
-                <td class="py-3 px-4 text-center">${opBadge}</td>
-            `;
-            tbody.appendChild(tr);
-        });
-        lucide.createIcons();
-    }
-
-    function resetFilters() {
-        document.getElementById('filterOperador').value = '';
-        document.getElementById('filterServico').value = '';
-        document.getElementById('searchInput').value = '';
-        document.getElementById('sortBy').value = 'padrao';
-        applyFilters();
-    }
-
-    function exportCSV() {
-        const data = window.currentFilteredData || tratorData;
-        let csvContent = "data:text/csv;charset=utf-8,\uFEFFData;Produtor;Lote;Servico;Horimetro_Inicial;Horimetro_Final;Horas;Operador\n";
-        data.forEach(item => {
-            csvContent += `"${item.data}";"${item.produtor}";"${item.lote}";"${item.servico}";${item.hInicial};${item.hFinal};${item.horas};"${item.operador}"\n`;
-        });
-        const link = document.createElement("a");
-        link.setAttribute("href", encodeURI(csvContent));
-        link.setAttribute("download", "Historico_Trator_Formatado.csv");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-    }
-
-    window.onload = function() {
-        lucide.createIcons();
-        initCharts();
-        applyFilters();
-    };
-</script>
-
-<script>
-(function(){
-  function reportHeight(){
-    const h=Math.max(document.documentElement.scrollHeight,document.body.scrollHeight);
-    if(window.parent && window.parent!==window) window.parent.postMessage({type:"gaf-tractor-report-height",height:h},"*");
+  /* SINCRONIZAÇÃO DE TEMA COM O INDEX.HTML */
+  function syncTheme() {
+    try {
+      const isDark = localStorage.getItem("gaf-theme") === "dark" ||
+                     (window.parent && window.parent !== window && window.parent.document.body.classList.contains("dark"));
+      document.body.classList.toggle("dark", isDark);
+    } catch (e) {}
   }
-  window.addEventListener("load",()=>{reportHeight();setTimeout(reportHeight,350);setTimeout(reportHeight,1200);});
-  window.addEventListener("resize",reportHeight);
-  if(window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
-})();
+  syncTheme();
+  window.addEventListener("storage", syncTheme);
+
+  function initCharts() {
+    const isDark = document.body.classList.contains("dark");
+    const labelColor = isDark ? "#e2e8f0" : "#1e293b";
+    const gridColor = isDark ? "rgba(148,163,184,0.18)" : "#f1f5f9";
+
+    const servCtx = document.getElementById('serviceChart').getContext('2d');
+    serviceChartInstance = new Chart(servCtx, {
+      type: 'bar',
+      data: { labels: [], datasets: [] },
+      plugins: [ChartDataLabels],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          datalabels: {
+            anchor: 'end',
+            align: 'top',
+            color: labelColor,
+            font: { weight: 'bold', size: 11 }
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: labelColor, font: { size: 10 } }
+          },
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Qtd de Atendimentos', color: labelColor },
+            ticks: { color: labelColor },
+            grid: { color: gridColor }
+          }
+        }
+      }
+    });
+
+    const opCtx = document.getElementById('operatorChart').getContext('2d');
+    operatorChartInstance = new Chart(opCtx, {
+      type: 'doughnut',
+      data: { labels: [], datasets: [] },
+      plugins: [ChartDataLabels],
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '62%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: labelColor, font: { weight: 'bold', size: 12 } }
+          },
+          datalabels: {
+            color: '#ffffff',
+            font: { weight: 'bold', size: 12 },
+            formatter: (val) => val.toFixed(1) + 'h'
+          }
+        }
+      }
+    });
+  }
+
+  function applyFilters() {
+    const opVal = document.getElementById('filterOperador').value;
+    const servVal = document.getElementById('filterServico').value;
+    const searchVal = document.getElementById('searchInput').value.toLowerCase().trim();
+    const sortVal = document.getElementById('sortBy').value;
+
+    let filtered = tratorData.filter(item => {
+      const matchOp = !opVal || item.operador === opVal;
+      const matchServ = !servVal || item.servico === servVal;
+      const matchSearch = !searchVal || item.produtor.toLowerCase().includes(searchVal);
+      return matchOp && matchServ && matchSearch;
+    });
+
+    if (sortVal === 'horas_desc') filtered.sort((a, b) => b.horas - a.horas);
+    else if (sortVal === 'produtor_asc') filtered.sort((a, b) => a.produtor.localeCompare(b.produtor));
+
+    window.currentFilteredData = filtered;
+
+    const indicator = document.getElementById('active-filter-indicator');
+    indicator.textContent = (opVal || servVal || searchVal)
+      ? `Filtro ativo: ${filtered.length} de ${tratorData.length} registros`
+      : `Exibindo todos os ${tratorData.length} registros`;
+
+    updateKPIs(filtered);
+    updateCharts(filtered);
+    renderTable(filtered);
+  }
+
+  function updateKPIs(data) {
+    const totalAtend = data.length;
+    const totalHoras = data.reduce((acc, curr) => acc + curr.horas, 0);
+    const produtoresUnicos = new Set(data.map(d => d.produtor)).size;
+    const silvanoHoras = data.filter(d => d.operador === "Silvano").reduce((acc, c) => acc + c.horas, 0);
+    const marcosHoras = data.filter(d => d.operador === "Marcos").reduce((acc, c) => acc + c.horas, 0);
+
+    document.getElementById('kpi-total-atendimentos').innerText = totalAtend;
+    document.getElementById('kpi-atend-pct').innerText = `${((totalAtend / tratorData.length) * 100).toFixed(0)}%`;
+    document.getElementById('kpi-total-horas').innerText = `${totalHoras.toFixed(1)}h`;
+    document.getElementById('kpi-total-produtores').innerText = produtoresUnicos;
+    document.getElementById('kpi-operador-silvano').innerText = `${silvanoHoras.toFixed(1)}h`;
+    document.getElementById('kpi-operador-marcos').innerText = `${marcosHoras.toFixed(1)}h`;
+  }
+
+  function updateCharts(data) {
+    const servicesCountMap = {};
+    data.forEach(d => { servicesCountMap[d.servico] = (servicesCountMap[d.servico] || 0) + 1; });
+
+    serviceChartInstance.data.labels = Object.keys(servicesCountMap);
+    serviceChartInstance.data.datasets = [{
+      label: 'Atendimentos',
+      data: Object.values(servicesCountMap),
+      backgroundColor: '#283587',
+      hoverBackgroundColor: '#ffcc00',
+      borderRadius: 6
+    }];
+    serviceChartInstance.update();
+
+    const opMap = { "Silvano": 0, "Marcos": 0 };
+    data.forEach(d => { if (opMap[d.operador] !== undefined) opMap[d.operador] += d.horas; });
+
+    operatorChartInstance.data.labels = Object.keys(opMap);
+    operatorChartInstance.data.datasets = [{
+      data: Object.values(opMap),
+      backgroundColor: ['#283587', '#16a34a'],
+      borderWidth: 2
+    }];
+    operatorChartInstance.update();
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById('tratorTableBody');
+    tbody.innerHTML = '';
+    document.getElementById('table-count').innerText = data.length;
+    document.getElementById('printMeta').innerText =
+      `Gerência de Agronegócio e Agricultura Familiar (SEMADES) • Total exibido: ${data.length} registro(s) • Emitido em ${new Date().toLocaleString("pt-BR")}`;
+
+    if (data.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:28px; color:var(--muted);">Nenhum registro encontrado.</td></tr>`;
+      return;
+    }
+
+    data.forEach(item => {
+      const tr = document.createElement('tr');
+      let opBadge = `<span class="op-badge op-outro">${item.operador || "-"}</span>`;
+      if (item.operador === "Silvano") {
+        opBadge = `<span class="op-badge op-silvano">Silvano</span>`;
+      } else if (item.operador === "Marcos") {
+        opBadge = `<span class="op-badge op-marcos">Marcos</span>`;
+      }
+
+      tr.innerHTML = `
+        <td style="white-space:nowrap; font-weight:600;">${item.data}</td>
+        <td><strong>${item.produtor}</strong></td>
+        <td>${item.lote}</td>
+        <td><span class="serv-badge">${item.servico}</span></td>
+        <td style="text-align:center; font-family:monospace;">${item.hInicial}</td>
+        <td style="text-align:center; font-family:monospace;">${item.hFinal}</td>
+        <td style="text-align:center;" class="horas-val">${item.horas.toFixed(1)}h</td>
+        <td style="text-align:center;">${opBadge}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    reportHeight();
+  }
+
+  function resetFilters() {
+    document.getElementById('filterOperador').value = '';
+    document.getElementById('filterServico').value = '';
+    document.getElementById('searchInput').value = '';
+    document.getElementById('sortBy').value = 'padrao';
+    applyFilters();
+  }
+
+  function exportCSV() {
+    const data = window.currentFilteredData || tratorData;
+    let csvContent = "data:text/csv;charset=utf-8,\uFEFFData;Produtor;Lote;Servico;Horimetro_Inicial;Horimetro_Final;Horas;Operador\n";
+    data.forEach(item => {
+      csvContent += `"${item.data}";"${item.produtor}";"${item.lote}";"${item.servico}";${item.hInicial};${item.hFinal};${item.horas};"${item.operador}"\n`;
+    });
+    const link = document.createElement("a");
+    link.setAttribute("href", encodeURI(csvContent));
+    link.setAttribute("download", "Historico_Trator_Formatado.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function reportHeight() {
+    const h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: "gaf-tractor-report-height", height: h }, "*");
+      window.parent.postMessage({ type: "gaf-embedded-report-height", height: h }, "*");
+    }
+  }
+
+  window.addEventListener("load", () => {
+    lucide.createIcons();
+    initCharts();
+    applyFilters();
+    reportHeight();
+    setTimeout(reportHeight, 350);
+    setTimeout(reportHeight, 1200);
+  });
+  window.addEventListener("resize", reportHeight);
+  if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
 </script>
 </body>
 </html>
